@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
 import CoachPlay from "./CoachPlay";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { localeAlternates, localizedPath, ogLocale } from "@/i18n/seo";
 
 export async function generateMetadata({
   params,
@@ -13,7 +14,13 @@ export async function generateMetadata({
   return {
     title: t("coachPageMetaTitle"),
     description: t("coachPageMetaDescription"),
-    alternates: { canonical: "/learn/coach" },
+    alternates: localeAlternates("/learn/coach", locale),
+    openGraph: {
+      title: t("coachPageMetaTitle"),
+      description: t("coachPageMetaDescription"),
+      url: localizedPath("/learn/coach", locale),
+      locale: ogLocale(locale),
+    },
     keywords: [
       "play chess with coaching",
       "chess coach app",

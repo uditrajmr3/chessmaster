@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import AwardsHub from "@/components/awards/AwardsHub";
 import { getCatalog } from "@/lib/awards/catalog";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { localeAlternates, localizedPath, ogLocale } from "@/i18n/seo";
 
 const URL = "https://chessmaster.cyou/awards";
 
@@ -15,7 +16,7 @@ export async function generateMetadata({
   return {
     title: t("metaTitle"),
     description: t("metaDescription"),
-    alternates: { canonical: "/awards" },
+    alternates: localeAlternates("/awards", locale),
     keywords: [
       "chess.com awards",
       "chess.com achievements list",
@@ -26,8 +27,9 @@ export async function generateMetadata({
     openGraph: {
       title: t("metaOgTitle"),
       description: t("metaOgDescription"),
-      url: URL,
+      url: localizedPath("/awards", locale),
       type: "website",
+      locale: ogLocale(locale),
     },
   };
 }

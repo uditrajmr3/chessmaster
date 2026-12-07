@@ -1,23 +1,34 @@
 import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { localeAlternates, localizedPath, ogLocale } from "@/i18n/seo";
 import BoardDiagram from "@/components/BoardDiagram";
 
-const URL = "https://chessmaster.cyou/learn/chess-notation";
-
-export const metadata: Metadata = {
-  title: "How to Read Chess Notation",
-  description:
-    "Chess notation made simple: how squares are named, what the piece letters mean, and how to read moves like Nf3, exd5, O-O, and Qh5#. So the moves in your game review finally make sense.",
-  alternates: { canonical: "/learn/chess-notation" },
-  keywords: [
-    "chess notation",
-    "how to read chess moves",
-    "what does Nf3 mean",
-    "algebraic chess notation",
-  ],
-  openGraph: { title: "How to Read Chess Notation", url: URL, type: "article" },
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "chessNotation" });
+  return {
+    title: t("metaTitle"),
+    description: t("metaDescription"),
+    alternates: localeAlternates("/learn/chess-notation", locale),
+    keywords: [
+      "chess notation",
+      "how to read chess moves",
+      "what does Nf3 mean",
+      "algebraic chess notation",
+    ],
+    openGraph: {
+      title: t("metaTitle"),
+      url: localizedPath("/learn/chess-notation", locale),
+      type: "article",
+      locale: ogLocale(locale),
+    },
+  };
+}
 
 const H2 = "font-display mt-12 text-2xl font-semibold text-white";
 const P = "mt-4 leading-relaxed text-gray-400";

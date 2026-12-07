@@ -1,10 +1,20 @@
 import type { MetadataRoute } from "next";
 import { getCatalog } from "@/lib/awards/catalog";
+import { routing } from "@/i18n/routing";
+import { isTranslatedPath, localizedPath } from "@/i18n/seo";
 
 const BASE = "https://chessmaster.cyou";
 
 // Only the publicly indexable (non-authenticated) routes belong here. The
 // dashboard tools live behind AuthGuard and are excluded via robots.ts.
+// Absolute hreflang map for a fully translated path (en + hi + gu + x-default).
+function languagesFor(path: string): Record<string, string> {
+  const languages: Record<string, string> = {};
+  for (const l of routing.locales) languages[l] = `${BASE}${localizedPath(path, l)}`;
+  languages["x-default"] = `${BASE}${path}`;
+  return languages;
+}
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
 
@@ -29,7 +39,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: path === "/awards" ? 0.9 : 0.6,
   }));
 
-  return [
+  const entries: MetadataRoute.Sitemap = [
     { url: `${BASE}/`, lastModified: now, changeFrequency: "weekly", priority: 1 },
     { url: `${BASE}/game-review`, lastModified: now, changeFrequency: "monthly", priority: 0.9 },
     { url: `${BASE}/chess-analysis`, lastModified: now, changeFrequency: "monthly", priority: 0.9 },
@@ -53,4 +63,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE}/login`, lastModified: now, changeFrequency: "monthly", priority: 0.4 },
     ...awardRoutes,
   ];
+
+  // Fully translated paths: the English entry gains hreflang alternates, and
+  // each hi/gu URL gets its own entry carrying the same alternates. Everything
+  // else stays English-only.
+  return entries.flatMap((entry) => {
+    const path = entry.url.slice(BASE.length) || "/";
+    if (!isTranslatedPath(path)) return [entry];
+    const alternates = { languages: languagesFor(path) };
+    const localized = routing.locales
+      .filter((l) => l !== routing.defaultLocale)
+      .map((l) => ({ ...entry, url: `${BASE}${localizedPath(path, l)}`, alternates }));
+    return [{ ...entry, alternates }, ...localized];
+  });
 }

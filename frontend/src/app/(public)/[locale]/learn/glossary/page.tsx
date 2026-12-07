@@ -1,15 +1,29 @@
 import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { localeAlternates, localizedPath, ogLocale } from "@/i18n/seo";
 import { GLOSSARY_TERMS, GLOSSARY_LONG } from "@/lib/glossary";
 
-export const metadata: Metadata = {
-  title: "Chess & Analysis Glossary",
-  description:
-    "Plain-English definitions of the chess and analysis terms ChessInt uses — accuracy, CPL, centipawn, evaluation, blunder, brilliant move, tilt, and more. No prior knowledge needed.",
-  alternates: { canonical: "/learn/glossary" },
-  keywords: ["chess glossary", "what is CPL chess", "chess accuracy meaning", "centipawn loss"],
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "glossary" });
+  return {
+    title: t("metaTitle"),
+    description: t("metaDescription"),
+    alternates: localeAlternates("/learn/glossary", locale),
+    keywords: ["chess glossary", "what is CPL chess", "chess accuracy meaning", "centipawn loss"],
+    openGraph: {
+      title: t("metaTitle"),
+      description: t("metaDescription"),
+      url: localizedPath("/learn/glossary", locale),
+      locale: ogLocale(locale),
+    },
+  };
+}
 
 export default async function GlossaryPage({
   params,

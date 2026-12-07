@@ -2,31 +2,39 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Link as LocaleLink } from "@/i18n/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { localeAlternates, localizedPath, ogLocale } from "@/i18n/seo";
 import BoardDiagram from "@/components/BoardDiagram";
 import Term from "@/components/Term";
 
 const URL = "https://chessmaster.cyou/learn/how-to-play-chess";
 
-export const metadata: Metadata = {
-  title: "How to Play Chess — a Complete Beginner's Guide",
-  description:
-    "Learn chess from absolute zero: how to set up the board, how every piece moves (with diagrams), check and checkmate, castling, en passant, and promotion. No experience needed.",
-  alternates: { canonical: "/learn/how-to-play-chess" },
-  keywords: [
-    "how to play chess",
-    "chess rules for beginners",
-    "how do chess pieces move",
-    "how to set up a chessboard",
-    "chess for beginners",
-  ],
-  openGraph: {
-    title: "How to Play Chess — a Complete Beginner's Guide",
-    description:
-      "Set up the board, learn how every piece moves, and understand check, checkmate, and the special moves — with diagrams.",
-    url: URL,
-    type: "article",
-  },
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "howToPlay" });
+  return {
+    title: t("metaTitle"),
+    description: t("metaDescription"),
+    alternates: localeAlternates("/learn/how-to-play-chess", locale),
+    keywords: [
+      "how to play chess",
+      "chess rules for beginners",
+      "how do chess pieces move",
+      "how to set up a chessboard",
+      "chess for beginners",
+    ],
+    openGraph: {
+      title: t("metaTitle"),
+      description: t("metaOgDescription"),
+      url: localizedPath("/learn/how-to-play-chess", locale),
+      type: "article",
+      locale: ogLocale(locale),
+    },
+  };
+}
 
 const H2 = "font-display mt-12 text-2xl font-semibold text-white scroll-mt-20";
 const P = "mt-4 leading-relaxed text-gray-400";

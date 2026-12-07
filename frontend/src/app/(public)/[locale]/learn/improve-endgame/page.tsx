@@ -2,23 +2,34 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Link as LocaleLink } from "@/i18n/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { localeAlternates, localizedPath, ogLocale } from "@/i18n/seo";
 import Term from "@/components/Term";
 
-const URL = "https://chessmaster.cyou/learn/improve-endgame";
-
-export const metadata: Metadata = {
-  title: "How to Improve Your Endgame in Chess",
-  description:
-    "The endgame is the most trainable part of chess. Learn the handful of techniques that win the most points: king activity, passed pawns and the rule of the square, the basic checkmates, and king-and-pawn opposition.",
-  alternates: { canonical: "/learn/improve-endgame" },
-  keywords: [
-    "how to improve endgame chess",
-    "chess endgame basics",
-    "chess endgame technique",
-    "king and pawn endgame",
-  ],
-  openGraph: { title: "How to Improve Your Endgame in Chess", url: URL, type: "article" },
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "improveEndgame" });
+  return {
+    title: t("metaTitle"),
+    description: t("metaDescription"),
+    alternates: localeAlternates("/learn/improve-endgame", locale),
+    keywords: [
+      "how to improve endgame chess",
+      "chess endgame basics",
+      "chess endgame technique",
+      "king and pawn endgame",
+    ],
+    openGraph: {
+      title: t("metaTitle"),
+      url: localizedPath("/learn/improve-endgame", locale),
+      type: "article",
+      locale: ogLocale(locale),
+    },
+  };
+}
 
 const H2 = "font-display mt-12 text-2xl font-semibold text-white";
 const P = "mt-4 leading-relaxed text-gray-400";

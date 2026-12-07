@@ -2,20 +2,34 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Link as LocaleLink } from "@/i18n/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { localeAlternates, localizedPath, ogLocale } from "@/i18n/seo";
 
-export const metadata: Metadata = {
-  title: "Learn Chess — from your first move to fixing your weaknesses",
-  description:
-    "Free chess lessons for complete beginners and improving players. Learn how to set up the board, how every piece moves, the rules, how to read notation — then how to actually improve your middlegame and endgame with ChessInt.",
-  alternates: { canonical: "/learn" },
-  keywords: [
-    "learn chess",
-    "how to play chess",
-    "chess for beginners",
-    "chess lessons free",
-    "improve at chess",
-  ],
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "learn" });
+  return {
+    title: t("metaTitle"),
+    description: t("metaDescription"),
+    alternates: localeAlternates("/learn", locale),
+    keywords: [
+      "learn chess",
+      "how to play chess",
+      "chess for beginners",
+      "chess lessons free",
+      "improve at chess",
+    ],
+    openGraph: {
+      title: t("metaTitle"),
+      description: t("metaDescription"),
+      url: localizedPath("/learn", locale),
+      locale: ogLocale(locale),
+    },
+  };
+}
 
 function GuideCard({
   href,

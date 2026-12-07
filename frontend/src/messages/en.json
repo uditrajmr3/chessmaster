@@ -56,6 +56,9 @@
     "analysisBusy": "Analysis is already running."
   },
   "landing": {
+    "metaTitle": "ChessInt — Chess Intelligence for Lichess & Chess.com",
+    "metaDescription": "ChessInt is chess intelligence for your own games. Connect Lichess or Chess.com and get engine analysis, your recurring weaknesses, opening insights, and a personal AI coach — all in the browser.",
+    "metaOgDescription": "Analyze every game, find your recurring patterns, and fix your weaknesses with a personal AI chess coach.",
     "eyebrow": "Chess Intelligence · Since 2026",
     "heroTitle": "Turn your games into a coach.",
     "heroBody": "ChessInt is chess intelligence for your own games. Connect Lichess or Chess.com, and get full engine analysis, the weaknesses you repeat, and a personal AI coach — free, right in your browser.",
@@ -403,6 +406,8 @@
     "alwaysShowNumbersHint": "Open the detailed numbers on every card instead of hiding them behind a button."
   },
   "glossary": {
+    "metaTitle": "Chess & Analysis Glossary",
+    "metaDescription": "Plain-English definitions of the chess and analysis terms ChessInt uses — accuracy, CPL, centipawn, evaluation, blunder, brilliant move, tilt, and more. No prior knowledge needed.",
     "accuracy": {
       "term": "Accuracy",
       "short": "How close your moves were to the best moves, scored 0–100%. Higher is better — 90%+ is excellent, under 70% means several moves went wrong.",
@@ -513,6 +518,8 @@
     }
   },
   "learn": {
+    "metaTitle": "Learn Chess — from your first move to fixing your weaknesses",
+    "metaDescription": "Free chess lessons for complete beginners and improving players. Learn how to set up the board, how every piece moves, the rules, how to read notation — then how to actually improve your middlegame and endgame with ChessInt.",
     "eyebrow": "Learn chess",
     "hubTitle": "Your chess coach, from the very first move",
     "hubIntro": "Whether you have never touched a chessboard or you already play and want to climb, start here. These guides are written to be read and used — no jargon without an explanation, and every term links to a plain-English definition.",
@@ -558,6 +565,16 @@
     "coachPageIntro": "Choose a side, a familiar opening, and how strong the bot should be. As you play, your coach runs <link>Capablanca’s three questions</link> every move — what did they threaten, which piece is idle, who’s in your half — and can hand you a sound move with the rule behind it."
   },
   "capablanca": {
+    "metaTitle": "Play Like Capablanca — a Positional System for Beginners",
+    "metaDescription": "A simple, complete positional chess system based on world champion José Raúl Capablanca: fifteen rules for the opening, middlegame, and endgame, plus the three-question loop that stops you blundering. Built for improving players.",
+    "openingMetaTitle": "Capablanca's Opening Rules — Interactive",
+    "openingMetaDescription": "The five opening principles of the Capablanca system, each with a live board you can step through: develop before attacking, handle pins, make threats, castle early, and never waste a tempo.",
+    "middlegameMetaTitle": "Capablanca's Middlegame Rules — Interactive",
+    "middlegameMetaDescription": "The five middlegame principles of the Capablanca system, with live boards: activate every piece, check every threat, keep intruders out, build domination, and choose simple plans.",
+    "endgameMetaTitle": "Capablanca's Endgame Rules — Interactive",
+    "endgameMetaDescription": "The five endgame principles of the Capablanca system, with live boards: activate your king, attack weak pawns, put your rook behind passed pawns, don't push pawns carelessly, and play on two weaknesses.",
+    "gameMetaTitle": "A Complete Game in Capablanca's Style — Interactive",
+    "gameMetaDescription": "Step through a full model game showing the Capablanca method end to end: develop everything, castle early, reroute a knight to a strong square, and take the centre with patient, purposeful play.",
     "eyebrow": "Strategy · The Capablanca method",
     "title": "Play like Capablanca",
     "guidedCoachTitle": "Your coach",
@@ -901,6 +918,9 @@
     }
   },
   "howToPlay": {
+    "metaTitle": "How to Play Chess — a Complete Beginner's Guide",
+    "metaDescription": "Learn chess from absolute zero: how to set up the board, how every piece moves (with diagrams), check and checkmate, castling, en passant, and promotion. No experience needed.",
+    "metaOgDescription": "Set up the board, learn how every piece moves, and understand check, checkmate, and the special moves — with diagrams.",
     "eyebrow": "Beginner guide",
     "title": "How to play chess",
     "intro": "If you have never played a single game, you are in the right place. By the end of this page you will know how to set up the board, how every piece moves, and how to win. It really does only take a few minutes.",
@@ -962,6 +982,8 @@
     "closingTitle": "Played a few games? See what you can improve."
   },
   "chessNotation": {
+    "metaTitle": "How to Read Chess Notation",
+    "metaDescription": "Chess notation made simple: how squares are named, what the piece letters mean, and how to read moves like Nf3, exd5, O-O, and Qh5#. So the moves in your game review finally make sense.",
     "eyebrow": "Beginner guide",
     "title": "How to read chess notation",
     "intro": "Every move in your game review is written in a short code. Once you know the code, you can read any game in the world — and follow exactly what ChessInt is showing you.",
@@ -997,6 +1019,8 @@
     "closingBody": "New to the game itself? Start with <link1>how to play chess</link1>. Confused by a term? See the <link2>glossary</link2>."
   },
   "improveMiddlegame": {
+    "metaTitle": "How to Improve Your Middlegame in Chess",
+    "metaDescription": "A practical plan to improve your chess middlegame: make a plan from the pawn structure, activate your worst piece, blunder-check every move, and train the tactical patterns you keep missing.",
     "eyebrow": "Improve · Middlegame",
     "title": "How to improve your middlegame",
     "intro": "The <term>middlegame</term> is where most games are decided — and where most rating is lost. The good news: you don't need to memorise anything. You need a <b>repeatable way of thinking</b> and a habit of fixing the same leaks. Here is a plan you can actually follow.",
@@ -1022,6 +1046,8 @@
     "nextBody": "Next, the most trainable phase of all: <link>how to improve your endgame →</link>"
   },
   "improveEndgame": {
+    "metaTitle": "How to Improve Your Endgame in Chess",
+    "metaDescription": "The endgame is the most trainable part of chess. Learn the handful of techniques that win the most points: king activity, passed pawns and the rule of the square, the basic checkmates, and king-and-pawn opposition.",
     "eyebrow": "Improve · Endgame",
     "title": "How to improve your endgame",
     "intro": "If your <term>endgame</term> needs work, you are in luck: it is the most trainable part of chess. Unlike the middlegame, there are only a handful of positions to learn, and they repeat for the rest of your chess life. A few hours here can be worth more than months of opening study.",

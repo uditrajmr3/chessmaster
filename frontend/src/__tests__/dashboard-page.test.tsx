@@ -21,7 +21,7 @@ jest.mock("@/components/insight/MoveBoard", () => ({
 jest.mock("@/lib/auth", () => ({ useAuth: () => ({ user: { id: "u1" } }) }));
 jest.mock("@/lib/api", () => ({ api: { getOverview: jest.fn(), getFocus: jest.fn() } }));
 
-import Home from "@/app/(public)/[locale]/page";
+import Home from "@/app/(public)/[locale]/home-client";
 import { api } from "@/lib/api";
 import { monthRatingChange } from "@/lib/ratingChange";
 import type { FocusOut, OverviewStats, MistakeOut } from "@/lib/types";

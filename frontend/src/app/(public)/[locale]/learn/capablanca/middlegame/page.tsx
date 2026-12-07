@@ -1,15 +1,29 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { localeAlternates, localizedPath, ogLocale } from "@/i18n/seo";
 import CapablancaChapter from "@/components/CapablancaChapter";
 import { MIDDLEGAME_RULES } from "@/lib/capablanca";
 
-export const metadata: Metadata = {
-  title: "Capablanca's Middlegame Rules — Interactive",
-  description:
-    "The five middlegame principles of the Capablanca system, with live boards: activate every piece, check every threat, keep intruders out, build domination, and choose simple plans.",
-  alternates: { canonical: "/learn/capablanca/middlegame" },
-  keywords: ["chess middlegame strategy", "positional chess principles", "capablanca middlegame"],
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "capablanca" });
+  return {
+    title: t("middlegameMetaTitle"),
+    description: t("middlegameMetaDescription"),
+    alternates: localeAlternates("/learn/capablanca/middlegame", locale),
+    keywords: ["chess middlegame strategy", "positional chess principles", "capablanca middlegame"],
+    openGraph: {
+      title: t("middlegameMetaTitle"),
+      description: t("middlegameMetaDescription"),
+      url: localizedPath("/learn/capablanca/middlegame", locale),
+      locale: ogLocale(locale),
+    },
+  };
+}
 
 export default async function MiddlegameChapter({
   params,

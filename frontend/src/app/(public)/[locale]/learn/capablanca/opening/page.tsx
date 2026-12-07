@@ -1,15 +1,29 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { localeAlternates, localizedPath, ogLocale } from "@/i18n/seo";
 import CapablancaChapter from "@/components/CapablancaChapter";
 import { OPENING_RULES } from "@/lib/capablanca";
 
-export const metadata: Metadata = {
-  title: "Capablanca's Opening Rules — Interactive",
-  description:
-    "The five opening principles of the Capablanca system, each with a live board you can step through: develop before attacking, handle pins, make threats, castle early, and never waste a tempo.",
-  alternates: { canonical: "/learn/capablanca/opening" },
-  keywords: ["chess opening principles", "how to play the opening in chess", "capablanca opening rules"],
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "capablanca" });
+  return {
+    title: t("openingMetaTitle"),
+    description: t("openingMetaDescription"),
+    alternates: localeAlternates("/learn/capablanca/opening", locale),
+    keywords: ["chess opening principles", "how to play the opening in chess", "capablanca opening rules"],
+    openGraph: {
+      title: t("openingMetaTitle"),
+      description: t("openingMetaDescription"),
+      url: localizedPath("/learn/capablanca/opening", locale),
+      locale: ogLocale(locale),
+    },
+  };
+}
 
 export default async function OpeningChapter({
   params,

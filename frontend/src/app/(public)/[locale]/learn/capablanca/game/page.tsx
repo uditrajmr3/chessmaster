@@ -1,16 +1,30 @@
 import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { localeAlternates, localizedPath, ogLocale } from "@/i18n/seo";
 import ReplayBoard from "@/components/ReplayBoard";
 import { EXAMPLES } from "@/lib/capablancaExamples";
 
-export const metadata: Metadata = {
-  title: "A Complete Game in Capablanca's Style — Interactive",
-  description:
-    "Step through a full model game showing the Capablanca method end to end: develop everything, castle early, reroute a knight to a strong square, and take the centre with patient, purposeful play.",
-  alternates: { canonical: "/learn/capablanca/game" },
-  keywords: ["capablanca game", "positional chess model game", "how to play a chess game plan"],
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "capablanca" });
+  return {
+    title: t("gameMetaTitle"),
+    description: t("gameMetaDescription"),
+    alternates: localeAlternates("/learn/capablanca/game", locale),
+    keywords: ["capablanca game", "positional chess model game", "how to play a chess game plan"],
+    openGraph: {
+      title: t("gameMetaTitle"),
+      description: t("gameMetaDescription"),
+      url: localizedPath("/learn/capablanca/game", locale),
+      locale: ogLocale(locale),
+    },
+  };
+}
 
 export default async function GameChapter({
   params,

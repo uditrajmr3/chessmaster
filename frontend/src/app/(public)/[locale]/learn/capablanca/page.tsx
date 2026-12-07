@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Link as LocaleLink } from "@/i18n/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { localeAlternates, localizedPath, ogLocale } from "@/i18n/seo";
 import {
   THREE_QUESTIONS,
   OPENING_RULES,
@@ -11,24 +12,32 @@ import {
 
 const URL = "https://chessmaster.cyou/learn/capablanca";
 
-export const metadata: Metadata = {
-  title: "Play Like Capablanca — a Positional System for Beginners",
-  description:
-    "A simple, complete positional chess system based on world champion José Raúl Capablanca: fifteen rules for the opening, middlegame, and endgame, plus the three-question loop that stops you blundering. Built for improving players.",
-  alternates: { canonical: "/learn/capablanca" },
-  keywords: [
-    "capablanca method",
-    "positional chess for beginners",
-    "chess principles",
-    "how to stop blundering in chess",
-    "chess strategy rules",
-  ],
-  openGraph: {
-    title: "Play Like Capablanca — a Positional System for Beginners",
-    url: URL,
-    type: "article",
-  },
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "capablanca" });
+  return {
+    title: t("metaTitle"),
+    description: t("metaDescription"),
+    alternates: localeAlternates("/learn/capablanca", locale),
+    keywords: [
+      "capablanca method",
+      "positional chess for beginners",
+      "chess principles",
+      "how to stop blundering in chess",
+      "chess strategy rules",
+    ],
+    openGraph: {
+      title: t("metaTitle"),
+      url: localizedPath("/learn/capablanca", locale),
+      type: "article",
+      locale: ogLocale(locale),
+    },
+  };
+}
 
 const H2 = "font-display mt-14 text-2xl font-semibold text-white scroll-mt-20";
 const P = "mt-4 leading-relaxed text-gray-400";

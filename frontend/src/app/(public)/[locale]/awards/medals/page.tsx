@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
 import { ArrowLeft } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { localeAlternates, localizedPath, ogLocale } from "@/i18n/seo";
 
 const URL = "https://chessmaster.cyou/awards/medals";
 const SUPPORT_URL = "https://support.chess.com/en/articles/8724664-what-are-medals-on-chess-com";
@@ -16,12 +17,13 @@ export async function generateMetadata({
   return {
     title: t("medalsMetaTitle"),
     description: t("medalsMetaDescription"),
-    alternates: { canonical: "/awards/medals" },
+    alternates: localeAlternates("/awards/medals", locale),
     openGraph: {
       title: t("medalsMetaOgTitle"),
       description: t("medalsMetaOgDescription"),
-      url: URL,
+      url: localizedPath("/awards/medals", locale),
       type: "website",
+      locale: ogLocale(locale),
     },
   };
 }

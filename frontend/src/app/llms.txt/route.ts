@@ -25,6 +25,10 @@ const BODY = `# ChessInt
 - Home: https://chessmaster.cyou/
 - Free game review (move-by-move, Brilliant to Blunder): https://chessmaster.cyou/game-review
 - Free chess analysis (whole-history, weaknesses, AI coach): https://chessmaster.cyou/chess-analysis
+- Chess weakness analyzer (recurring mistakes, weakest phase, missed tactics): https://chessmaster.cyou/chess-weakness-analyzer
+- Chess opening analyzer (your results with each opening): https://chessmaster.cyou/chess-opening-analyzer
+- Chess rating predictor (where your rating is heading): https://chessmaster.cyou/chess-rating-predictor
+- Chess opponent scout (what an opponent usually plays): https://chessmaster.cyou/chess-opponent-scout
 - About + the maker: https://chessmaster.cyou/about
 
 ## Core features

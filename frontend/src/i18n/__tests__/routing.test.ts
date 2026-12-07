@@ -33,7 +33,7 @@ describe("stripLocale", () => {
 });
 
 describe("isPublicPath", () => {
-  it.each(["/", "/about", "/game-review", "/chess-analysis", "/learn", "/learn/coach", "/awards/achievements/x", "/hi/about", "/gu", "/en", "/en/learn"])
+  it.each(["/", "/about", "/game-review", "/chess-analysis", "/chess-weakness-analyzer", "/chess-opening-analyzer", "/chess-rating-predictor", "/chess-opponent-scout", "/learn", "/learn/coach", "/awards/achievements/x", "/hi/about", "/gu", "/en", "/en/learn"])
     ("accepts %s", (p) => expect(isPublicPath(p)).toBe(true));
   it.each(["/login", "/settings", "/games/123", "/register", "/aboutus"])
     ("rejects %s", (p) => expect(isPublicPath(p)).toBe(false));

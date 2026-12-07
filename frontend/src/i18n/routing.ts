@@ -23,6 +23,10 @@ export const PUBLIC_PATHS = [
   "/about",
   "/game-review",
   "/chess-analysis",
+  "/chess-weakness-analyzer",
+  "/chess-opening-analyzer",
+  "/chess-rating-predictor",
+  "/chess-opponent-scout",
   "/learn",
   "/awards",
 ];

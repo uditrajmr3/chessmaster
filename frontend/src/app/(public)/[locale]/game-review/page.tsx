@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Link as LocaleLink } from "@/i18n/navigation";
 import { setRequestLocale } from "next-intl/server";
+import RelatedTools from "@/components/seo/RelatedTools";
 
 const URL = "https://chessmaster.cyou/game-review";
 
@@ -180,6 +181,8 @@ export default async function GameReviewPage({
           </div>
         ))}
       </div>
+
+      <RelatedTools exclude="/game-review" />
 
       <div className="mt-14 border-t border-ink-600 pt-10 text-center">
         <h2 className="font-display text-2xl font-semibold text-white">

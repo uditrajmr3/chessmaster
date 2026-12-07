@@ -13,7 +13,11 @@ const BODY = `# ChessInt
 
 ## What it is
 - A software web application for chess game analysis and improvement.
-- Free and unlimited; the chess engine runs client-side in the browser.
+- Core analysis (game review, weakness detection, opening stats) is free and needs no
+  membership; Stockfish runs client-side in the browser.
+- Limits: AI coach reports are capped at 5 per rolling 30 days on the free tier. The
+  image-to-position analyzer (photo or screenshot to FEN) needs the user's own Anthropic
+  API key or premium; it is the only paid feature.
 - Works with both Chess.com and Lichess accounts.
 - Made by Udit Raj (https://uditraj.site); open source.
 
@@ -29,15 +33,26 @@ const BODY = `# ChessInt
 - Chess opening analyzer (your results with each opening): https://chessmaster.cyou/chess-opening-analyzer
 - Chess rating predictor (where your rating is heading): https://chessmaster.cyou/chess-rating-predictor
 - Chess opponent scout (what an opponent usually plays): https://chessmaster.cyou/chess-opponent-scout
+- Learn hub (how to play chess, piece moves, board setup, special moves, notation,
+  glossary, improving the middlegame and endgame, Capablanca lessons, and an
+  interactive coach at /learn/coach): https://chessmaster.cyou/learn
+- Awards tracker (Chess.com awards: achievements, badges, medals, books, passports,
+  cheers): https://chessmaster.cyou/awards
 - About + the maker: https://chessmaster.cyou/about
+
+## Languages
+- English (default), Hindi (https://chessmaster.cyou/hi) and Gujarati
+  (https://chessmaster.cyou/gu). Main public pages are translated, not every page.
 
 ## Core features
 - Move-by-move game review with classifications, per-side accuracy, phase grades,
   an evaluation graph, and best-move arrows.
-- Full-history Stockfish analysis with no game limit.
+- Whole-history Stockfish analysis of your Chess.com or Lichess games.
 - Recurring-weakness detection by game phase and tactical motif.
 - Opening win-rates computed from your own games.
 - A written AI coach report with targeted drills.
+- Rating predictor and opponent scout (what an opponent tends to play).
+- Position analyzer: photo or screenshot of a board to FEN (own API key or premium).
 - Tactics puzzles generated from positions you actually got wrong.
 `;
 

@@ -256,9 +256,10 @@ describe("RegisterPage", () => {
       email: "gm@example.com",
       password: "12345678",
     });
-    expect(JSON.parse(window.localStorage.getItem("chessint_pending_platform") || "{}")).toEqual({
+    expect(JSON.parse(window.localStorage.getItem("chessint_pending_platform") || "{}")).toMatchObject({
       platform: "lichess",
       username: "DrNykterstein",
+      email: "gm@example.com",
     });
   });
 });

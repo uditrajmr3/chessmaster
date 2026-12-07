@@ -27,7 +27,7 @@ export default function SettingsPage() {
   // Pre-fill from the auth context user on mount / when user changes
   useEffect(() => {
     if (user) {
-      const pending = readPendingPlatform();
+      const pending = readPendingPlatform(user.email);
       setLichessUsername(
         user.lichess_username ?? (pending?.platform === "lichess" ? pending.username : "")
       );

@@ -65,7 +65,7 @@ function RegisterForm() {
     try {
       await api.register({ email, password });
       if (pendingUsername.trim()) {
-        savePendingPlatform(pendingPlatform, pendingUsername);
+        savePendingPlatform(pendingPlatform, pendingUsername, email);
       }
       trackSignUp();
       router.push(`/verify-email?email=${encodeURIComponent(email)}`);

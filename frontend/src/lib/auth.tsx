@@ -8,7 +8,11 @@ import React, {
   useState,
 } from "react";
 import { api, AuthError } from "./api";
-import { clearPendingPlatform, readPendingPlatform } from "./pendingPlatform";
+import {
+  clearPendingPlatform,
+  markPendingPlatformAttempted,
+  readPendingPlatform,
+} from "./pendingPlatform";
 import type { User } from "./types";
 
 interface AuthContextValue {
@@ -30,24 +34,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       let me = await api.getMe();
       if (me.is_verified) {
-        const pending = readPendingPlatform();
+        const pending = readPendingPlatform(me.email);
         if (pending) {
           const alreadyLinked =
             pending.platform === "chesscom" ? me.chesscom_username : me.lichess_username;
-          if (!alreadyLinked) {
+          if (alreadyLinked) {
+            clearPendingPlatform();
+          } else if (!pending.attempted) {
             try {
               me = await api.updateMe(
                 pending.platform === "chesscom"
                   ? { chesscom_username: pending.username }
                   : { lichess_username: pending.username }
               );
+              clearPendingPlatform();
             } catch {
-              // Keep pending item in storage so Settings can still prefill it
-              setUser(me);
-              return;
+              // Keep the entry so Settings can still prefill it, but do not retry on every load
+              markPendingPlatformAttempted();
             }
           }
-          clearPendingPlatform();
         }
       }
       setUser(me);

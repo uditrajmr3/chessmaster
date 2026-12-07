@@ -60,11 +60,6 @@ function Dashboard() {
   const [focus, setFocus] = useState<FocusOut | null>(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    loadData();
-  }, []);
-  useDataRefresh(loadData);
-
   // Two requests in parallel; each section degrades on its own if one fails.
   async function loadData() {
     const [overview, focusRes] = await Promise.allSettled([api.getOverview(), api.getFocus()]);
@@ -72,6 +67,13 @@ function Dashboard() {
     setFocus(focusRes.status === "fulfilled" ? focusRes.value : null);
     setLoading(false);
   }
+
+  useEffect(() => {
+    // setState runs only after the awaited requests resolve, not synchronously.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    loadData();
+  }, []);
+  useDataRefresh(loadData);
 
   if (loading) {
     return <DashboardSkeleton />;

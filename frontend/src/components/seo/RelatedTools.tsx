@@ -1,29 +1,31 @@
+import { getTranslations } from "next-intl/server";
 import { Link as LocaleLink } from "@/i18n/navigation";
 
 const TOOLS = [
-  { href: "/game-review", label: "Free chess game review", desc: "Every move classified, Brilliant to Blunder." },
-  { href: "/chess-analysis", label: "Free chess analysis", desc: "Your whole game history, analyzed." },
-  { href: "/chess-weakness-analyzer", label: "Chess weakness analyzer", desc: "The mistakes you keep repeating." },
-  { href: "/chess-opening-analyzer", label: "Chess opening analyzer", desc: "How you score with each opening." },
-  { href: "/chess-rating-predictor", label: "Chess rating predictor", desc: "Where your rating is heading." },
-  { href: "/chess-opponent-scout", label: "Chess opponent scout", desc: "What your next opponent usually plays." },
+  { href: "/game-review", key: "gameReview" },
+  { href: "/chess-analysis", key: "analysis" },
+  { href: "/chess-weakness-analyzer", key: "weakness" },
+  { href: "/chess-opening-analyzer", key: "opening" },
+  { href: "/chess-rating-predictor", key: "rating" },
+  { href: "/chess-opponent-scout", key: "scout" },
 ] as const;
 
-export default function RelatedTools({ exclude }: { exclude?: string }) {
-  const items = TOOLS.filter((t) => t.href !== exclude);
+export default async function RelatedTools({ exclude }: { exclude?: string }) {
+  const t = await getTranslations("relatedTools");
+  const items = TOOLS.filter((tool) => tool.href !== exclude);
   return (
     <>
-      <h2 className="font-display mt-14 text-2xl font-semibold text-white">Related tools</h2>
+      <h2 className="font-display mt-14 text-2xl font-semibold text-white">{t("heading")}</h2>
       <ul className="mt-4 space-y-3">
-        {items.map((t) => (
-          <li key={t.href} className="surface-card p-4">
+        {items.map((tool) => (
+          <li key={tool.href} className="surface-card p-4">
             <LocaleLink
-              href={t.href}
+              href={tool.href}
               className="font-display font-semibold text-accent-300 underline underline-offset-4 hover:text-accent-200"
             >
-              {t.label}
+              {t(`${tool.key}Label`)}
             </LocaleLink>
-            <span className="text-gray-400"> — {t.desc}</span>
+            <span className="text-gray-400"> — {t(`${tool.key}Desc`)}</span>
           </li>
         ))}
       </ul>

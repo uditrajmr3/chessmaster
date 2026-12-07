@@ -28,8 +28,12 @@ describe("localeAlternates", () => {
   });
 
   it("leaves untranslated paths canonical to English with no hreflang", () => {
-    expect(localeAlternates("/about", "hi")).toEqual({ canonical: "/about" });
-    expect(localeAlternates("/game-review", "gu")).toEqual({ canonical: "/game-review" });
+    expect(localeAlternates("/chess-weakness-analyzer", "hi")).toEqual({
+      canonical: "/chess-weakness-analyzer",
+    });
+    expect(localeAlternates("/chess-opponent-scout", "gu")).toEqual({
+      canonical: "/chess-opponent-scout",
+    });
   });
 
   it("localizedPath builds prefixed urls", () => {
@@ -46,8 +50,11 @@ describe("sitemap hreflang", () => {
     expect(urls).toContain(`${BASE}/hi/learn`);
     expect(urls).toContain(`${BASE}/gu/awards/medals`);
     expect(urls).toContain(`${BASE}/hi`);
-    expect(urls).not.toContain(`${BASE}/hi/game-review`);
-    expect(urls).not.toContain(`${BASE}/gu/about`);
+    expect(urls).toContain(`${BASE}/hi/game-review`);
+    expect(urls).toContain(`${BASE}/gu/chess-analysis`);
+    expect(urls).toContain(`${BASE}/hi/about`);
+    expect(urls).not.toContain(`${BASE}/hi/chess-weakness-analyzer`);
+    expect(urls).not.toContain(`${BASE}/gu/chess-opponent-scout`);
   });
 
   it("attaches absolute alternates to every translated entry", () => {
@@ -60,7 +67,7 @@ describe("sitemap hreflang", () => {
     });
     const gu = entries.find((e) => e.url === `${BASE}/gu/learn`)!;
     expect(gu.alternates?.languages).toEqual(en.alternates?.languages);
-    expect(entries.find((e) => e.url === `${BASE}/about`)?.alternates).toBeUndefined();
+    expect(entries.find((e) => e.url === `${BASE}/chess-weakness-analyzer`)?.alternates).toBeUndefined();
   });
 
   it("emits every target path in en + hi + gu", () => {
@@ -98,6 +105,9 @@ describe("page meta message keys", () => {
       "metaTitle", "metaDescription", "metaOgTitle", "metaOgDescription",
       "medalsMetaTitle", "medalsMetaDescription", "medalsMetaOgTitle", "medalsMetaOgDescription",
     ],
+    gameReviewPage: ["metaTitle", "metaDescription", "ogTitle", "ogDescription"],
+    chessAnalysisPage: ["metaTitle", "metaDescription", "ogTitle", "ogDescription"],
+    aboutPage: ["metaTitle", "metaDescription"],
   };
   const cases = Object.entries(KEYS).flatMap(([ns, ks]) => ks.map((k) => [ns, k] as const));
 

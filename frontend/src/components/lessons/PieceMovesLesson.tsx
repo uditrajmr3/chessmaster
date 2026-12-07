@@ -1,27 +1,28 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import TeachingBoard from "@/components/TeachingBoard";
 import { pieceMoves, singlePieceFen, type PieceType } from "@/lib/teaching";
 
 type PieceDef = {
   t: PieceType;
   char: string;
-  label: string;
+  name: string;
   home: string;
-  caption: string;
 };
 
 const PIECES: PieceDef[] = [
-  { t: "k", char: "K", label: "King", home: "d4", caption: "The king moves one square in any direction. He’s the most important piece — protect him." },
-  { t: "q", char: "Q", label: "Queen", home: "d4", caption: "The queen is the most powerful piece: she moves any number of squares in a straight line or diagonally." },
-  { t: "r", char: "R", label: "Rook", home: "d4", caption: "The rook moves in straight lines — any number of squares up, down, or across." },
-  { t: "b", char: "B", label: "Bishop", home: "d4", caption: "The bishop moves diagonally, any distance. Each bishop stays on one colour the whole game." },
-  { t: "n", char: "N", label: "Knight", home: "d4", caption: "The knight jumps in an L: two squares one way, then one at a right angle. It’s the only piece that leaps over others." },
-  { t: "p", char: "P", label: "Pawn", home: "d2", caption: "Pawns move straight forward — two squares on their first move — but capture diagonally onto the ringed squares. They never move backward." },
+  { t: "k", char: "K", name: "king", home: "d4" },
+  { t: "q", char: "Q", name: "queen", home: "d4" },
+  { t: "r", char: "R", name: "rook", home: "d4" },
+  { t: "b", char: "B", name: "bishop", home: "d4" },
+  { t: "n", char: "N", name: "knight", home: "d4" },
+  { t: "p", char: "P", name: "pawn", home: "d2" },
 ];
 
 export default function PieceMovesLesson() {
+  const t = useTranslations("pieceMovesLesson");
   const [idx, setIdx] = useState(2); // rook — simplest to read first
   const [square, setSquare] = useState(PIECES[2].home);
 
@@ -48,7 +49,7 @@ export default function PieceMovesLesson() {
                 : "border-white/10 bg-ink-800 text-gray-300 hover:border-white/20 hover:text-white"
             }`}
           >
-            {p.label}
+            {t(`${p.name}Label` as const)}
           </button>
         ))}
       </div>
@@ -65,9 +66,9 @@ export default function PieceMovesLesson() {
         controls={["flip", "coords"]}
         caption={
           <>
-            {piece.caption}
+            {t(`${piece.name}Caption` as const)}
             <span className="mt-1 block text-gray-500">
-              Drag the {piece.label.toLowerCase()} to a new square to see where it can go from there.
+              {t("dragHint", { piece: t(`${piece.name}Label` as const).toLowerCase() })}
             </span>
           </>
         }

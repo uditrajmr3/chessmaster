@@ -2526,5 +2526,79 @@
     "ratingDesc": "Where your rating is heading.",
     "scoutLabel": "Chess opponent scout",
     "scoutDesc": "What your next opponent usually plays."
+  },
+  "boardSetupPage": {
+    "metaTitle": "How to Set Up a Chessboard (Interactive)",
+    "metaDescription": "Set up a chessboard the right way, step by step, on an interactive board you can flip and label. Learn 'white on the right' and 'queen on her colour' — then drag the pieces yourself.",
+    "eyebrow": "Interactive lesson",
+    "title": "Set up the board",
+    "intro": "Before the first move, the board has to be set up correctly. Play with the board below — turn it a quarter at a time, flip to the other side, hide the pieces to study the bare squares, or reveal the a–h / 1–8 labels — while you follow along.",
+    "rulesTitle": "The two rules that never change",
+    "rule1": "<b>White on the right.</b> Turn the board so each player has a light-coloured square in their bottom-right corner. If the bottom-right square is dark, the board is rotated the wrong way.",
+    "rule2": "<b>The queen goes on her own colour.</b> The white queen starts on a light square, the black queen on a dark square — so the two queens face each other. The king takes the square beside her. Get the queen right and the king follows.",
+    "startTitle": "Where every piece starts",
+    "startBody": "The back row, from the corners inward: <b>rook, knight, bishop</b>, then <b>queen and king</b> in the middle two squares. The entire second row is filled with <b>pawns</b>. Both armies mirror each other across the board.",
+    "filesTitle": "Files, ranks, and squares",
+    "filesIntro": "You don’t need any letters or numbers to play — most real boards have none. But they’re how moves get written down, and they make lessons easier to follow. Turn them on with the <b>Show labels</b> button above.",
+    "filesItem": "<b>Files</b> — the eight columns running away from you. Written down, they’re lettered <b>a</b> to <b>h</b>, left to right from White’s side.",
+    "ranksItem": "<b>Ranks</b> — the eight rows going across. They’re numbered <b>1</b> to <b>8</b>, starting from White’s side. Put a file and a rank together and you’ve named a square — like <b>e4</b>, the famous centre square.",
+    "diagonalsItem": "<b>Diagonals</b> — lines of one colour running corner to corner. These are the bishops’ highways.",
+    "lightDarkItem": "<b>Light & dark squares</b> — every square is one or the other, and that colour is how you check the board is turned the right way: a <em>light</em> square belongs in your bottom-right. Press <b>Turn 90°</b> above and watch — when a dark square lands in that corner, the board is set up the wrong way round.",
+    "nextLabel": "Next:",
+    "nextLink": "how each piece moves →"
+  },
+  "boardSetupLesson": {
+    "caption": "Real boards have no letters or numbers — so labels stay off by default. Hit “Turn 90°” to rotate the board a quarter at a time: watch the light square leave your bottom-right corner — that orientation is set up wrong. “Hide pieces” gives you the bare board to focus on the squares, “Flip board” shows Black’s side, and you can drag any piece to try it.",
+    "hidePieces": "Hide pieces",
+    "showPieces": "Show pieces"
+  },
+  "pieceMovesPage": {
+    "metaTitle": "How the Chess Pieces Move (Interactive)",
+    "metaDescription": "Learn how every chess piece moves on an interactive board — pick a piece and its legal squares light up. Rook, bishop, knight, queen, king, and pawn, including how pawns capture.",
+    "eyebrow": "Interactive lesson",
+    "title": "How the pieces move",
+    "intro": "Pick a piece below and its moves light up as dots. Then drag it to a new square to see how its reach changes from there. The knight is the one most beginners find tricky — spend a moment with it.",
+    "captureNote": "A piece captures by moving onto an enemy piece’s square (pawns are the exception — they capture diagonally, shown as the ringed squares). No piece except the knight can jump over others.",
+    "nextLabel": "Next:",
+    "nextLink": "the special moves →"
+  },
+  "pieceMovesLesson": {
+    "kingLabel": "King",
+    "queenLabel": "Queen",
+    "rookLabel": "Rook",
+    "bishopLabel": "Bishop",
+    "knightLabel": "Knight",
+    "pawnLabel": "Pawn",
+    "kingCaption": "The king moves one square in any direction. He’s the most important piece — protect him.",
+    "queenCaption": "The queen is the most powerful piece: she moves any number of squares in a straight line or diagonally.",
+    "rookCaption": "The rook moves in straight lines — any number of squares up, down, or across.",
+    "bishopCaption": "The bishop moves diagonally, any distance. Each bishop stays on one colour the whole game.",
+    "knightCaption": "The knight jumps in an L: two squares one way, then one at a right angle. It’s the only piece that leaps over others.",
+    "pawnCaption": "Pawns move straight forward — two squares on their first move — but capture diagonally onto the ringed squares. They never move backward.",
+    "dragHint": "Drag the {piece} to a new square to see where it can go from there."
+  },
+  "specialMovesPage": {
+    "metaTitle": "Castling, En Passant & Promotion — Special Chess Moves (Interactive)",
+    "metaDescription": "The three special chess moves that surprise beginners — castling, en passant, and pawn promotion — shown step by step on an interactive board. Press play and watch each one happen.",
+    "ogTitle": "Castling, En Passant & Promotion — Special Chess Moves",
+    "eyebrow": "Interactive lesson",
+    "title": "Special moves",
+    "intro": "Three moves trip up almost every beginner. Pick one, read the setup, then press <w>Play the move</w> to watch it happen — and flip the board to see it from either side.",
+    "summary": "<b>Castling</b> tucks your king to safety once per game. <b>En passant</b> is a one-time pawn capture available only on the very next move. <b>Promotion</b> turns a pawn that reaches the far side into any piece you choose.",
+    "backTo": "Back to <link>all lessons</link>."
+  },
+  "specialMovesLesson": {
+    "castlingLabel": "Castling",
+    "castlingIntro": "White can castle kingside (written O-O): the king and the h1-rook have not moved yet, and the squares between them are empty and safe.",
+    "castlingCaption": "The king slides two squares toward the rook, and the rook hops over to its other side. In one move your king is tucked safely into the corner.",
+    "enpassantLabel": "En passant",
+    "enpassantIntro": "Black has just pushed the f-pawn two squares (f7–f5), landing right beside White’s pawn on e5. For this one move only, White may capture it ‘in passing’.",
+    "enpassantCaption": "White plays exf6 — capturing as if the black pawn had only moved one square. The pawn that ran past is removed. Miss the chance now and it’s gone.",
+    "promotionLabel": "Promotion",
+    "promotionIntro": "This white pawn is one step from the far end of the board. When a pawn reaches the last rank, it must become a new piece — almost always a queen.",
+    "promotionCaption": "a8=Q! The humble pawn transforms into a queen — the most powerful piece. This is why passed pawns are so dangerous in the endgame.",
+    "back": "Back",
+    "replay": "Replay",
+    "play": "Play the move"
   }
 }

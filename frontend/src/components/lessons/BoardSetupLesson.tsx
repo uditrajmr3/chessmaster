@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Eye, EyeOff } from "lucide-react";
 import TeachingBoard, { ControlBtn } from "@/components/TeachingBoard";
 import { START_FEN, EMPTY_FEN, freeMove } from "@/lib/teaching";
 
 export default function BoardSetupLesson() {
+  const t = useTranslations("boardSetupLesson");
   const [fen, setFen] = useState(START_FEN);
   const [showPieces, setShowPieces] = useState(true);
 
@@ -22,11 +24,11 @@ export default function BoardSetupLesson() {
         setShowPieces(true);
       }}
       controls={["flip", "turn", "coords", "reset"]}
-      caption="Real boards have no letters or numbers — so labels stay off by default. Hit “Turn 90°” to rotate the board a quarter at a time: watch the light square leave your bottom-right corner — that orientation is set up wrong. “Hide pieces” gives you the bare board to focus on the squares, “Flip board” shows Black’s side, and you can drag any piece to try it."
+      caption={t("caption")}
       footer={
         <ControlBtn
           icon={showPieces ? EyeOff : Eye}
-          label={showPieces ? "Hide pieces" : "Show pieces"}
+          label={showPieces ? t("hidePieces") : t("showPieces")}
           active={!showPieces}
           onClick={() => setShowPieces((s) => !s)}
         />

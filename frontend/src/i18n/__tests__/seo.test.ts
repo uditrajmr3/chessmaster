@@ -108,6 +108,9 @@ describe("page meta message keys", () => {
     gameReviewPage: ["metaTitle", "metaDescription", "ogTitle", "ogDescription"],
     chessAnalysisPage: ["metaTitle", "metaDescription", "ogTitle", "ogDescription"],
     aboutPage: ["metaTitle", "metaDescription"],
+    boardSetupPage: ["metaTitle", "metaDescription"],
+    pieceMovesPage: ["metaTitle", "metaDescription"],
+    specialMovesPage: ["metaTitle", "metaDescription", "ogTitle"],
   };
   const cases = Object.entries(KEYS).flatMap(([ns, ks]) => ks.map((k) => [ns, k] as const));
 

@@ -41,10 +41,11 @@ import {
 } from "recharts";
 
 const tooltipStyle = {
-  backgroundColor: "#101c27",
-  border: "1px solid #33495a",
-  borderRadius: "8px",
-  color: "#eaf0f3",
+  backgroundColor: "#090f17",
+  border: "1px solid rgba(255, 255, 255, 0.1)",
+  borderRadius: "10px",
+  color: "#ffffff",
+  boxShadow: "0 8px 32px rgba(0, 0, 0, 0.5)",
 };
 
 const PHASES: Phase[] = ["opening", "middlegame", "endgame"];
@@ -344,11 +345,11 @@ export default function WeaknessesPage() {
                   <div className="h-48">
                     <ResponsiveContainer width="100%" height={192}>
                       <BarChart data={phaseData}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#33495a" />
-                        <XAxis dataKey="phase" stroke="#90a2b1" fontSize={11} />
-                        <YAxis stroke="#90a2b1" fontSize={12} />
+                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255, 255, 255, 0.06)" vertical={false} />
+                        <XAxis dataKey="phase" stroke="#90a2b1" fontSize={11} tickLine={false} axisLine={{ stroke: "rgba(255, 255, 255, 0.1)" }} />
+                        <YAxis stroke="#90a2b1" fontSize={12} tickLine={false} axisLine={false} />
                         <Tooltip contentStyle={tooltipStyle} />
-                        <Bar dataKey="loss" fill="#a78368" radius={[4, 4, 0, 0]} />
+                        <Bar dataKey="loss" fill="#dfa868" radius={[4, 4, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
@@ -358,9 +359,9 @@ export default function WeaknessesPage() {
                   <div className="h-48">
                     <ResponsiveContainer width="100%" height={192}>
                       <BarChart data={blunderBuckets}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#33495a" />
-                        <XAxis dataKey="bucket" stroke="#90a2b1" fontSize={11} />
-                        <YAxis stroke="#90a2b1" fontSize={12} tickFormatter={(v) => `${v}%`} />
+                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255, 255, 255, 0.06)" vertical={false} />
+                        <XAxis dataKey="bucket" stroke="#90a2b1" fontSize={11} tickLine={false} axisLine={{ stroke: "rgba(255, 255, 255, 0.1)" }} />
+                        <YAxis stroke="#90a2b1" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(v) => `${v}%`} />
                         <Tooltip
                           contentStyle={tooltipStyle}
                           formatter={(value) => [`${value}%`, ""]}

@@ -60,7 +60,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
         <Sidebar />
         <StatusBar />
       </div>
-      <main className="flex-1 min-w-0 lg:ml-64 pt-16 lg:pt-8 px-4 sm:px-6 lg:px-8 pb-8 print:ml-0 print:p-0">
+      <main className="flex-1 min-w-0 w-full lg:ml-64 pt-16 lg:pt-8 px-3.5 sm:px-6 lg:px-8 pb-12 print:ml-0 print:p-0">
         {children}
       </main>
     </>

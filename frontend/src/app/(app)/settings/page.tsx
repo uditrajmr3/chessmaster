@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useTranslations } from "next-intl";
 import { useAuth } from "@/lib/auth";
 import { api } from "@/lib/api";
+import { readPendingPlatform } from "@/lib/pendingPlatform";
 import { useShowNumbers } from "@/components/insight/ShowNumbers";
 import { Settings, KeyRound, Check } from "lucide-react";
 
@@ -26,8 +27,13 @@ export default function SettingsPage() {
   // Pre-fill from the auth context user on mount / when user changes
   useEffect(() => {
     if (user) {
-      setLichessUsername(user.lichess_username ?? "");
-      setChesscomUsername(user.chesscom_username ?? "");
+      const pending = readPendingPlatform();
+      setLichessUsername(
+        user.lichess_username ?? (pending?.platform === "lichess" ? pending.username : "")
+      );
+      setChesscomUsername(
+        user.chesscom_username ?? (pending?.platform === "chesscom" ? pending.username : "")
+      );
     }
   }, [user]);
 
@@ -157,7 +163,7 @@ export default function SettingsPage() {
         <button
           onClick={handleSave}
           disabled={saving}
-          className="w-full px-4 py-2.5 bg-accent-600 hover:bg-accent-500 disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors btn-press"
+          className="w-full px-4 py-2.5 bg-gradient-to-r from-[#dfa868] via-[#d49957] to-[#c58742] hover:brightness-105 active:scale-[0.99] disabled:opacity-50 text-[#160f08] text-sm font-bold rounded-xl transition-all shadow-sm"
         >
           {saving ? t("saving") : t("save")}
         </button>

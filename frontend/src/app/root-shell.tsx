@@ -11,7 +11,7 @@ const SITE_URL = "https://chessmaster.cyou";
 
 const dmSans = DM_Sans({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700", "800"],
   variable: "--font-body",
   display: "swap",
 });
@@ -23,8 +23,6 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
-// Display serif — wordmark and large auth headings only. Reads warm and
-// editorial against the taupe accent; never used for UI chrome or body.
 const fraunces = Fraunces({
   subsets: ["latin"],
   weight: ["500", "600", "700"],
@@ -143,7 +141,7 @@ const jsonLd = {
 // Shared <body> for both root layouts ((public)/[locale] and (app)).
 export function AppBody({ children }: { children: React.ReactNode }) {
   return (
-    <body className="flex min-h-screen">
+    <body className="flex min-h-screen w-full overflow-x-hidden bg-[#080d14] text-white">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -152,8 +150,8 @@ export function AppBody({ children }: { children: React.ReactNode }) {
         <AuthProvider>
           <AuthGuard>{children}</AuthGuard>
         </AuthProvider>
-        <footer className="fixed bottom-0 right-0 z-10 px-3 py-1 print:hidden">
-        <p className="text-[10px] font-mono opacity-40 text-foreground">
+        <footer className="fixed bottom-0 right-0 z-10 px-3 py-1 pointer-events-none print:hidden">
+        <p className="text-[10px] font-mono opacity-40 text-foreground pointer-events-auto">
           ChessInt — Chess Intelligence by{" "}
           <a href="https://uditraj.site" rel="author" className="underline-offset-2 hover:underline">
             Udit Raj

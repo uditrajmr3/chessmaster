@@ -25,7 +25,7 @@ const AUTH_ROUTES = [
 // (rendered bare so they're crawlable), but shown *inside* the app chrome when a
 // signed-in user navigates to them (e.g. the Learn guides linked from the
 // sidebar), so they don't feel like they left the app.
-const CONTENT_ROUTES = ["/dev", "/about", "/game-review", "/chess-analysis", "/chess-weakness-analyzer", "/chess-opening-analyzer", "/chess-rating-predictor", "/chess-opponent-scout", "/learn", "/awards"];
+const CONTENT_ROUTES = ["/dev", "/about", "/game-review", "/chess-analysis", "/chess-weakness-analyzer", "/chess-opening-analyzer", "/chess-rating-predictor", "/chess-opponent-scout", "/learn", "/awards", "/privacy", "/terms", "/data-sharing", "/refund-policy", "/contact"];
 
 function matches(routes: string[], pathname: string): boolean {
   return routes.some(

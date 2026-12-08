@@ -133,7 +133,9 @@ class Payment(Base):
     __tablename__ = "payments"
 
     id = Column(Integer, primary_key=True, autoincrement=True)
-    user_id = Column(GUID, ForeignKey("users.id"), nullable=False, index=True)
+    # Nullable: on account deletion the row is kept (tax/refund records) with
+    # user_id set to NULL.
+    user_id = Column(GUID, ForeignKey("users.id"), nullable=True, index=True)
     razorpay_order_id = Column(String, unique=True, nullable=False)
     razorpay_payment_id = Column(String, nullable=True)
     amount_paise = Column(Integer, nullable=False)

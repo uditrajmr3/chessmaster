@@ -1,15 +1,17 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useAuth } from "@/lib/auth";
 import { api } from "@/lib/api";
 import { readPendingPlatform } from "@/lib/pendingPlatform";
 import { useShowNumbers } from "@/components/insight/ShowNumbers";
-import { Settings, KeyRound, Check } from "lucide-react";
+import { Settings, KeyRound, Check, Trash2 } from "lucide-react";
 
 export default function SettingsPage() {
   const { user, refresh } = useAuth();
+  const router = useRouter();
   const t = useTranslations("settings");
   const [showNumbers, setShowNumbers] = useShowNumbers();
 
@@ -23,6 +25,23 @@ export default function SettingsPage() {
   const [apiKeySaving, setApiKeySaving] = useState(false);
   const [apiKeySaved, setApiKeySaved] = useState(false);
   const [apiKeyError, setApiKeyError] = useState<string | null>(null);
+
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deletePassword, setDeletePassword] = useState("");
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  const handleDeleteAccount = async () => {
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      await api.deleteAccount(deletePassword);
+      router.replace("/");
+    } catch (err) {
+      setDeleteError(err instanceof Error ? err.message : t("deleteFailed"));
+      setDeleting(false);
+    }
+  };
 
   // Pre-fill from the auth context user on mount / when user changes
   useEffect(() => {
@@ -257,6 +276,73 @@ export default function SettingsPage() {
           <p role="status" className="text-sm text-green-400">
             {t("apiKeySavedMsg")}
           </p>
+        )}
+      </div>
+      {/* Danger zone: delete account */}
+      <div className="surface-card mt-6 p-6 space-y-4 border border-red-700/40">
+        <div className="flex items-center gap-2">
+          <Trash2 className="h-4 w-4 text-red-400" />
+          <h2 className="text-sm font-semibold text-white">{t("deleteTitle")}</h2>
+        </div>
+        <p className="text-xs leading-relaxed text-gray-500">{t("deleteHint")}</p>
+        {!deleteOpen ? (
+          <button
+            onClick={() => setDeleteOpen(true)}
+            className="px-4 py-2 border border-red-700/60 text-red-300 hover:bg-red-500/10 text-sm font-medium rounded-lg transition-colors"
+          >
+            {t("deleteButton")}
+          </button>
+        ) : (
+          <div
+            role="alertdialog"
+            aria-labelledby="delete-account-title"
+            aria-describedby="delete-account-body"
+            className="space-y-3 rounded-lg border border-red-700/40 bg-red-500/5 p-4"
+          >
+            <p id="delete-account-title" className="text-sm font-semibold text-white">
+              {t("deleteConfirmTitle")}
+            </p>
+            <p id="delete-account-body" className="text-xs text-gray-400">
+              {t("deleteConfirmBody")}
+            </p>
+            <label htmlFor="delete-password" className="sr-only">
+              {t("deletePasswordLabel")}
+            </label>
+            <input
+              id="delete-password"
+              type="password"
+              value={deletePassword}
+              onChange={(e) => setDeletePassword(e.target.value)}
+              placeholder={t("deletePasswordLabel")}
+              autoComplete="current-password"
+              className="w-full px-3 py-2 bg-white/[0.04] border border-gray-700/60 rounded-lg text-white text-sm placeholder-gray-600 focus:outline-none focus:border-red-500 transition-colors"
+            />
+            {deleteError && (
+              <p role="alert" className="text-sm text-red-400">
+                {deleteError}
+              </p>
+            )}
+            <div className="flex gap-2">
+              <button
+                onClick={handleDeleteAccount}
+                disabled={deleting || !deletePassword}
+                className="px-4 py-2 bg-red-600 hover:bg-red-500 disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors"
+              >
+                {deleting ? t("deleting") : t("deleteConfirm")}
+              </button>
+              <button
+                onClick={() => {
+                  setDeleteOpen(false);
+                  setDeletePassword("");
+                  setDeleteError(null);
+                }}
+                disabled={deleting}
+                className="px-4 py-2 text-sm text-gray-400 hover:text-white disabled:opacity-50"
+              >
+                {t("deleteCancel")}
+              </button>
+            </div>
+          </div>
         )}
       </div>
     </div>

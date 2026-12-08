@@ -142,6 +142,11 @@ export const api = {
     }),
   logout: () =>
     fetchAPI<void>("/auth/logout", { method: "POST" }),
+  deleteAccount: (password: string) =>
+    fetchAPI<void>("/users/me/account", {
+      method: "DELETE",
+      body: JSON.stringify({ password }),
+    }),
   requestVerify: (email: string) =>
     fetchAPI<void>("/auth/request-verify-token", {
       method: "POST",

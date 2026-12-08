@@ -20,8 +20,9 @@ function pieceInner(key: string): string {
 
 const sq = (s: string) => ({ f: s.charCodeAt(0) - 97, r: Number(s[1]) - 1 });
 
-export function boardSvg(fen: string, opts: { size: number; flip?: boolean; arrows?: Arrow[]; highlights?: Highlight[] }): string {
-  const { size, flip = false, arrows = [], highlights = [] } = opts;
+export function boardSvg(fen: string, opts: { size: number; flip?: boolean; arrows?: Arrow[]; highlights?: Highlight[]; anim?: { from: string; to: string; t: number } }): string {
+  const { size, flip = false, arrows = [], highlights = [], anim } = opts;
+  let moving = "";
   const u = size / 8;
   const pos = (f: number, r: number) => ({ x: (flip ? 7 - f : f) * u, y: (flip ? r : 7 - r) * u });
   let s = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">`;
@@ -41,10 +42,15 @@ export function boardSvg(fen: string, opts: { size: number; flip?: boolean; arro
       if (/\d/.test(ch)) { f += Number(ch); continue; }
       const key = (ch === ch.toUpperCase() ? "l" : "d") + ch.toLowerCase();
       const { x, y } = pos(f, r);
-      s += `<svg x="${x}" y="${y}" width="${u}" height="${u}" viewBox="0 0 45 45">${pieceInner(key)}</svg>`;
+      if (anim && anim.from === String.fromCharCode(97 + f) + (r + 1)) {
+        // the moving piece is drawn last (on top) at an eased position between its squares
+        const A = pos(f, r), B = pos(sq(anim.to).f, sq(anim.to).r), e = anim.t < 0.5 ? 2 * anim.t * anim.t : 1 - Math.pow(-2 * anim.t + 2, 2) / 2;
+        moving = `<svg x="${A.x + (B.x - A.x) * e}" y="${A.y + (B.y - A.y) * e}" width="${u}" height="${u}" viewBox="0 0 45 45">${pieceInner(key)}</svg>`;
+      } else s += `<svg x="${x}" y="${y}" width="${u}" height="${u}" viewBox="0 0 45 45">${pieceInner(key)}</svg>`;
       f++;
     }
   });
+  s += moving;
   // arrows
   for (const a of arrows) {
     const A = sq(a.from), B = sq(a.to);

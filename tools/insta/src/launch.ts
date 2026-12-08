@@ -101,7 +101,7 @@ const posts: { n: number; format: string; slug: string; spec?: PostSpec; ids: st
   const bd = (c: any, i: number): Slide => ({ type: "board", fen: c.moment.fen_before, flip: flipOf(c.moment.fen_before), tag: `POSITION ${i + 1} OF 3`, title: `${sideOf(c.moment.fen_before)} to move.`, body: teaseText[i] });
   const f0 = t[0].moment.fen_before;
   const slides: Slide[] = [
-    { type: "hook", fen: f0, flip: flipOf(f0), title: "I'm Vaani. I'm not real. The games are.", body: `${sideOf(f0)} to move. ${teaseText[0]}` },
+    { type: "hook", fen: f0, flip: flipOf(f0), tag: "POSITION 1 OF 3", title: "I'm Vaani. I'm not real. The games are.", body: `${sideOf(f0)} to move. ${teaseText[0]}` },
     { type: "text", title: "Who is Vaani?", body: "The mascot of ChessInt. She is AI-generated, not a real person." },
     { type: "text", title: "What this page posts", body: "Real games, played online by club players. One lesson from each. Names removed." },
     bd(t[1], 1), bd(t[2], 2),
@@ -199,11 +199,11 @@ const posts: { n: number; format: string; slug: string; spec?: PostSpec; ids: st
     { type: "wdl", tag: "BEST OPENING", title: best.label, body: `${best.n} games`, wdl: pb },
     { type: "wdl", tag: "WORST OPENING", title: worst.label, body: `${worst.n} games`, wdl: pw },
     { type: "text", title: `The gap: ${gap} points.`, body: `Score is wins plus half of draws. ${pb.score}% in one, ${pw.score}% in the other.` },
-    { type: "cta", title: "Play the first 10 moves faster." },
+    { type: "cta", title: "Your worst opening is your cheapest rating points. Study it this week." },
   ];
   posts.push({ n: 8, format: "carousel-5", slug: "opening-best-worst", ids: [], note: "stats only, no positions", spec: {
     slug: "opening-best-worst", slides, notes: { account: A, min_games: MIN, best, worst, all_qualifying: rows.map((r) => ({ label: r.label, n: r.n, score: Math.round(r.score * 100) })) },
-    caption: lines("Same player. Best opening vs worst opening.", `${pb.score}% in one. ${pw.score}% in the other.`, `Same player, same ${g.length} games. The gap is all in the first moves.`, "Which opening is your worst? Tell me below.", "", HASH),
+    caption: lines("Same player. Best opening vs worst opening.", `${pb.score}% in one. ${pw.score}% in the other.`, `Same player, same ${g.length} games. The gap is all in the first moves.`, "Your worst opening is your cheapest rating points. Study it this week.", "Which opening is your worst? Tell me below.", "", HASH),
     alt: `Carousel: one player's best opening (${best.label}, score ${pb.score}%) against the worst (${worst.label}, score ${pw.score}%).`,
   } });
 }

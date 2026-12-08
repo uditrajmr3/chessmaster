@@ -8,7 +8,7 @@ import { arg, readJson } from "./util.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const W = 1080, H = 1350;
-const INK = "#080d14", TAUPE = "#c2ad95", PAPER = "#f4ece0", TRACK = "#1a2130";
+export const INK = "#080d14", TAUPE = "#c2ad95", PAPER = "#f4ece0", TRACK = "#1a2130";
 export const HANDLE = "@vaani.checkmate";
 
 export type Bar = { label: string; value: number; text: string };
@@ -21,14 +21,14 @@ export type Slide = {
 };
 export type PostSpec = { slug: string; slides: Slide[]; caption: string; alt?: string; candidates?: string[]; notes?: Record<string, unknown> };
 
-const fonts = [
+export const fonts = [
   { name: "Inter", data: readFileSync(join(HERE, "../assets/fonts/Inter-400.woff")), weight: 400 as const, style: "normal" as const },
   { name: "Inter", data: readFileSync(join(HERE, "../assets/fonts/Inter-700.woff")), weight: 700 as const, style: "normal" as const },
 ];
 
-const h = (type: string, style: Record<string, any>, children?: any) => ({ type, props: { style: { display: "flex", ...style }, children } });
-const text = (t: string, style: Record<string, any>) => h("div", style, t);
-const kids = (...xs: any[]) => xs.filter(Boolean);
+export const h = (type: string, style: Record<string, any>, children?: any) => ({ type, props: { style: { display: "flex", ...style }, children } });
+export const text = (t: string, style: Record<string, any>) => h("div", style, t);
+export const kids = (...xs: any[]) => xs.filter(Boolean);
 
 function footer(n: number, total: number) {
   return h("div", { position: "absolute", bottom: 36, left: 60, right: 60, justifyContent: "space-between", color: TAUPE, fontSize: 30, opacity: 0.85 }, [
@@ -55,6 +55,7 @@ function slideTree(s: Slide, n: number, total: number) {
   if (s.type === "hook") {
     if (s.fen) {
       body.push(h("div", { flexDirection: "column", padding: "70px 60px 0 60px" }, kids(
+        s.tag && text(s.tag, { fontSize: 34, fontWeight: 700, color: TAUPE, letterSpacing: 4, marginBottom: 14 }),
         text(s.title ?? "", { fontSize: 76, fontWeight: 700, color: PAPER, lineHeight: 1.05 }),
         s.body && text(s.body, { fontSize: 51, color: TAUPE, marginTop: 20 }),
       )));

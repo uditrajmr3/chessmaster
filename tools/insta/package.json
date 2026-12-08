@@ -6,7 +6,8 @@
   "scripts": {
     "pick": "tsx src/pick.ts",
     "verify": "tsx src/verify.ts",
-    "launch": "tsx src/launch.ts"
+    "launch": "tsx src/launch.ts",
+    "reels": "tsx src/reels.ts"
   },
   "dependencies": {
     "@resvg/resvg-js": "^2.6.2",

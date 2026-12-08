@@ -89,7 +89,7 @@ def test_anonymised(db, monkeypatch):
     _set_key(monkeypatch)
     _seed(db)
     blob = json.dumps(export(db, [ALICE, BOB, CAROL]))
-    for s in ("alice", "bob", "carol", "example.com", "csense2653", '"opponent"',
+    for s in ("alice", "bob", "carol", "example.com", "csense2653",
               "AAA111", "BBB222", "CCC333", "chesscom", "2025", "[Event"):
         assert s not in blob, s
 
@@ -155,3 +155,128 @@ def test_moment_id_stable_per_key_and_keyed(db, monkeypatch):
     _set_key(monkeypatch, "z" * 32)
     other = [m["id"] for m in export(db, [ALICE])["moments"]]
     assert other != first
+
+
+# ───────────── v2: game context, openings, label samples ─────────────
+
+
+def _blob_no_ts(out):
+    out = dict(out)
+    out.pop("generated_at")  # run timestamp is intentionally present
+    return json.dumps(out)
+
+
+def test_game_key_stable_and_not_raw(db, monkeypatch):
+    _set_key(monkeypatch)
+    _seed(db)
+    a = export(db, [ALICE])
+    b = export(db, [ALICE])
+    keys = {m["game_key"] for m in a["moments"]}
+    assert len(keys) == 1
+    key = keys.pop()
+    assert len(key) == 12 and "AAA111" not in key and "chesscom" not in key
+    assert key == b["moments"][0]["game_key"] == a["games"][0]["game_key"]
+    _set_key(monkeypatch, "z" * 32)
+    assert export(db, [ALICE])["games"][0]["game_key"] != key
+    # moment id formula unchanged: hmac(key, "game_id:ply")[:12]
+    import hashlib, hmac
+    _set_key(monkeypatch)
+    m = export(db, [ALICE])["moments"][0]
+    want = hmac.new(TEST_KEY.encode(), f"chesscom_AAA111:{m['ply']}".encode(), hashlib.sha256).hexdigest()[:12]
+    assert m["id"] == want
+
+
+def test_next_prev_shape_and_pov(db, monkeypatch):
+    _set_key(monkeypatch)
+    alice = _user(db, ALICE)
+    make_game(db, id="chesscom_P1", user_id=alice.id, platform_id="P1", player_color="black")
+    for ply in range(0, 10):
+        make_move_analysis(
+            db, game_id="chesscom_P1", move_number=ply,
+            is_player_move=ply % 2, classification="blunder" if ply == 5 else "book",
+            eval_before=100 + ply, eval_after=-200 - ply if ply == 5 else 100 + ply,
+        )
+    out = export(db, [ALICE])
+    m = next(x for x in out["moments"] if x["ply"] == 5)
+    assert m["player_color"] == "black" and m["opening_eco"] == "B12"
+    assert m["opening_name"] == "Caro-Kann Defense"
+    assert [p["ply"] for p in m["prev"]] == [3, 4]
+    assert [p["ply"] for p in m["next"]] == [6, 7, 8, 9]  # capped by game end
+    assert set(m["next"][0]) == {"ply", "san", "by", "eval_after_pov"}
+    assert [p["by"] for p in m["next"]] == ["opponent", "player", "opponent", "player"]
+    # stored evals are already player POV for ALL rows: emitted unchanged (opponent included)
+    assert m["next"][0]["eval_after_pov"] == 106
+    assert m["prev"][1]["eval_after_pov"] == 104
+    assert m["eval_after"] == -205
+
+
+def test_next_capped_at_six(db, monkeypatch):
+    _set_key(monkeypatch)
+    alice = _user(db, ALICE)
+    make_game(db, id="chesscom_P2", user_id=alice.id, platform_id="P2")
+    for ply in range(0, 20):
+        make_move_analysis(db, game_id="chesscom_P2", move_number=ply,
+                           classification="blunder" if ply == 4 else "book")
+    m = next(x for x in export(db, [ALICE])["moments"] if x["ply"] == 4)
+    assert len(m["next"]) == 6 and len(m["prev"]) == 2
+
+
+def test_games_list_fields_and_no_forbidden(db, monkeypatch):
+    _set_key(monkeypatch)
+    _seed(db)
+    out = export(db, [ALICE, BOB, CAROL])
+    assert len(out["games"]) == 3
+    assert set(out["games"][0]) == {
+        "game_key", "account", "result", "opening_eco", "opening_name", "time_class",
+        "player_color", "num_moves", "player_rating_bucket", "opponent_rating_bucket",
+    }
+    g = next(x for x in out["games"] if x["account"] == "A1")
+    assert g["player_rating_bucket"] == 1500 and g["num_moves"] == 30
+    assert len(export(db, [ALICE])["games"]) == 1
+
+
+def test_great_excluded_by_default(db, monkeypatch):
+    _set_key(monkeypatch)
+    alice = _user(db, ALICE)
+    make_game(db, id="chesscom_G1", user_id=alice.id, platform_id="G1")
+    make_move_analysis(db, game_id="chesscom_G1", move_number=0, classification="great")
+    make_move_analysis(db, game_id="chesscom_G1", move_number=2, classification="brilliant")
+    default = export(db, [ALICE])
+    assert [m["classification"] for m in default["moments"]] == ["brilliant"]
+    incl = export(db, [ALICE], include_great=True)
+    assert {m["classification"] for m in incl["moments"]} == {"great", "brilliant"}
+    assert default["summary"]["label_totals"]["great"] == 1  # still counted
+
+
+def test_label_samples_capped_deterministic_and_totals(db, monkeypatch):
+    _set_key(monkeypatch)
+    alice = _user(db, ALICE)
+    make_game(db, id="chesscom_S1", user_id=alice.id, platform_id="S1")
+    for ply in range(0, 100, 2):
+        make_move_analysis(db, game_id="chesscom_S1", move_number=ply, classification="good")
+    make_move_analysis(db, game_id="chesscom_S1", move_number=100, classification="book")
+    make_move_analysis(db, game_id="chesscom_S1", move_number=101, is_player_move=0,
+                       classification="book")
+    out = export(db, [ALICE])
+    s = out["label_samples"]
+    assert set(s) == {"brilliant", "good", "book", "inaccuracy"}
+    assert len(s["good"]) == 40 and len(s["book"]) == 1 and s["brilliant"] == []
+    ids = [m["id"] for m in s["good"]]
+    assert ids == sorted(ids)
+    assert ids == [m["id"] for m in export(db, [ALICE])["label_samples"]["good"]]
+    t = out["summary"]["label_totals"]
+    assert set(t) == {"brilliant", "great", "good", "book", "inaccuracy", "mistake", "blunder"}
+    assert t["good"] == 50 and t["book"] == 1  # player moves only
+
+
+def test_leak_scan_whole_json(db, monkeypatch):
+    import re
+    _set_key(monkeypatch)
+    _seed(db)
+    blob = _blob_no_ts(export(db, [ALICE, BOB, CAROL]))
+    for s in ("alice", "bob", "carol", "example.com", "csense2653",
+              "AAA111", "BBB222", "CCC333", "chesscom", "[Event", "platform_id",
+              "pgn", "username", "email"):
+        assert s not in blob, s
+    assert not re.search(r"[\w.]+@[\w.]+", blob)
+    assert not re.search(r"\d{4}-\d{2}-\d{2}", blob)

@@ -33,19 +33,6 @@ export function boardSvg(fen: string, opts: { size: number; flip?: boolean; arro
     const { f, r } = sq(h.square); const { x, y } = pos(f, r);
     s += `<rect x="${x}" y="${y}" width="${u}" height="${u}" fill="${THEME[h.tone]}" fill-opacity="0.45"/>`;
   }
-  // coordinates
-  for (let i = 0; i < 8; i++) {
-    const fileCh = String.fromCharCode(97 + (flip ? 7 - i : i));
-    const rankCh = String(flip ? i + 1 : 8 - i);
-    const fOnLight = ((flip ? 7 - i : i) + (flip ? 7 : 0)) % 2 === 1; // rank-1 (bottom) row colour
-    const bottomRank = flip ? 7 : 0;
-    const fileLight = ((flip ? 7 - i : i) + bottomRank) % 2 === 1;
-    const rankFile = flip ? 7 : 0;
-    const rankLight = (rankFile + (flip ? i : 7 - i)) % 2 === 1;
-    void fOnLight;
-    s += `<text x="${i * u + u - 6}" y="${size - 7}" font-family="Helvetica, Arial, sans-serif" font-size="${u * 0.2}" font-weight="700" text-anchor="end" fill="${fileLight ? THEME.dark : THEME.light}">${fileCh}</text>`;
-    s += `<text x="6" y="${i * u + u * 0.22}" font-family="Helvetica, Arial, sans-serif" font-size="${u * 0.2}" font-weight="700" fill="${rankLight ? THEME.dark : THEME.light}">${rankCh}</text>`;
-  }
   // pieces
   const rows = fen.split(" ")[0].split("/");
   rows.forEach((row, i) => {
@@ -71,6 +58,18 @@ export function boardSvg(fen: string, opts: { size: number; flip?: boolean; arro
     s += `<polygon fill="${col}" points="${x2},${y2} ${ex - uy * head * 0.55},${ey + ux * head * 0.55} ${ex + uy * head * 0.55},${ey - ux * head * 0.55}"/></g>`;
   }
   return s + "</svg>";
+}
+
+/** Coordinate labels as plain data; render.ts draws them with the committed Inter font (resvg cannot load WOFF). */
+export function coordLabels(size: number, flip: boolean) {
+  const u = size / 8, fs = Math.round(u * 0.28);
+  const out: { text: string; color: string; left?: number; right?: number; top?: number; bottom?: number; fs: number }[] = [];
+  for (let i = 0; i < 8; i++) {
+    // bottom row: dark square when screen column is even (both orientations); left column: dark when screen row is odd
+    out.push({ text: String.fromCharCode(97 + (flip ? 7 - i : i)), color: i % 2 === 0 ? THEME.light : THEME.dark, right: size - (i + 1) * u + 8, bottom: 4, fs });
+    out.push({ text: String(flip ? i + 1 : 8 - i), color: i % 2 === 1 ? THEME.light : THEME.dark, left: 8, top: i * u + 4, fs });
+  }
+  return out;
 }
 
 export const svgDataUri = (svg: string) => `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;

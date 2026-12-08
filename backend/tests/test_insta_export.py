@@ -14,6 +14,11 @@ from tests.conftest import make_game, make_move_analysis
 ALICE = "alice.secret@example.com"
 BOB = "bob.secret@example.com"
 CAROL = "carol.secret@example.com"
+TEST_KEY = "k" * 32
+
+
+def _set_key(monkeypatch, key=TEST_KEY):
+    monkeypatch.setenv("INSTA_EXPORT_KEY", key)
 
 
 def _user(db, email):
@@ -50,7 +55,8 @@ def _seed(db):
     return alice, bob, carol
 
 
-def test_allow_list_enforced(db):
+def test_allow_list_enforced(db, monkeypatch):
+    _set_key(monkeypatch)
     _seed(db)
     out = export(db, [ALICE, BOB])
     assert out["accounts"] == 2
@@ -63,7 +69,8 @@ def test_allow_list_enforced(db):
     assert out["summary"]["games_by_account"] == {"A1": 1, "A2": 1}
 
 
-def test_swing_filter_and_candidates(db):
+def test_swing_filter_and_candidates(db, monkeypatch):
+    _set_key(monkeypatch)
     _seed(db)
     out = export(db, [ALICE], min_swing=300)
     ids = {m["swing_cp"] for m in out["moments"]}
@@ -78,7 +85,8 @@ def test_swing_filter_and_candidates(db):
     assert len(high["moments"]) == 1  # only the blunder (classification)
 
 
-def test_anonymised(db):
+def test_anonymised(db, monkeypatch):
+    _set_key(monkeypatch)
     _seed(db)
     blob = json.dumps(export(db, [ALICE, BOB, CAROL]))
     for s in ("alice", "bob", "carol", "example.com", "csense2653", '"opponent"',
@@ -86,7 +94,8 @@ def test_anonymised(db):
         assert s not in blob, s
 
 
-def test_moment_fields_and_buckets(db):
+def test_moment_fields_and_buckets(db, monkeypatch):
+    _set_key(monkeypatch)
     _seed(db)
     out = export(db, [ALICE])
     blunder = next(m for m in out["moments"] if m["classification"] == "blunder")
@@ -103,7 +112,8 @@ def test_moment_fields_and_buckets(db):
     assert out["summary"]["moments_by_motif"] == {"fork": 1}
 
 
-def test_export_writes_nothing(db):
+def test_export_writes_nothing(db, monkeypatch):
+    _set_key(monkeypatch)
     _seed(db)
     before = (db.query(Game).count(), db.query(MoveAnalysis).count(), db.query(User).count())
     export(db, [ALICE])
@@ -111,7 +121,8 @@ def test_export_writes_nothing(db):
     assert before == (db.query(Game).count(), db.query(MoveAnalysis).count(), db.query(User).count())
 
 
-def test_refuses_without_emails(db):
+def test_refuses_without_emails(db, monkeypatch):
+    _set_key(monkeypatch)
     with pytest.raises(ValueError):
         export(db, [])
     with pytest.raises(ValueError):
@@ -120,3 +131,27 @@ def test_refuses_without_emails(db):
         insta_export.main([])
     with pytest.raises(SystemExit):
         insta_export.main(["--emails", " , "])
+
+
+@pytest.mark.parametrize("key", [None, "", "short-key-15chr"])
+def test_refuses_without_key(db, monkeypatch, key):
+    monkeypatch.delenv("INSTA_EXPORT_KEY", raising=False)
+    if key is not None:
+        monkeypatch.setenv("INSTA_EXPORT_KEY", key)
+    _seed(db)
+    with pytest.raises(ValueError, match="INSTA_EXPORT_KEY"):
+        export(db, [ALICE])
+    with pytest.raises(SystemExit):
+        insta_export.main(["--emails", ALICE])
+
+
+def test_moment_id_stable_per_key_and_keyed(db, monkeypatch):
+    _set_key(monkeypatch, TEST_KEY)
+    _seed(db)
+    first = [m["id"] for m in export(db, [ALICE])["moments"]]
+    again = [m["id"] for m in export(db, [ALICE])["moments"]]
+    assert first == again
+
+    _set_key(monkeypatch, "z" * 32)
+    other = [m["id"] for m in export(db, [ALICE])["moments"]]
+    assert other != first

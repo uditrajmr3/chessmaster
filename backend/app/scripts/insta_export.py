@@ -1,17 +1,23 @@
 """READ-ONLY export of postable chess moments for Instagram content.
 
 Run inside the api container:
-    python -m app.scripts.insta_export --emails a@x.com,b@y.com [--out PATH] [--min-swing 300]
+    INSTA_EXPORT_KEY=<secret> python -m app.scripts.insta_export --emails a@x.com,b@y.com [--out PATH] [--min-swing 300]
+
+INSTA_EXPORT_KEY is required (min 16 chars) and keys the moment-id HMAC. Generate one with:
+    python -c "import secrets;print(secrets.token_hex(32))"
+Keep the same key across runs so moment ids stay stable (used for dedupe).
 
 Only accounts whose email is in the allow-list are read. Output is anonymised:
-accounts become A1, A2...; moment ids are truncated hashes; no emails,
+accounts become A1, A2...; moment ids are HMAC-SHA256 keyed truncations; no emails,
 usernames, platform game ids/URLs, dates or PGN headers are emitted.
 The script only SELECTs and never commits.
 """
 
 import argparse
 import hashlib
+import hmac
 import json
+import os
 import sys
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
@@ -55,8 +61,22 @@ def _side_to_move(fen: str) -> str:
     return "white" if len(parts) > 1 and parts[1] == "w" else "black"
 
 
-def _moment_id(game_id: str, ply: int) -> str:
-    return hashlib.sha256(f"{game_id}:{ply}".encode()).hexdigest()[:12]
+KEY_ENV = "INSTA_EXPORT_KEY"
+MIN_KEY_LEN = 16
+
+
+def _export_key() -> bytes:
+    key = os.environ.get(KEY_ENV, "")
+    if len(key) < MIN_KEY_LEN:
+        raise ValueError(
+            f"{KEY_ENV} must be set to a secret of at least {MIN_KEY_LEN} characters "
+            '(generate: python -c "import secrets;print(secrets.token_hex(32))")'
+        )
+    return key.encode()
+
+
+def _moment_id(key: bytes, game_id: str, ply: int) -> str:
+    return hmac.new(key, f"{game_id}:{ply}".encode(), hashlib.sha256).hexdigest()[:12]
 
 
 def _motifs(raw: str | None) -> list[str]:
@@ -73,6 +93,7 @@ def export(session, emails: list[str], min_swing: float = 300.0) -> dict:
     emails = [e.strip().lower() for e in emails if e and e.strip()]
     if not emails:
         raise ValueError("an --emails allow-list is required")
+    key = _export_key()
 
     if session.get_bind().dialect.name == "postgresql":
         from sqlalchemy import text
@@ -135,7 +156,7 @@ def export(session, emails: list[str], min_swing: float = 300.0) -> dict:
                     by_motif[mo] += 1
                 moments.append(
                     {
-                        "id": _moment_id(m.game_id, m.move_number),
+                        "id": _moment_id(key, m.game_id, m.move_number),
                         "account": alias,
                         "fen_before": m.fen_before,
                         "move_played_san": m.move_san,
@@ -187,6 +208,10 @@ def main(argv: list[str] | None = None) -> int:
     emails = [e for e in args.emails.split(",") if e.strip()]
     if not emails:
         p.error("--emails must contain at least one email")
+    try:
+        _export_key()
+    except ValueError as exc:
+        p.error(str(exc))
 
     from app.database import SessionLocal
 

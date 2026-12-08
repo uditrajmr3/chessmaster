@@ -56,7 +56,7 @@ async function collapse(): Promise<ReelSpec> {
     lastCp = await cpOf(nf, pov);
     scenes.push({ fen, flip, move: { san: s.san }, eval: e, evalFrom: prev, animMs: 400, holdMs: 1300,
       title: `${s.own ? sideName(fen) : sideName(fen)} plays ${s.san}${s === seq[0] ? "?" : ""}`,
-      body: s === seq[0] ? "The turning point." : s.own ? "The slide continues." : "White takes advantage.",
+      body: s === seq[0] ? "The turning point." : s.own ? "Black lets it slip." : "White takes advantage.",
       highlights: [{ square: mm.to, tone: s.own ? "bad" : "threat" }] });
     fen = nf; prev = e;
   }

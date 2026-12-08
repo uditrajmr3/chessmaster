@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import Logo from "@/components/Logo";
 import ScrollFloat from "@/components/ui/ScrollFloat";
+import LegalLinks from "@/components/legal/LegalLinks";
 import { playChessClickSound } from "@/lib/chessSound";
 
 const LiquidMetalButton = dynamic(
@@ -208,6 +209,7 @@ export default function FooterCtaSection() {
             </ul>
           </div>
         </div>
+        <LegalLinks className="mt-10 border-t border-white/10 pt-5 text-xs text-gray-500 [&_a:hover]:text-white [&_button:hover]:text-white" />
       </div>
     </footer>
   );

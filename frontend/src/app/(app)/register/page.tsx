@@ -276,6 +276,21 @@ function RegisterForm() {
                 )}
               </button>
 
+              <p className="mt-3 text-center text-xs text-gray-500">
+                {t.rich("agreeTerms", {
+                  terms: (chunks) => (
+                    <Link href="/terms" className="underline hover:text-gray-300">
+                      {chunks}
+                    </Link>
+                  ),
+                  privacy: (chunks) => (
+                    <Link href="/privacy" className="underline hover:text-gray-300">
+                      {chunks}
+                    </Link>
+                  ),
+                })}
+              </p>
+
               {/* Footer link to sign in */}
               <p className="text-center text-xs text-gray-400 mt-5 pt-1">
                 {t("alreadyHaveAccount")}{" "}

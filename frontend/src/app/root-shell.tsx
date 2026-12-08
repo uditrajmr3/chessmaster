@@ -5,6 +5,7 @@ import "./globals.css";
 import { AuthProvider } from "@/lib/auth";
 import AuthGuard from "@/components/AuthGuard";
 import Analytics from "@/components/Analytics";
+import LegalLinks from "@/components/legal/LegalLinks";
 import ConsentBanner from "@/components/ConsentBanner";
 import SignupSourceCapture from "@/components/SignupSourceCapture";
 
@@ -151,7 +152,8 @@ export function AppBody({ children }: { children: React.ReactNode }) {
         <AuthProvider>
           <AuthGuard>{children}</AuthGuard>
         </AuthProvider>
-        <footer className="fixed bottom-0 right-0 z-10 px-3 py-1 pointer-events-none print:hidden">
+        <footer className="fixed bottom-0 right-0 z-10 flex max-w-full flex-col items-end gap-0.5 px-3 py-1 pointer-events-none print:hidden">
+        <LegalLinks className="justify-end text-[10px] font-mono opacity-50 text-foreground pointer-events-auto" />
         <p className="text-[10px] font-mono opacity-40 text-foreground pointer-events-auto">
           ChessInt — Chess Intelligence by{" "}
           <a href="https://uditraj.site" rel="author" className="underline-offset-2 hover:underline">

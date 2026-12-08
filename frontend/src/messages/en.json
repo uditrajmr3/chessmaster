@@ -30,6 +30,15 @@
     "learnMore": "Learn more",
     "label": "Cookie consent"
   },
+  "legalFooter": {
+    "label": "Legal",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "refunds": "Refunds",
+    "dataSharing": "Data sharing",
+    "contact": "Contact",
+    "cookieSettings": "Cookie settings"
+  },
   "nav": {
     "overview": "Overview",
     "dashboard": "Dashboard",
@@ -287,6 +296,7 @@
     "createAccountTitle": "Create your account",
     "createAccountSubtitle": "Sync your games and start finding your patterns.",
     "alreadyHaveAccount": "Already have an account?",
+    "agreeTerms": "By creating an account you agree to the <terms>Terms</terms> and <privacy>Privacy Policy</privacy>.",
     "emailPlaceholderRegister": "you@example.com",
     "passwordPlaceholderRegister": "At least 8 characters",
     "confirmPassword": "Confirm password",

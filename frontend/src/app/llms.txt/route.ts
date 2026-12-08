@@ -53,6 +53,9 @@ const BODY = `# ChessInt
 - A written AI coach report with targeted drills.
 - Rating predictor and opponent scout (what an opponent tends to play).
 - Position analyzer: photo or screenshot of a board to FEN (own API key or premium).
+
+## Legal
+- Privacy, terms, refunds, data sharing, contact: https://chessmaster.cyou/privacy , /terms , /refund-policy , /data-sharing , /contact
 - Tactics puzzles generated from positions you actually got wrong.
 `;
 

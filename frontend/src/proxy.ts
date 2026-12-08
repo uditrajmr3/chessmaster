@@ -27,5 +27,10 @@ export const config = {
     "/chess-opponent-scout/:path*",
     "/learn/:path*",
     "/awards/:path*",
+    "/privacy",
+    "/data-sharing",
+    "/terms",
+    "/refund-policy",
+    "/contact",
   ],
 };

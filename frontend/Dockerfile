@@ -1,5 +1,5 @@
 # ChessMaster frontend — Next.js, built for the standalone runtime output
-# (see next.config.mjs: `output: "standalone"`) and served behind Caddy in
+# (see next.config.mjs: `output: "standalone"`) and served behind host nginx in
 # production. Multi-stage build keeps the final image to just the traced
 # server bundle + static assets + public files, no full node_modules tree.
 
@@ -22,8 +22,8 @@ COPY . .
 RUN npm run fetch-stockfish
 
 # BACKEND_URL is read at build time by next.config.mjs to bake the /api/*
-# rewrite destination into the build output. In this compose topology Caddy
-# already splits /api/* to the api service before requests ever reach
+# rewrite destination into the build output. In production host nginx
+# already splits /api/ to the api service before requests ever reach
 # Next.js, so this mainly matters as a defensive fallback — set it to
 # http://api:8000 (the backend's internal compose hostname) via the build
 # arg below, sourced from the root .env through docker-compose.prod.yml.

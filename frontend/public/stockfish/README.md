@@ -24,7 +24,7 @@ npm install             # installs the pinned `stockfish` package
 npm run fetch-stockfish # copies the two files into this directory
 ```
 
-The Render build runs `npm run fetch-stockfish` automatically (see `render.yaml`).
+The Docker build runs `npm run fetch-stockfish` automatically (see `frontend/Dockerfile`).
 For local dev, run it once after `npm install`.
 
 ## Required files

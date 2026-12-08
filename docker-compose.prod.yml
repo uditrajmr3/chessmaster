@@ -1,12 +1,13 @@
-# Production topology for the Azure Ubuntu VM: Caddy is the only container
-# exposed to the host network; everything else talks over the internal
-# compose network only. Secrets all come from the gitignored `.env` file
-# next to this compose file at runtime — nothing here is a secret.
+# Production topology for the Oracle VM: host nginx terminates TLS and proxies
+# /api/ to 127.0.0.1:8100 (api) and / to 127.0.0.1:3100 (web); the db is
+# reachable only on the internal compose network. Secrets all come from the
+# gitignored `.env` file next to this compose file at runtime — nothing here
+# is a secret.
 #
 # Usage: docker compose -f docker-compose.prod.yml up -d --build
 #
 # This is a separate file from docker-compose.yml (the dev setup, postgres:16,
-# no Caddy, publishes 5432) — that file is left untouched.
+# publishes 5432) — that file is left untouched.
 
 services:
   db:
@@ -40,16 +41,18 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    # No `ports:` — reachable only from other services, as `api:8000`
-    # (Dockerfile EXPOSEs 8000; alembic migrations run on container start).
+    # Loopback only: host nginx proxies /api/ here. Also reachable from other
+    # services as `api:8000` (alembic migrations run on container start).
+    ports:
+      - "127.0.0.1:8100:8000"
 
   web:
     build:
       context: ./frontend
       args:
         # Backend's internal compose hostname, baked in at build time by
-        # next.config.mjs. Caddy already routes /api/* straight to `api`
-        # before it reaches this service, so this is mostly a defensive
+        # next.config.mjs. Host nginx already routes /api/ straight to the
+        # api before it reaches this service, so this is mostly a defensive
         # fallback — see frontend/Dockerfile for details.
         BACKEND_URL: ${BACKEND_URL:-http://api:8000}
         # NEXT_PUBLIC_* vars are inlined at build time, so env_file below
@@ -60,25 +63,9 @@ services:
     env_file: .env
     depends_on:
       - api
-    # No `ports:` — reachable only from other services, as `web:3000`.
-
-  caddy:
-    image: caddy:2-alpine
-    restart: unless-stopped
+    # Loopback only: host nginx proxies / here.
     ports:
-      - "80:80"
-      - "443:443"
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data
-      - caddy_config:/config
-    env_file: .env
-    depends_on:
-      - api
-      - web
-    # Only this service publishes host ports.
+      - "127.0.0.1:3100:3000"
 
 volumes:
   chessmaster_pg_prod:
-  caddy_data:
-  caddy_config:

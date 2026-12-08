@@ -37,7 +37,7 @@ Thumbs.db
 *.secret
 docs/render.secret
 
-# Root .env — read by docker-compose.prod.yml on the Azure VM. Holds the LIVE
+# Root .env — read by docker-compose.prod.yml on the production VM. Holds the LIVE
 # Razorpay keys, SECRET_KEY and ENCRYPTION_KEY. Never commit it.
 /.env
 .env

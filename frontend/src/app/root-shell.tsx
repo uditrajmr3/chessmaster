@@ -5,6 +5,7 @@ import "./globals.css";
 import { AuthProvider } from "@/lib/auth";
 import AuthGuard from "@/components/AuthGuard";
 import Analytics from "@/components/Analytics";
+import ConsentBanner from "@/components/ConsentBanner";
 import SignupSourceCapture from "@/components/SignupSourceCapture";
 
 const SITE_URL = "https://chessmaster.cyou";
@@ -162,6 +163,7 @@ export function AppBody({ children }: { children: React.ReactNode }) {
           </a>
         </p>
         </footer>
+        <ConsentBanner />
       </NextIntlClientProvider>
       <Analytics />
       <SignupSourceCapture />

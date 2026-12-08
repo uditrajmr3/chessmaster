@@ -23,6 +23,13 @@
     "hi": "हिन्दी",
     "gu": "ગુજરાતી"
   },
+  "consent": {
+    "message": "We use analytics cookies to understand how ChessInt is used.",
+    "accept": "Accept",
+    "decline": "Decline",
+    "learnMore": "Learn more",
+    "label": "Cookie consent"
+  },
   "nav": {
     "overview": "Overview",
     "dashboard": "Dashboard",

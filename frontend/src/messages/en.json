@@ -1523,6 +1523,7 @@
     }
   },
   "gameDetail": {
+    "instagramCta": "One lesson a day from real club games: follow <handle>@vaani.checkmate</handle> on Instagram.",
     "question": "What happened in this game?",
     "answer": {
       "won": "You won.",

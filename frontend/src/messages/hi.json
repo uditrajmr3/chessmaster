@@ -1523,6 +1523,7 @@
     }
   },
   "gameDetail": {
+    "instagramCta": "असली क्लब खेलों से रोज़ एक सबक: Instagram पर <handle>@vaani.checkmate</handle> को फ़ॉलो करें।",
     "question": "इस खेल में क्या हुआ?",
     "answer": {
       "won": "आप जीते।",

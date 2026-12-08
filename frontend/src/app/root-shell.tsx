@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { DM_Sans, JetBrains_Mono, Fraunces } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
+import InstagramLink from "@/components/InstagramLink";
 import "./globals.css";
 import { AuthProvider } from "@/lib/auth";
 import AuthGuard from "@/components/AuthGuard";
@@ -163,6 +164,10 @@ export function AppBody({ children }: { children: React.ReactNode }) {
           <a href="https://evileye.uditraj.site" rel="noopener" className="underline-offset-2 hover:underline">
             Evil Eye
           </a>
+          {" · "}
+          <InstagramLink placement="footer" className="underline-offset-2 hover:underline">
+            Instagram
+          </InstagramLink>
         </p>
         </footer>
         <ConsentBanner />

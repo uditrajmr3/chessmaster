@@ -14,6 +14,7 @@ import { gameAccuracy } from "@/lib/accuracy";
 import AccuracyBadge from "@/components/insight/AccuracyBadge";
 import { EmptyState } from "@/components/ui/page-kit";
 import Term from "@/components/Term";
+import InstagramLink from "@/components/InstagramLink";
 import PageAnswer from "@/components/insight/PageAnswer";
 import ShowNumbers from "@/components/insight/ShowNumbers";
 import MistakeCard, { safeVerdict, useVerdictText } from "@/components/insight/MistakeCard";
@@ -422,6 +423,16 @@ function GameReviewPage() {
               ))}
             </div>
           </div>
+
+          <p className="text-xs text-white/45 px-1">
+            {t.rich("instagramCta", {
+              handle: (chunks) => (
+                <InstagramLink placement="game_review" className="underline underline-offset-2 hover:text-white/70">
+                  {chunks}
+                </InstagramLink>
+              ),
+            })}
+          </p>
         </div>
       </div>
     </div>

@@ -1,0 +1,19 @@
+{
+  "name": "chessint-insta",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "scripts": {
+    "pick": "tsx src/pick.ts",
+    "verify": "tsx src/verify.ts",
+    "sample": "tsx src/sample.ts"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "@types/node": "^26.6.11",
+    "chess.js": "^1.4.0",
+    "satori": "^0.64.3",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

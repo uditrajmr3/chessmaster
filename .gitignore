@@ -43,3 +43,7 @@ docs/render.secret
 .env
 .env.*
 !.env.example
+
+# tools/insta
+tools/insta/out/
+tools/insta/node_modules/

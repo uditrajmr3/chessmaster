@@ -1,0 +1,205 @@
+"""READ-ONLY export of postable chess moments for Instagram content.
+
+Run inside the api container:
+    python -m app.scripts.insta_export --emails a@x.com,b@y.com [--out PATH] [--min-swing 300]
+
+Only accounts whose email is in the allow-list are read. Output is anonymised:
+accounts become A1, A2...; moment ids are truncated hashes; no emails,
+usernames, platform game ids/URLs, dates or PGN headers are emitted.
+The script only SELECTs and never commits.
+"""
+
+import argparse
+import hashlib
+import json
+import sys
+from collections import Counter, defaultdict
+from datetime import datetime, timezone
+
+from sqlalchemy import func, select
+
+from app.auth.models import User
+from app.models import Game, MoveAnalysis
+
+EVAL_CAP = 1000.0  # centipawns; mate scores are clamped to +-this
+CANDIDATE_CLASSES = ("blunder", "mistake", "brilliant", "great")
+TIME_BUCKETS = (">120s", "30-120s", "<30s", "unknown")
+
+
+def _cap(v: float | None) -> float | None:
+    if v is None:
+        return None
+    return max(-EVAL_CAP, min(EVAL_CAP, float(v)))
+
+
+def _bucket_rating(r: int | None) -> int | None:
+    return None if r is None else (int(r) // 100) * 100
+
+
+def _time_bucket(t: float | None) -> str:
+    if t is None:
+        return "unknown"
+    if t > 120:
+        return ">120s"
+    if t >= 30:
+        return "30-120s"
+    return "<30s"
+
+
+def _piece_count(fen: str) -> int:
+    return sum(1 for c in fen.split(" ")[0] if c.isalpha())
+
+
+def _side_to_move(fen: str) -> str:
+    parts = fen.split(" ")
+    return "white" if len(parts) > 1 and parts[1] == "w" else "black"
+
+
+def _moment_id(game_id: str, ply: int) -> str:
+    return hashlib.sha256(f"{game_id}:{ply}".encode()).hexdigest()[:12]
+
+
+def _motifs(raw: str | None) -> list[str]:
+    if not raw:
+        return []
+    try:
+        val = json.loads(raw)
+    except (ValueError, TypeError):
+        return []
+    return [str(m) for m in val] if isinstance(val, list) else []
+
+
+def export(session, emails: list[str], min_swing: float = 300.0) -> dict:
+    emails = [e.strip().lower() for e in emails if e and e.strip()]
+    if not emails:
+        raise ValueError("an --emails allow-list is required")
+
+    if session.get_bind().dialect.name == "postgresql":
+        from sqlalchemy import text
+
+        session.execute(text("SET TRANSACTION READ ONLY"))
+
+    users = session.execute(
+        select(User.id, User.email)
+        .where(func.lower(User.email).in_(emails))
+        .order_by(User.email)
+    ).all()
+    alias_by_user = {u.id: f"A{i}" for i, u in enumerate(users, start=1)}
+
+    games_by_alias: Counter = Counter()
+    analysed_by_alias: Counter = Counter()
+    by_class: Counter = Counter()
+    by_phase: Counter = Counter()
+    by_motif: Counter = Counter()
+    blunders_phase: dict = defaultdict(Counter)
+    blunders_time: dict = defaultdict(Counter)
+    moments: list[dict] = []
+
+    for user_id, alias in alias_by_user.items():
+        games = session.execute(
+            select(Game.id, Game.time_class, Game.result, Game.player_rating, Game.opponent_rating)
+            .where(Game.user_id == user_id)
+            .order_by(Game.id)
+        ).all()
+        games_by_alias[alias] = len(games)
+        game_map = {g.id: g for g in games}
+        if not games:
+            continue
+        ids = list(game_map)
+        for i in range(0, len(ids), 500):
+            rows = session.execute(
+                select(MoveAnalysis)
+                .where(
+                    MoveAnalysis.game_id.in_(ids[i : i + 500]),
+                    MoveAnalysis.is_player_move == 1,
+                )
+                .order_by(MoveAnalysis.game_id, MoveAnalysis.move_number)
+            ).scalars()
+            for m in rows:
+                analysed_by_alias[alias] += 1
+                g = game_map[m.game_id]
+                eb, ea = _cap(m.eval_before), _cap(m.eval_after)
+                swing = None if eb is None or ea is None else eb - ea
+                if m.classification == "blunder":
+                    blunders_phase[alias][m.game_phase] += 1
+                    blunders_time[alias][_time_bucket(m.time_remaining)] += 1
+                is_candidate = m.classification in CANDIDATE_CLASSES or (
+                    swing is not None and abs(swing) >= min_swing
+                )
+                if not is_candidate:
+                    continue
+                motifs = _motifs(m.tactical_motifs)
+                by_class[m.classification] += 1
+                by_phase[m.game_phase] += 1
+                for mo in motifs:
+                    by_motif[mo] += 1
+                moments.append(
+                    {
+                        "id": _moment_id(m.game_id, m.move_number),
+                        "account": alias,
+                        "fen_before": m.fen_before,
+                        "move_played_san": m.move_san,
+                        "best_move_san": m.best_move_san,
+                        "eval_before": eb,
+                        "eval_after": ea,
+                        "swing_cp": swing,
+                        "classification": m.classification,
+                        "game_phase": m.game_phase,
+                        "tactical_motifs": motifs,
+                        "time_remaining": m.time_remaining,
+                        "piece_count": _piece_count(m.fen_before),
+                        "side_to_move": _side_to_move(m.fen_before),
+                        "time_class": g.time_class,
+                        "player_rating_bucket": _bucket_rating(g.player_rating),
+                        "opponent_rating_bucket": _bucket_rating(g.opponent_rating),
+                        "result": g.result,
+                    }
+                )
+
+    session.rollback()  # end the read-only transaction; nothing was written
+    return {
+        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "accounts": len(users),
+        "summary": {
+            "total_games": sum(games_by_alias.values()),
+            "games_by_account": dict(games_by_alias),
+            "analysed_moves_by_account": dict(analysed_by_alias),
+            "moments_total": len(moments),
+            "moments_by_classification": dict(by_class),
+            "moments_by_phase": dict(by_phase),
+            "moments_by_motif": dict(by_motif),
+            "blunders_by_phase": {a: dict(c) for a, c in blunders_phase.items()},
+            "blunders_by_time_remaining": {
+                a: {b: c.get(b, 0) for b in TIME_BUCKETS} for a, c in blunders_time.items()
+            },
+        },
+        "moments": moments,
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p.add_argument("--emails", required=True, help="comma-separated allow-list of account emails")
+    p.add_argument("--out", default="/tmp/insta_export.json")
+    p.add_argument("--min-swing", type=float, default=300.0)
+    args = p.parse_args(argv)
+
+    emails = [e for e in args.emails.split(",") if e.strip()]
+    if not emails:
+        p.error("--emails must contain at least one email")
+
+    from app.database import SessionLocal
+
+    with SessionLocal() as session:
+        data = export(session, emails, min_swing=args.min_swing)
+    with open(args.out, "w") as f:
+        json.dump(data, f, indent=2)
+    print(
+        f"Exported {len(data['moments'])} moments from {data['accounts']} account(s) -> {args.out}",
+        file=sys.stderr,
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

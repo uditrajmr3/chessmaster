@@ -1,7 +1,7 @@
 // Publish one post to Instagram via the Graph API.
 //   tsx src/publish.ts <slug> [--approve <slug>] [--keep-remote]
 // Without a matching --approve this is a DRY RUN: validate + convert + print plan, no upload, no API writes.
-import { readFileSync, existsSync, readdirSync, statSync, mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
+import { readFileSync, existsSync, readdirSync, statSync, mkdtempSync, mkdirSync, writeFileSync, copyFileSync, rmSync, chmodSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { homedir, tmpdir } from "node:os";
@@ -12,6 +12,7 @@ const GRAPH = "https://graph.facebook.com/v23.0";
 const HOST = "oracle";
 const REMOTE_ROOT = "/var/www/ig-media";
 const PUBLIC_BASE = "https://chessmaster.cyou/ig-media";
+const LOCAL_DIR = process.env.IG_MEDIA_LOCAL_DIR || "";
 const OUT = resolve(import.meta.dirname, "../out");
 const PUBLISHED = join(OUT, "published.json");
 
@@ -21,7 +22,8 @@ const log = (...a: unknown[]) => console.log(redact(a.map(String).join(" ")));
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 function loadEnv(): { token: string; userId: string } {
-  const txt = readFileSync(join(homedir(), "secure/api-key/instagram.env"), "utf8");
+  if (process.env.IG_ACCESS_TOKEN && process.env.IG_USER_ID) return { token: process.env.IG_ACCESS_TOKEN, userId: process.env.IG_USER_ID };
+  const txt = readFileSync(process.env.IG_ENV_FILE || join(homedir(), "secure/api-key/instagram.env"), "utf8");
   const m: Record<string, string> = {};
   for (const line of txt.split("\n")) {
     const t = line.trim().replace(/^export\s+/, "");
@@ -68,8 +70,23 @@ function findDir(slug: string): string {
   return join(OUT, d[0]);
 }
 
+let imTools: { convert: string[]; identify: string[] } | undefined;
+function im() {
+  if (!imTools) {
+    let hasMagick = true;
+    try {
+      execFileSync("sh", ["-c", "command -v magick"], { stdio: "ignore" });
+    } catch {
+      hasMagick = false;
+    }
+    imTools = hasMagick ? { convert: ["magick"], identify: ["magick", "identify"] } : { convert: ["convert"], identify: ["identify"] };
+  }
+  return imTools;
+}
+
 function toJpeg(src: string, dst: string) {
-  execFileSync("magick", [src, "-colorspace", "sRGB", "-strip", "-background", "white", "-alpha", "remove", "-alpha", "off", "-quality", "92", dst]);
+  const [cmd, ...pre] = im().convert;
+  execFileSync(cmd, [...pre, src, "-colorspace", "sRGB", "-strip", "-background", "white", "-alpha", "remove", "-alpha", "off", "-quality", "92", dst]);
 }
 
 function buildPlan(slug: string): Plan {
@@ -109,7 +126,10 @@ function buildPlan(slug: string): Plan {
     for (const s of slides) {
       const dst = join(tmp, s.replace(".png", ".jpg"));
       toJpeg(join(dir, s), dst);
-      const id = JSON.parse(execFileSync("magick", ["identify", "-format", '{"w":%w,"h":%h,"f":"%m"}', dst], { encoding: "utf8" }));
+      const id = JSON.parse((() => {
+        const [cmd, ...pre] = im().identify;
+        return execFileSync(cmd, [...pre, "-format", '{"w":%w,"h":%h,"f":"%m"}', dst], { encoding: "utf8" });
+      })());
       if (id.w !== 1080 || id.h !== 1350 || id.f !== "JPEG") errs.push(`${s}: ${id.w}x${id.h} ${id.f}, need JPEG 1080x1350`);
       files.push({ local: dst, name: s.replace(".png", ".jpg"), bytes: statSync(dst).size });
     }
@@ -120,6 +140,29 @@ function buildPlan(slug: string): Plan {
 }
 
 const ssh = (cmd: string) => execFileSync("ssh", [HOST, cmd], { encoding: "utf8" });
+
+// Media-host helpers: local filesystem when IG_MEDIA_LOCAL_DIR is set, else ssh/scp.
+const mediaRoot = () => LOCAL_DIR || REMOTE_ROOT;
+function mkdirRemote(dir: string) {
+  if (LOCAL_DIR) {
+    mkdirSync(dir, { recursive: true });
+    chmodSync(dir, 0o755);
+  } else ssh(`mkdir -p ${dir}`);
+}
+function putFile(local: string, dir: string, name: string) {
+  if (LOCAL_DIR) {
+    copyFileSync(local, join(dir, name));
+    chmodSync(join(dir, name), 0o644);
+  } else execFileSync("scp", ["-q", local, `${HOST}:${dir}/${name}`]);
+}
+function rmRemote(dir: string) {
+  if (LOCAL_DIR) rmSync(dir, { recursive: true, force: true });
+  else ssh(`rm -rf ${dir}`);
+}
+function existsRemote(dir: string): boolean {
+  if (LOCAL_DIR) return existsSync(dir);
+  return ssh(`test -e ${dir} && echo present || echo gone`).trim() === "present";
+}
 
 async function head(url: string): Promise<number> {
   const r = await fetch(url, { method: "HEAD" });
@@ -150,13 +193,13 @@ async function publish(plan: Plan, keepRemote: boolean) {
   if (typeof usage === "number" && usage >= 25) throw new Error(`quota_usage ${usage} >= 25`);
 
   const rdir = randomBytes(16).toString("hex");
-  const remote = `${REMOTE_ROOT}/${rdir}`;
+  const remote = `${mediaRoot()}/${rdir}`;
   const base = `${PUBLIC_BASE}/${rdir}`;
   let uploaded = false;
   try {
-    ssh(`mkdir -p ${remote}`);
+    mkdirRemote(remote);
     uploaded = true;
-    for (const f of plan.files) execFileSync("scp", ["-q", f.local, `${HOST}:${remote}/${f.name}`]);
+    for (const f of plan.files) putFile(f.local, remote, f.name);
     for (const f of plan.files) {
       const st = await head(`${base}/${f.name}`);
       if (st !== 200) throw new Error(`HEAD ${f.name} returned ${st}`);
@@ -205,9 +248,8 @@ async function publish(plan: Plan, keepRemote: boolean) {
   } finally {
     if (uploaded && !keepRemote) {
       try {
-        ssh(`rm -rf ${remote}`);
-        const gone = ssh(`test -e ${remote} && echo present || echo gone`).trim();
-        log(`remote dir ${gone}`);
+        rmRemote(remote);
+        log(`remote dir ${existsRemote(remote) ? "present" : "gone"}`);
       } catch (e) {
         log(`WARNING remote cleanup failed: ${(e as Error).message}`);
       }

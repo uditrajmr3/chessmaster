@@ -81,14 +81,20 @@ async function main() {
 
   const now = Date.now();
   const posts: any[] = [];
+  let insightsAnyOk = false;
   for (const p of [...published].sort((a, b) => a.published_at.localeCompare(b.published_at))) {
     let type = "unknown";
     let metrics: Metrics = {};
+    let info: any = {};
     try {
-      const info = await graph(`/${p.media_id}`, token, { fields: "media_type,media_product_type,like_count,comments_count,timestamp" });
+      info = await graph(`/${p.media_id}`, token, { fields: "media_type,media_product_type,like_count,comments_count,timestamp" });
       const isReel = info.media_product_type === "REELS";
       type = isReel ? "reel" : info.media_type === "CAROUSEL_ALBUM" ? "carousel" : String(info.media_type ?? "unknown").toLowerCase();
       metrics = await fetchInsights(p.media_id, isReel ? REEL_METRICS : FEED_METRICS, token, p.slug);
+      if (Object.values(metrics).some((v) => v != null)) insightsAnyOk = true;
+      // Insights denied (missing instagram_manage_insights): fall back to public media counts.
+      if (metrics.likes == null && info.like_count != null) metrics.likes = info.like_count;
+      if (metrics.comments == null && info.comments_count != null) metrics.comments = info.comments_count;
     } catch (e) {
       warn(`[${p.slug}] media fetch failed: ${(e as Error).message}`);
     }
@@ -113,12 +119,13 @@ async function main() {
     const m = p.metrics as Metrics;
     const parts: string[] = [];
     const add = (label: string, k: string) => { if (m[k] != null) parts.push(`${label} ${m[k]}`); };
-    add("reach", "reach"); add("saves", "saved"); add("shares", "shares"); add("follows", "follows");
+    add("reach", "reach"); add("saves", "saved"); add("shares", "shares"); add("likes", "likes"); add("comments", "comments"); add("follows", "follows");
     lines.push(`${p.slug} [${p.type}] ${parts.join(" · ")}`.trimEnd());
   }
   const top = (k: string) => posts.filter((p) => p.metrics[k] != null).sort((a, b) => b.metrics[k] - a.metrics[k]).slice(0, 3).map((p) => p.slug).join(", ") || "n/a";
   lines.push(`Top by saves: ${top("saved")}`);
   lines.push(`Top by reach: ${top("reach")}`);
+  if (!insightsAnyOk && posts.length > 0) lines.push("NOTE: insights permission missing (instagram_manage_insights) — reach/saves/shares unavailable");
   log(lines.join("\n").slice(0, 3500));
 }
 

@@ -10,7 +10,7 @@ export type Arrow = { from: string; to: string; tone: Tone };
 export type Highlight = { square: string; tone: Tone };
 
 const cache: Record<string, string> = {};
-function pieceInner(key: string): string {
+export function pieceInner(key: string): string {
   if (!cache[key]) {
     const raw = readFileSync(join(HERE, "../assets/pieces/cburnett", `${key}.svg`), "utf8");
     cache[key] = raw.replace(/<\?xml[^>]*\?>/, "").replace(/<!DOCTYPE[^>]*>/, "").replace(/<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "");

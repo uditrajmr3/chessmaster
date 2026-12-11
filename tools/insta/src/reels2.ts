@@ -161,12 +161,12 @@ const VO_MOVES: MvIn[][] = [
 ];
 const MONTAGE: [string, Fx | undefined][] = [["Ke2", undefined], ["Na6", undefined], ["Nxg7+", { flash: 0.25, shake: 6 }], ["Kd8", undefined]];
 
-export async function immortalVo(): Promise<Reel2> {
+export async function immortalVo(bpmIn = 130): Promise<Reel2> {
   const sans = IMMORTAL.replace(/\d+\./g, " ").trim().split(/\s+/);
   const g = new Chess(); sans.forEach((x) => g.move(x));
   if (!g.isCheckmate() || sans.length !== 45) throw new Error("Immortal Game PGN did not end in mate on ply 45");
   const mateFen = g.fen(), c = new Chess(); sans.slice(0, 32).forEach((x) => c.move(x));
-  const startFen = c.fen(), BPM = 130, beatS = 60 / BPM, B = (t: number) => t / beatS, A = "#ff2d55";
+  const startFen = c.fen(), BPM = bpmIn, beatS = 60 / BPM, B = (t: number) => t / beatS, A = "#ff2d55";
   const nearBeat = (t: number) => Math.round(t / beatS) * beatS, snap = (t: number) => (Math.abs(nearBeat(t) - t) <= 0.15 ? nearBeat(t) : t);
 
   const clips = [];

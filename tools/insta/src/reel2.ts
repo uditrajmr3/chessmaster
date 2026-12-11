@@ -15,7 +15,7 @@ import { pieceInner } from "./board.ts";
 import { fonts, h, text } from "./render.ts";
 import { arg } from "./util.ts";
 import { generateMusic, rmsDb, type MusicStyle, type SfxEv, type SfxKind } from "./music.ts";
-import { SPECS, VO_SPECS, immortal, guess } from "./reels2.ts";
+import { SPECS, VO_SPECS, immortal, immortalVo, guess } from "./reels2.ts";
 import { analyzeTrack, decodeMono, type TrackInfo } from "./analyze-track.ts";
 import { loadPcm, normGain, buildTrack, masterMix } from "./voice.ts";
 
@@ -288,6 +288,7 @@ const TRACK_META: Record<string, { title: string; artist: string; url: string }>
 };
 const LICENSED = {
   sacrifice: { track: "p2-drift-phonk-subclair.mp3", dir: "2026-12-11-immortal-game", build: (bpm: number) => immortal(bpm), minDropBeat: 24 },
+  "sacrifice-vo": { track: "p2-drift-phonk-subclair.mp3", dir: "2026-12-11-immortal-game", build: (bpm: number) => immortalVo(bpm), minDropBeat: 24 },
   guess: { track: "t1-tension-countdown-leberch.mp3", dir: "2026-12-13-guess-skewer", build: (bpm: number) => guess(bpm), minDropBeat: 16 },
 } as const;
 
@@ -296,14 +297,14 @@ export async function renderLicensed(kind: keyof typeof LICENSED, o: { track?: s
   const g: TrackInfo = analyzeTrack(trackFile, undefined, pcm);
   const gbpm = o.bpm ?? g.bpm;
   // drop choice: best-ranked (or --drop-index) candidate with enough track before it for the reel's pre-drop part and enough after it
-  const probe = cfg.build(gbpm), beatS0 = 60 / gbpm, preS = probe.dropBeat * beatS0, postS = (probe.totalBeats - probe.dropBeat) * beatS0;
+  const probe = await cfg.build(gbpm), beatS0 = 60 / gbpm, preS = probe.dropBeat * beatS0, postS = (probe.totalBeats - probe.dropBeat) * beatS0;
   const ok = g.drops.map((d, i) => ({ d, i })).filter(({ d }) => d.hitS >= preS + 0.2 && d.hitS + postS <= g.durationS - 0.1);
   const pick = o.dropIndex != null ? g.drops[o.dropIndex - 1] : ok[0]?.d;
   if (!pick) throw new Error(`no usable drop in ${trackFile} (need >= ${preS.toFixed(1)}s before and ${postS.toFixed(1)}s after)`);
   // local refit of tempo/phase over the window the reel actually uses
   const loc = analyzeTrack(trackFile, { from: pick.hitS - preS, to: pick.hitS + postS }, pcm);
   const bpm = o.bpm ?? (Math.abs(loc.bpm - g.bpm) / g.bpm < 0.02 ? loc.bpm : g.bpm);
-  const sp = cfg.build(bpm), beatS = 60 / bpm, offsetS = pick.hitS - sp.dropBeat * beatS;
+  const sp = await cfg.build(bpm), beatS = 60 / bpm, offsetS = pick.hitS - sp.dropBeat * beatS;
   const dir = o.outDir ? resolve(o.outDir) : join(OUT_ROOT, cfg.dir.replace(/^\d{4}-\d{2}-\d{2}/, o.date ?? cfg.dir.slice(0, 10)));
   const r = await renderReel2(sp, { music: { file: trackFile, bpm, dropS: pick.hitS }, outDir: dir });
   const meta = TRACK_META[trackFile.split("/").pop()!] ?? { title: trackFile.split("/").pop()!, artist: "unknown", url: "" };
@@ -317,6 +318,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const lic = arg("licensed") as keyof typeof LICENSED | undefined;
   if (lic) {
     renderLicensed(lic, { track: arg("track"), dropIndex: arg("drop-index") ? Number(arg("drop-index")) : undefined, bpm: arg("bpm") ? Number(arg("bpm")) : undefined, outDir: arg("outdir"), date: arg("date") }).then((x) => {
+      if (x.sp.vo) console.log(x.sp.vo.report.join("\n"));
       console.log(`== ${lic}: ${x.dir}\n   ${x.r.durationS.toFixed(3)}s ${x.r.nFrames}f, bpm ${x.bpm} (global ${x.g.bpm}, local ${x.loc.bpm}), track offset ${x.offsetS.toFixed(3)}s, drop hit ${x.pick.hitS.toFixed(3)}s -> reel frame ${x.r.dropFrame}\n${x.r.table}`);
     }).catch((e) => { console.error(e); process.exit(1); });
   } else {

@@ -13,7 +13,8 @@ import { pieceInner } from "./board.ts";
 import { fonts, h, text } from "./render.ts";
 import { arg } from "./util.ts";
 import { generateMusic, rmsDb, type MusicStyle, type SfxEv, type SfxKind } from "./music.ts";
-import { SPECS } from "./reels2.ts";
+import { SPECS, VO_SPECS } from "./reels2.ts";
+import { loadPcm, normGain, buildTrack, masterMix } from "./voice.ts";
 
 export const W = 1080, H = 1920, FPS = 30;
 const FFMPEG = process.env.FFMPEG ?? "/opt/homebrew/bin/ffmpeg";
@@ -24,10 +25,12 @@ const CX = BX + BS / 2, CY = BY + BS / 2;
 
 // ---------------------------------------------------------------- spec types
 export type CapLine = { t: string; size?: number; color?: string; chip?: string; chipFg?: string; mt?: number };
-export type Cap = { beat: number; end: number; lines: CapLine[]; at?: "top" | "bottom" | "mid"; dim?: number; pop?: boolean };
+export type Cap = { beat: number; end: number; lines: CapLine[]; at?: "top" | "bottom" | "mid"; dim?: number; pop?: boolean; popS?: number };
 export type Fx = { flash?: number; shake?: number; punch?: number; ring?: boolean; thud?: number; boom?: boolean; whoosh?: boolean };
 export type MoveEv = { beat: number; san: string; animBeats?: number; slow?: boolean; arrow?: boolean; fx?: Fx; label?: string };
 export type PosEv = { beat: number; fen: string; hl?: { sq: string; tone: "bad" | "accent" }[]; arrows?: { from: string; to: string }[]; label?: string };
+/** voice-over: clips placed at `at` seconds (sample 0 of the clip), music ducked inside `duck` intervals, table lines for the CLI */
+export type VoTrack = { clips: { wav: string; at: number; s0: number; s1: number }[]; duck: [number, number][]; duckDb: number; sfxDuckDb: number; report: string[] };
 export type Reel2 = {
   slug: string; style: MusicStyle; bpm: number; totalBeats: number; dropBeat: number; flip?: boolean;
   theme: { accent: string; accent2: string; bgIn: string; bgOut: string; light: string; dark: string };
@@ -35,6 +38,7 @@ export type Reel2 = {
   ring?: { beat: number; end: number };
   creep?: { beat: number; end: number; z: number }[];
   sfx?: { beat: number; kind: SfxKind; gain?: number }[];
+  vo?: VoTrack;
   keyBeats: { name: string; beat: number }[]; // printed in the beat-grid table
   contact: number[]; coverBeat: number;       // beats (fractional) to sample for contact.png / cover.png
   caption: string; alt?: string; notes?: Record<string, unknown>;
@@ -148,7 +152,12 @@ export async function renderReel2(sp: Reel2, opts: { music?: { file: string; bpm
   const nFrames = Math.round(T(sp.totalBeats) * FPS), durationS = nFrames / FPS;
 
   // ---- audio (music + SFX mixed in one Float32 buffer)
-  const music = generateMusic({ style: sp.style, totalBeats: sp.totalBeats, dropBeat: sp.dropBeat, bpm: sp.bpm, wavPath: join(tmp, "audio.wav"), sfx: tl.sfx, external: opts.music });
+  const music = generateMusic({ style: sp.style, totalBeats: sp.totalBeats, dropBeat: sp.dropBeat, bpm: sp.bpm, wavPath: join(tmp, "audio.wav"), sfx: tl.sfx, external: opts.music, duck: sp.vo ? { intervals: sp.vo.duck, db: sp.vo.duckDb, sfxDb: sp.vo.sfxDuckDb } : undefined });
+  let audioPath = music.wavPath;
+  if (sp.vo) { // voice on top of the ducked bed, two-pass loudnorm
+    const parts = sp.vo.clips.map((c) => { const pcm = loadPcm(c.wav); return { pcm, at: c.at, gain: normGain(pcm, c.s0, c.s1) }; });
+    audioPath = join(tmp, "mix.wav"); masterMix(music.wavPath, buildTrack(parts, music.durationS), audioPath);
+  }
   const buildDb = rmsDb(music.left, music.right, music.dropAtS - 4 * beatS, music.dropAtS - beatS), dropDb = rmsDb(music.left, music.right, music.dropAtS, music.dropAtS + 4 * beatS);
 
   // ---- layer caches
@@ -199,7 +208,7 @@ export async function renderReel2(sp: Reel2, opts: { music?: { file: string; bpm
       const f0 = Math.round(T(c.beat) * FPS), f1 = Math.round(T(c.end) * FPS);
       if (f < f0 || f >= f1) return;
       const k = f - f0, pop = c.pop !== false;
-      caps.push({ id, s: pop ? 1 + 0.32 * (1 - easeOutCubic(k / 5)) : 1, o: pop ? clamp((k + 1) / 3) : 1 });
+      caps.push({ id, s: pop ? 1 + (c.popS ?? 0.32) * (1 - easeOutCubic(k / 5)) : 1, o: pop ? clamp((k + 1) / 3) : 1 });
       if (c.dim) dim = Math.max(dim, c.dim * clamp((k + 1) / 8));
     });
     return { fs: { board: key, zoom, dx, dy, rot, flash, glow, ring, caps, shock, dim }, board, key };
@@ -230,7 +239,7 @@ ${fs.flash > 0.001 ? `<rect width="${W}" height="${H}" fill="#fff" fill-opacity=
 
   // ---- encode: raw RGBA -> ffmpeg
   const mp4 = join(dir, "reel.mp4");
-  const ff = spawn(FFMPEG, ["-hide_banner", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", `${W}x${H}`, "-r", String(FPS), "-i", "-", "-i", music.wavPath,
+  const ff = spawn(FFMPEG, ["-hide_banner", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", `${W}x${H}`, "-r", String(FPS), "-i", "-", "-i", audioPath,
     "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
     "-r", String(FPS), "-c:a", "aac", "-b:a", "192k", "-ar", "44100", "-t", durationS.toFixed(4), "-movflags", "+faststart", mp4], { stdio: ["pipe", "inherit", "inherit"] });
   const done = once(ff, "close");
@@ -271,9 +280,11 @@ ${fs.flash > 0.001 ? `<rect width="${W}" height="${H}" fill="#fff" fill-opacity=
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const only = arg("only"), ext = arg("music") ? { file: arg("music")!, bpm: Number(arg("bpm", "130")), dropS: Number(arg("drop", "0")) } : undefined;
   (async () => {
-    for (const [slug, build] of Object.entries(SPECS)) {
+    const jobs: [string, () => Reel2 | Promise<Reel2>][] = [...Object.entries(SPECS), ...Object.entries(VO_SPECS).filter(([k]) => only === k)]; // voiced specs only when asked for by name
+    for (const [slug, build] of jobs) {
       if (only && only !== slug) continue;
-      const r = await renderReel2(build(), { music: ext });
+      const sp = await build(), r = await renderReel2(sp, { music: ext });
+      if (sp.vo) console.log(sp.vo.report.join("\n"));
       console.log(`\n== ${slug}: ${r.durationS.toFixed(2)}s, ${r.nFrames} frames (${r.rendered} composited) in ${(r.ms / 1000).toFixed(1)}s\n   bpm ${r.bpm}, beat ${r.beatS.toFixed(4)}s, drop ${r.dropAtS.toFixed(3)}s = frame ${r.dropFrame}\n   music peak ${r.peakDb.toFixed(2)} dBFS, RMS build ${r.buildDb.toFixed(1)} dB -> drop ${r.dropDb.toFixed(1)} dB\n${r.table}\n   ${r.mp4}`);
     }
   })();

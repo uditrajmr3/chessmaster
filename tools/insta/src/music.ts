@@ -17,6 +17,8 @@ export type SfxEv = { t: number; kind: SfxKind; gain?: number };
 export type MusicOpts = {
   style: MusicStyle; totalBeats: number; dropBeat: number; bpm?: number; wavPath: string;
   sfx?: SfxEv[]; external?: { file: string; bpm: number; dropS: number };
+  /** voice-over ducking: bed drops by `db` (SFX by `sfxDb`) inside the intervals (seconds); smooth 30 ms attack / 160 ms release */
+  duck?: { intervals: [number, number][]; db: number; sfxDb: number };
 };
 export type MusicResult = { wavPath: string; bpm: number; beatS: number; dropAtS: number; durationS: number; peakDb: number; left: Float32Array; right: Float32Array };
 
@@ -274,9 +276,15 @@ export function generateMusic(o: MusicOpts): MusicResult {
   for (let i = 0; i < n; i++) { L[i] = Math.tanh(drive * L[i]) / Math.tanh(drive); R[i] = Math.tanh(drive * R[i]) / Math.tanh(drive); }
   let pk = 0; for (let i = 0; i < n; i++) pk = Math.max(pk, Math.abs(L[i]), Math.abs(R[i]));
   const mg = pk > 0 ? 0.8 / pk : 1; for (let i = 0; i < n; i++) { L[i] *= mg; R[i] *= mg; }
+  let sfxEnv: Float32Array | null = null;
+  if (o.duck) {
+    const m = new Float32Array(n); for (const [a, b] of o.duck.intervals) m.fill(1, Math.max(0, Math.round(a * SR)), Math.min(n, Math.round(b * SR)));
+    const aa = Math.exp(-1 / (0.03 * SR)), ar = Math.exp(-1 / (0.16 * SR)), gb = Math.pow(10, o.duck.db / 20), gs = Math.pow(10, o.duck.sfxDb / 20); let y = 0; sfxEnv = new Float32Array(n);
+    for (let i = 0; i < n; i++) { const c = m[i] > y ? aa : ar; y = c * y + (1 - c) * m[i]; const e = 1 - (1 - gb) * y; L[i] *= e; R[i] *= e; sfxEnv[i] = 1 - (1 - gs) * y; }
+  }
   const sfx = new Bus(n);
   for (const e of o.sfx ?? []) sfx.add(sfxSignal(e.kind), e.t, (e.gain ?? 1) * 0.75, 0);
-  for (let i = 0; i < n; i++) { L[i] += sfx.l[i]; R[i] += sfx.r[i]; }
+  for (let i = 0; i < n; i++) { { const e = sfxEnv ? sfxEnv[i] : 1; L[i] += sfx.l[i] * e; R[i] += sfx.r[i] * e; } }
   // fade the last 0.35 s, final soft clip, normalise to -2 dBFS peak (AAC overshoots ~1 dB on decode)
   const fade = mkN(0.35);
   for (let i = 0; i < n; i++) { const f = i > n - fade ? (n - i) / fade : 1; L[i] = Math.tanh(1.1 * L[i]) * f; R[i] = Math.tanh(1.1 * R[i]) * f; }

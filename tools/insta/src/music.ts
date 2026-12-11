@@ -1,7 +1,7 @@
 // Own music beds + SFX for v2 reels: pure TS synthesis (Float32 -> 16-bit stereo WAV), no samples, no downloads.
 //   tsx src/music.ts --style phonk|tension --beats 36 --drop 24 [--bpm 130] [--out out/tmp/m.wav]
 //   external licensed track: --music file.mp3 --bpm 140 --drop 12.5   (drop = seconds into that track)
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -16,7 +16,7 @@ export type SfxKind = "move" | "capture" | "check" | "thud" | "boom" | "whooshUp
 export type SfxEv = { t: number; kind: SfxKind; gain?: number };
 export type MusicOpts = {
   style: MusicStyle; totalBeats: number; dropBeat: number; bpm?: number; wavPath: string;
-  sfx?: SfxEv[]; external?: { file: string; bpm: number; dropS: number };
+  sfx?: SfxEv[]; external?: { file: string; bpm: number; dropS: number; sfxDb?: number; fadeS?: number };
   /** voice-over ducking: bed drops by `db` (SFX by `sfxDb`) inside the intervals (seconds); smooth 30 ms attack / 160 ms release */
   duck?: { intervals: [number, number][]; db: number; sfxDb: number };
 };
@@ -244,12 +244,12 @@ function tensionBed(totalBeats: number, dropBeat: number, bpm: number, n: number
 }
 
 // ---------------------------------------------------------------- external track
-function loadExternal(file: string, n: number, shiftS: number) {
+function loadExternal(file: string, n: number, shiftS: number): { L: Float32Array; R: Float32Array; avail: number } {
   const raw = execFileSync(FFMPEG, ["-hide_banner", "-loglevel", "error", "-i", file, "-f", "f32le", "-ac", "2", "-ar", String(SR), "-"], { maxBuffer: 1 << 30 });
   const f = new Float32Array(raw.buffer, raw.byteOffset, Math.floor(raw.byteLength / 4));
   const L = new Float32Array(n), R = new Float32Array(n), off = Math.round(shiftS * SR);
   for (let i = 0; i < n; i++) { const j = (i - off) * 2; if (j < 0 || j + 1 >= f.length) continue; L[i] = f[j]; R[i] = f[j + 1]; }
-  return { L, R };
+  return { L, R, avail: Math.floor(f.length / 2) + off };
 }
 
 // ---------------------------------------------------------------- master + wav
@@ -262,14 +262,40 @@ export function writeWav(path: string, l: Float32Array, r: Float32Array) {
   writeFileSync(path, buf);
 }
 
+/** two-pass loudnorm (-14 LUFS) + peak limiter, 16-bit WAV out; limiter ceiling leaves room for AAC overshoot so true peak lands below -1 dBTP */
+export function masterLoud(inWav: string, outWav: string, limit = 0.76): { measured: Record<string, string> } {
+  const base = ["-hide_banner", "-nostats", "-y", "-i", inWav, "-af"];
+  const r1 = spawnSync(FFMPEG, [...base, "loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"], { encoding: "utf8" });
+  const err = r1.stderr ?? "", m = JSON.parse(err.slice(err.lastIndexOf("{"), err.lastIndexOf("}") + 1)) as Record<string, string>;
+  const ln = `loudnorm=I=-14:TP=-1.5:LRA=11:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true,alimiter=limit=${limit}:attack=2:release=50:level=false`;
+  execFileSync(FFMPEG, [...base, ln, "-ar", String(SR), "-c:a", "pcm_s16le", outWav], { stdio: ["ignore", "ignore", "pipe"] });
+  return { measured: m };
+}
+
+/** licensed track + generated SFX: track untouched (no soft clip), SFX peak sits `sfxDb` under the track peak, linear fade-out, then loudnorm/limiter */
+function externalMix(o: MusicOpts, bpm: number, beatS: number, durationS: number, n: number, dropAtS: number): MusicResult {
+  const ext = o.external!, shift = dropAtS - ext.dropS;
+  if (shift > 1e-6) throw new Error(`track drop at ${ext.dropS.toFixed(2)}s is earlier than the reel drop (${dropAtS.toFixed(2)}s): would pad ${shift.toFixed(2)}s of silence; use a later drop`);
+  const { L, R, avail } = loadExternal(ext.file, n, shift);
+  if (avail < n - Math.round(0.05 * SR)) throw new Error(`track too short: need ${durationS.toFixed(2)}s from offset ${(-shift).toFixed(2)}s, track ends ${((n - avail) / SR).toFixed(2)}s early`);
+  let pkM = 0; for (let i = 0; i < n; i++) pkM = Math.max(pkM, Math.abs(L[i]), Math.abs(R[i]));
+  const g0 = pkM > 0 ? 0.7 / pkM : 1; for (let i = 0; i < n; i++) { L[i] *= g0; R[i] *= g0; }
+  const sfx = new Bus(n); for (const e of o.sfx ?? []) sfx.add(sfxSignal(e.kind), e.t, e.gain ?? 1, 0);
+  let pkS = 0; for (let i = 0; i < n; i++) pkS = Math.max(pkS, Math.abs(sfx.l[i]), Math.abs(sfx.r[i]));
+  const gs = pkS > 0 ? (0.7 * Math.pow(10, (ext.sfxDb ?? -7) / 20)) / pkS : 0, fade = mkN(ext.fadeS ?? 0.8);
+  for (let i = 0; i < n; i++) { const f = i > n - fade ? Math.pow((n - i) / fade, 1.5) : 1; L[i] = (L[i] + sfx.l[i] * gs) * f; R[i] = (R[i] + sfx.r[i] * gs) * f; }
+  let pk = 0; for (let i = 0; i < n; i++) pk = Math.max(pk, Math.abs(L[i]), Math.abs(R[i]));
+  if (pk > 0.95) { const k = 0.95 / pk; for (let i = 0; i < n; i++) { L[i] *= k; R[i] *= k; } pk = 0.95; }
+  const rawPath = o.wavPath.replace(/\.wav$/, "-raw.wav"); writeWav(rawPath, L, R); masterLoud(rawPath, o.wavPath);
+  return { wavPath: o.wavPath, bpm, beatS, dropAtS, durationS, peakDb: 20 * Math.log10(pk), left: L, right: R };
+}
+
 export function generateMusic(o: MusicOpts): MusicResult {
   const bpm = o.external?.bpm ?? o.bpm ?? (o.style === "phonk" ? 130 : 120), beatS = 60 / bpm;
   const durationS = o.totalBeats * beatS, n = mkN(durationS), dropAtS = o.dropBeat * beatS;
+  if (o.external) return externalMix(o, bpm, beatS, durationS, n, dropAtS);
   let bed: { L: Float32Array; R: Float32Array };
-  if (o.external) {
-    const shift = dropAtS - o.external.dropS; // >0 pad silence in front, <0 trim the track's intro
-    bed = loadExternal(o.external.file, n, shift);
-  } else bed = o.style === "phonk" ? phonkBed(o.totalBeats, o.dropBeat, bpm, n) : tensionBed(o.totalBeats, o.dropBeat, bpm, n);
+  bed = o.style === "phonk" ? phonkBed(o.totalBeats, o.dropBeat, bpm, n) : tensionBed(o.totalBeats, o.dropBeat, bpm, n);
   const { L, R } = bed;
   // gentle bus compression-ish: soft clip the music, then add SFX (kept cleaner), then soft clip + normalise once
   const drive = o.style === "phonk" ? 1.5 : 1.2;

@@ -1,5 +1,7 @@
 // v2 reel renderer: beat-grid timeline -> layered per-frame SVG compositing (zoom/shake/flash are cheap transforms) -> raw RGBA piped to ffmpeg.
 //   tsx src/reel2.ts [--only v2-sacrifice|v2-guess] [--music file --bpm 140 --drop 12.5]   (external track replaces our own bed)
+//   tsx src/reel2.ts --licensed sacrifice|guess [--track file.mp3] [--drop-index 1] [--bpm n] [--date 2026-12-11] [--outdir dir]
+//     analyses the track, anchors the reel's key beat on its drop, adopts its BPM, writes a publish-ready dir under out/
 // Every distinct board/caption image is rasterised once (satori/resvg) and reused; held frames reuse the previous RGBA buffer.
 import satori from "satori";
 import { Resvg } from "@resvg/resvg-js";
@@ -13,7 +15,8 @@ import { pieceInner } from "./board.ts";
 import { fonts, h, text } from "./render.ts";
 import { arg } from "./util.ts";
 import { generateMusic, rmsDb, type MusicStyle, type SfxEv, type SfxKind } from "./music.ts";
-import { SPECS, VO_SPECS } from "./reels2.ts";
+import { SPECS, VO_SPECS, immortal, guess } from "./reels2.ts";
+import { analyzeTrack, decodeMono, type TrackInfo } from "./analyze-track.ts";
 import { loadPcm, normGain, buildTrack, masterMix } from "./voice.ts";
 
 export const W = 1080, H = 1920, FPS = 30;
@@ -143,10 +146,10 @@ function compile(sp: Reel2): Timeline {
 type FS = { board: string; zoom: number; dx: number; dy: number; rot: number; flash: number; glow: number; ring?: { frac: number; sec: number; pulse: number }; caps: { id: number; s: number; o: number }[]; shock?: { x: number; y: number; u: number }; dim: number };
 const hash = (k: number) => { const x = Math.sin(k * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
-export async function renderReel2(sp: Reel2, opts: { music?: { file: string; bpm: number; dropS: number } } = {}) {
+export async function renderReel2(sp: Reel2, opts: { music?: { file: string; bpm: number; dropS: number }; outDir?: string } = {}) {
   if (opts.music) sp = { ...sp, bpm: opts.music.bpm }; // external track dictates the grid; spec stays beat-indexed
   const t00 = Date.now(), beatS = 60 / sp.bpm, th = sp.theme, T = (b: number) => b * beatS;
-  const dir = join(OUT_ROOT, "samples", sp.slug), tmp = join(OUT_ROOT, "tmp", sp.slug);
+  const dir = opts.outDir ?? join(OUT_ROOT, "samples", sp.slug), tmp = join(OUT_ROOT, "tmp", sp.slug);
   rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true }); mkdirSync(tmp, { recursive: true });
   const tl = compile(sp);
   const nFrames = Math.round(T(sp.totalBeats) * FPS), durationS = nFrames / FPS;
@@ -277,7 +280,46 @@ ${fs.flash > 0.001 ? `<rect width="${W}" height="${H}" fill="#fff" fill-opacity=
   return { dir, mp4, durationS, nFrames, rendered, ms: Date.now() - t00, bpm: music.bpm, beatS, dropAtS: music.dropAtS, dropFrame, peakDb: music.peakDb, buildDb, dropDb, table: lines.join("\n") };
 }
 
+// ---------------------------------------------------------------- licensed-track driver
+const MUSIC_DIR = join(OUT_ROOT, "music");
+const TRACK_META: Record<string, { title: string; artist: string; url: string }> = {
+  "p2-drift-phonk-subclair.mp3": { title: "Drift Phonk (Instrumental)", artist: "Sub_Clair", url: "https://pixabay.com/music/phonk-drift-phonk-instrumental-633169/" },
+  "t1-tension-countdown-leberch.mp3": { title: "Tension Countdown", artist: "Leberch", url: "https://pixabay.com/music/suspense-tension-countdown-510208/" },
+};
+const LICENSED = {
+  sacrifice: { track: "p2-drift-phonk-subclair.mp3", dir: "2026-12-11-immortal-game", build: (bpm: number) => immortal(bpm), minDropBeat: 24 },
+  guess: { track: "t1-tension-countdown-leberch.mp3", dir: "2026-12-13-guess-skewer", build: (bpm: number) => guess(bpm), minDropBeat: 16 },
+} as const;
+
+export async function renderLicensed(kind: keyof typeof LICENSED, o: { track?: string; dropIndex?: number; bpm?: number; outDir?: string; date?: string } = {}) {
+  const cfg = LICENSED[kind], trackFile = o.track ? resolve(o.track) : join(MUSIC_DIR, cfg.track), pcm = decodeMono(trackFile);
+  const g: TrackInfo = analyzeTrack(trackFile, undefined, pcm);
+  const gbpm = o.bpm ?? g.bpm;
+  // drop choice: best-ranked (or --drop-index) candidate with enough track before it for the reel's pre-drop part and enough after it
+  const probe = cfg.build(gbpm), beatS0 = 60 / gbpm, preS = probe.dropBeat * beatS0, postS = (probe.totalBeats - probe.dropBeat) * beatS0;
+  const ok = g.drops.map((d, i) => ({ d, i })).filter(({ d }) => d.hitS >= preS + 0.2 && d.hitS + postS <= g.durationS - 0.1);
+  const pick = o.dropIndex != null ? g.drops[o.dropIndex - 1] : ok[0]?.d;
+  if (!pick) throw new Error(`no usable drop in ${trackFile} (need >= ${preS.toFixed(1)}s before and ${postS.toFixed(1)}s after)`);
+  // local refit of tempo/phase over the window the reel actually uses
+  const loc = analyzeTrack(trackFile, { from: pick.hitS - preS, to: pick.hitS + postS }, pcm);
+  const bpm = o.bpm ?? (Math.abs(loc.bpm - g.bpm) / g.bpm < 0.02 ? loc.bpm : g.bpm);
+  const sp = cfg.build(bpm), beatS = 60 / bpm, offsetS = pick.hitS - sp.dropBeat * beatS;
+  const dir = o.outDir ? resolve(o.outDir) : join(OUT_ROOT, cfg.dir.replace(/^\d{4}-\d{2}-\d{2}/, o.date ?? cfg.dir.slice(0, 10)));
+  const r = await renderReel2(sp, { music: { file: trackFile, bpm, dropS: pick.hitS }, outDir: dir });
+  const meta = TRACK_META[trackFile.split("/").pop()!] ?? { title: trackFile.split("/").pop()!, artist: "unknown", url: "" };
+  writeFileSync(join(dir, "music.txt"), [`Track: ${meta.title}`, `Artist: ${meta.artist}`, `Source: ${meta.url} (Pixabay Content License, free for commercial use, no attribution required)`, `File: ${trackFile.split("/").pop()}`,
+    `Offset used: reel t=0 = track ${offsetS.toFixed(3)}s (reel runs ${offsetS.toFixed(3)}s - ${(offsetS + r.durationS).toFixed(3)}s of the track)`, `Drop: track ${pick.hitS.toFixed(3)}s = reel ${(sp.dropBeat * beatS).toFixed(3)}s (frame ${r.dropFrame}), jump ${pick.before.toFixed(1)} -> ${pick.after.toFixed(1)} dB`,
+    `Tempo: ${bpm} BPM (global ${g.bpm}, local fit ${loc.bpm}, local grid-fit ${(loc.gridFit * 100).toFixed(0)}%)`, `Mix: -14 LUFS integrated, limiter ceiling -2.4 dBFS, last 0.8 s faded, generated impact SFX ~7 dB under the track`].join("\n") + "\n");
+  return { r, g, loc, pick, bpm, offsetS, dir, sp, trackFile };
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const lic = arg("licensed") as keyof typeof LICENSED | undefined;
+  if (lic) {
+    renderLicensed(lic, { track: arg("track"), dropIndex: arg("drop-index") ? Number(arg("drop-index")) : undefined, bpm: arg("bpm") ? Number(arg("bpm")) : undefined, outDir: arg("outdir"), date: arg("date") }).then((x) => {
+      console.log(`== ${lic}: ${x.dir}\n   ${x.r.durationS.toFixed(3)}s ${x.r.nFrames}f, bpm ${x.bpm} (global ${x.g.bpm}, local ${x.loc.bpm}), track offset ${x.offsetS.toFixed(3)}s, drop hit ${x.pick.hitS.toFixed(3)}s -> reel frame ${x.r.dropFrame}\n${x.r.table}`);
+    }).catch((e) => { console.error(e); process.exit(1); });
+  } else {
   const only = arg("only"), ext = arg("music") ? { file: arg("music")!, bpm: Number(arg("bpm", "130")), dropS: Number(arg("drop", "0")) } : undefined;
   (async () => {
     const jobs: [string, () => Reel2 | Promise<Reel2>][] = [...Object.entries(SPECS), ...Object.entries(VO_SPECS).filter(([k]) => only === k)]; // voiced specs only when asked for by name
@@ -288,5 +330,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       console.log(`\n== ${slug}: ${r.durationS.toFixed(2)}s, ${r.nFrames} frames (${r.rendered} composited) in ${(r.ms / 1000).toFixed(1)}s\n   bpm ${r.bpm}, beat ${r.beatS.toFixed(4)}s, drop ${r.dropAtS.toFixed(3)}s = frame ${r.dropFrame}\n   music peak ${r.peakDb.toFixed(2)} dBFS, RMS build ${r.buildDb.toFixed(1)} dB -> drop ${r.dropDb.toFixed(1)} dB\n${r.table}\n   ${r.mp4}`);
     }
   })();
+  }
 }
 void existsSync;

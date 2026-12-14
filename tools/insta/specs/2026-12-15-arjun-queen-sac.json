@@ -6,15 +6,89 @@
   "orientation": "white",
   "track": "t1-tension-countdown-leberch.mp3",
   "lines": [
-    { "text": "Arjun Erigaisi gives up his queen. And it's checkmate three moves later.", "moves": [] },
-    { "text": "Chess Olympiad, Budapest, 2024. Black's king is hiding on h8.", "moves": [], "hl": [{ "sq": "h8", "tone": "bad" }] },
-    { "text": "First, the pawn. e7!", "moves": [{ "san": "e7", "at": "e7", "label": "31.e7!" }] },
-    { "text": "Black's queen grabs it. Big mistake.", "moves": [{ "san": "Qxe7", "at": "grabs", "label": "31...Qxe7??" }] },
-    { "text": "Now, queen takes h6. Check!", "moves": [{ "san": "Qxh6+", "at": "h6", "label": "32.Qxh6+!!", "fx": "big" }] },
-    { "text": "The pawn has to take. Rook takes h6, check again.", "moves": [{ "san": "gxh6", "at": "take" }, { "san": "Rxh6+", "at": "Rook", "label": "33.Rxh6+" }] },
-    { "text": "The queen blocks. Rook takes. Checkmate.", "moves": [{ "san": "Qh7", "at": "blocks" }, { "san": "Rxh7#", "at": "Checkmate", "label": "34.Rxh7# (MATE)", "fx": "mate" }] },
-    { "text": "Would you have found queen h6? Follow Vaani for more.", "moves": [], "endCard": { "title": "Erigaisi vs Prohaszka", "sub": "Chess Olympiad 2024" } }
+    {
+      "text": "Arjun Erigaisi gives up his queen. And it's mate in three.",
+      "moves": []
+    },
+    {
+      "text": "Chess Olympiad, Budapest, 2024. Black's king is hiding on h8.",
+      "moves": [],
+      "hl": [
+        {
+          "sq": "h8",
+          "tone": "bad"
+        }
+      ]
+    },
+    {
+      "text": "First, the pawn. e7!",
+      "moves": [
+        {
+          "san": "e7",
+          "at": "e7",
+          "label": "31.e7!"
+        }
+      ]
+    },
+    {
+      "text": "Black's queen grabs it. Now it's over.",
+      "moves": [
+        {
+          "san": "Qxe7",
+          "at": "grabs",
+          "label": "31...Qxe7?"
+        }
+      ]
+    },
+    {
+      "text": "Now, queen takes h6. Check!",
+      "moves": [
+        {
+          "san": "Qxh6+",
+          "at": "h6",
+          "label": "32.Qxh6+!!",
+          "fx": "big"
+        }
+      ]
+    },
+    {
+      "text": "The pawn takes. Rook takes h6, check again.",
+      "moves": [
+        {
+          "san": "gxh6",
+          "at": "takes"
+        },
+        {
+          "san": "Rxh6+",
+          "at": "Rook",
+          "label": "33.Rxh6+"
+        }
+      ]
+    },
+    {
+      "text": "The queen blocks. Rook takes. Checkmate.",
+      "moves": [
+        {
+          "san": "Qh7",
+          "at": "blocks"
+        },
+        {
+          "san": "Rxh7#",
+          "at": "Checkmate",
+          "label": "34.Rxh7# (MATE)",
+          "fx": "mate"
+        }
+      ]
+    },
+    {
+      "text": "Would you have found queen h6? Follow Vaani for more.",
+      "moves": [],
+      "endCard": {
+        "title": "Erigaisi vs Prohaszka",
+        "sub": "Chess Olympiad 2024"
+      }
+    }
   ],
-  "caption": "He gave up his queen. Three moves later: checkmate.\n\nArjun Erigaisi vs Peter Prohaszka, 45th Chess Olympiad, Budapest 2024. The pawn goes to e7, Black's queen takes it, and then 32.Qxh6+!! breaks the king open. 33.Rxh6+ Qh7 34.Rxh7#.\n\nWould you have found Qxh6? Tell me in the comments.\n\nFollow @vaani.checkmate for more. By ChessInt.\n\n#chess #arjunerigaisi #chessolympiad #indianchess #chessindia #queensacrifice",
+  "caption": "He gave up his queen. Then mate in three.\n\nArjun Erigaisi vs Peter Prohaszka, 45th Chess Olympiad, Budapest 2024. The pawn goes to e7, Black's queen takes it, and then 32.Qxh6+!! breaks the king open. 33.Rxh6+ Qh7 34.Rxh7#.\n\nWould you have found Qxh6? Tell me in the comments.\n\nFollow @vaani.checkmate for more. By ChessInt.\n\n#chess #arjunerigaisi #chessolympiad #indianchess #chessindia #queensacrifice",
   "alt": "Reel with voice-over: Arjun Erigaisi vs Peter Prohaszka, Chess Olympiad 2024. After 31.e7 Qxe7, White sacrifices the queen with 32.Qxh6+ and mates with 33.Rxh6+ Qh7 34.Rxh7#."
 }

@@ -1,6 +1,6 @@
 // v2 sample reel specs (beat-indexed). Rendered by reel2.ts.
 import { Chess } from "chess.js";
-import type { Reel2, Cap, Fx, MoveEv } from "./reel2.ts";
+import type { Reel2, Cap, Fx, MoveEv, PosEv } from "./reel2.ts";
 import { synth, loadPcm, analyse, wordAt, chunkWords } from "./voice.ts";
 
 const FPS = 30;
@@ -82,41 +82,66 @@ function immortal(bpm = 130): Reel2 {
 
 // ---------------------------------------------------------------- v2-guess: guess the move (Format 3, tension)
 const PUZ = { id: "2796401999bf", fen: "8/4p2k/P3P3/3Q4/2K5/2P5/2P5/rr6 b - - 6 45" };
-export function guess(bpm = 120): Reel2 {
+
+/** Generic spec-driven guess-the-move reel (music only): intro, 5 s countdown, reveal on the beat, follow-ups, outro. */
+export type GuessP = {
+  slug: string; fen: string; flip?: boolean; hl?: PosEv["hl"];
+  introTitle: string; introChip: string; hint?: string; cdTop: string; cdSub: string;
+  reveals: { san: string; cap: [string, string]; beats: number; reply?: string; fx: Fx; label?: string; size?: number }[];
+  outro: { title: string; titleSize: number; sub: string; subSize: number };
+  caption: string; alt: string; notes: Record<string, unknown>;
+};
+export function guessReel(p: GuessP, bpm = 120): Reel2 {
   const BPM = bpm, beatS = 60 / BPM, rb = 5 / beatS; // the visual countdown is always 5 s, whatever the tempo
   const D = Math.round(rb + 2 / beatS), R0 = D - rb; // reveal beat (integer = on the track's beat grid) and countdown start
-  const END = Math.max(4, Math.round(2.4 / beatS)), TOTAL = Math.max(D + 7 + END, Math.ceil(12.2 / beatS));
+  const span = p.reveals.reduce((a, r) => a + r.beats, 0);
+  const END = Math.max(4, Math.round(2.4 / beatS)), TOTAL = Math.max(D + span + END, Math.ceil(12.2 / beatS));
   const AC = "#22d3ee", AM = "#facc15";
   const caps: Cap[] = [
-    { beat: 0, end: R0, lines: [{ t: "CAN YOU FIND IT?", size: 96 }, { t: "BLACK TO PLAY", size: 56, chip: AC, chipFg: "#04202a", mt: 14 }] },
-    { beat: R0, end: D, pop: false, lines: [{ t: "BLACK TO PLAY", size: 84, color: AC }, { t: "FIND THE MOVE", size: 62, mt: 6 }] },
-    { beat: D, end: D + 2, lines: [{ t: "Ra4+!", size: 112, color: AM }, { t: "CHECK FIRST", size: 56, mt: 4 }] },
-    { beat: D + 2, end: D + 4, lines: [{ t: "Ra5+!", size: 112, color: AM }, { t: "THE KING MUST MOVE", size: 56, mt: 4 }] },
-    { beat: D + 4, end: D + 7, lines: [{ t: "SKEWER", size: 110, color: AM }, { t: "WINS THE QUEEN", size: 70, mt: 4 }] },
-    { beat: D + 7, end: TOTAL, at: "mid", dim: 0.88, lines: [
-      { t: "Got it?", size: 120 }, { t: "Comment your move", size: 62, color: "#a5f3fc", mt: 10 },
-      { t: "Follow for more", size: 54, chip: AC, chipFg: "#04202a", mt: 56 }, { t: "by ChessInt", size: 38, chip: "#10243a", chipFg: "#a5f3fc", mt: 22 }] },
+    { beat: 0, end: R0, lines: [{ t: p.introTitle, size: 96 }, { t: p.introChip, size: 56, chip: AC, chipFg: "#04202a", mt: 14 }] },
+    { beat: R0, end: D, pop: false, lines: [{ t: p.cdTop, size: 84, color: AC }, { t: p.cdSub, size: 62, mt: 6 }] },
   ];
+  if (p.hint) caps.push({ beat: 0, end: R0, at: "bottom", lines: [{ t: p.hint, size: 44, chip: "#10243a", chipFg: "#a5f3fc" }] });
+  const moves: MoveEv[] = [], starts: number[] = [];
+  let c = D;
+  p.reveals.forEach((r, i) => {
+    starts.push(c);
+    caps.push({ beat: c, end: c + r.beats, lines: [{ t: r.cap[0], size: r.size ?? 112, color: AM }, { t: r.cap[1], size: i === p.reveals.length - 1 ? 70 : 56, mt: 4 }] });
+    moves.push({ beat: c, san: r.san, arrow: true, label: r.label, fx: r.fx });
+    if (r.reply) moves.push({ beat: c + 1, san: r.reply });
+    c += r.beats;
+  });
+  caps.push({ beat: D + span, end: TOTAL, at: "mid", dim: 0.88, lines: [
+    { t: p.outro.title, size: p.outro.titleSize }, { t: p.outro.sub, size: p.outro.subSize, color: "#a5f3fc", mt: 10 },
+    { t: "Follow for more", size: 54, chip: AC, chipFg: "#04202a", mt: 56 }, { t: "by ChessInt", size: 38, chip: "#10243a", chipFg: "#a5f3fc", mt: 22 }] });
   const fr = (n: number) => n / FPS / beatS;
   return {
-    slug: "v2-guess", style: "tension", bpm: BPM, totalBeats: TOTAL, dropBeat: D, flip: true,
+    slug: p.slug, style: "tension", bpm: BPM, totalBeats: TOTAL, dropBeat: D, flip: p.flip,
     theme: { accent: AC, accent2: AM, bgIn: "#0e2238", bgOut: "#02050b", light: "#cfd8e6", dark: "#4a6a92" },
-    pos: [{ beat: 0, fen: PUZ.fen }],
-    moves: [
-      { beat: D, san: "Ra4+", arrow: true, label: "Ra4+ (REVEAL)", fx: { flash: 0.9, shake: 14, punch: 1.08, ring: true, thud: 0.9, whoosh: true } },
-      { beat: D + 1, san: "Kc5" },
-      { beat: D + 2, san: "Ra5+", arrow: true, fx: { flash: 0.5, shake: 8, thud: 0.8 } },
-      { beat: D + 3, san: "Kc4" },
-      { beat: D + 4, san: "Rxd5", arrow: true, label: "Rxd5 (QUEEN)", fx: { flash: 1, shake: 18, punch: 1.1, ring: true, boom: true, thud: 1.1 } },
-    ],
-    caps,
+    pos: [{ beat: 0, fen: p.fen, hl: p.hl }],
+    moves, caps,
     ring: { beat: R0, end: D },
     creep: [{ beat: D - 6, end: D, z: 1.04 }],
     // generated bed ticks once a second at 120 bpm; over a licensed track at another tempo they would clash, so they only exist at the default tempo
     sfx: BPM === 120 ? [4, 6, 8, 10, 12].map((b) => ({ beat: b, kind: "tick" as const, gain: 0.8 })).concat([{ beat: 13, kind: "tickHi", gain: 0.9 }, { beat: 13.5, kind: "tickHi", gain: 0.9 }]) : [],
     keyBeats: [],
-    contact: [0.4, R0 + 0.1, D - rb * 0.45, D - 0.5, D + fr(1), D + 2 + fr(1), D + 4 + fr(1), D + 5.5, D + 7 + END * 0.6],
+    contact: [0.4, R0 + 0.1, D - rb * 0.45, D - 0.5, D + fr(1), starts[1] + fr(1), starts[starts.length - 1] + fr(1), D + span - 1.5, D + span + END * 0.6],
     coverBeat: 1.5,
+    caption: p.caption, alt: p.alt, notes: p.notes,
+  };
+}
+
+export function guess(bpm = 120): Reel2 {
+  const fx1: Fx = { flash: 0.9, shake: 14, punch: 1.08, ring: true, thud: 0.9, whoosh: true };
+  return guessReel({
+    slug: "v2-guess", fen: PUZ.fen, flip: true,
+    introTitle: "CAN YOU FIND IT?", introChip: "BLACK TO PLAY", cdTop: "BLACK TO PLAY", cdSub: "FIND THE MOVE",
+    reveals: [
+      { san: "Ra4+", cap: ["Ra4+!", "CHECK FIRST"], beats: 2, reply: "Kc5", fx: fx1, label: "Ra4+ (REVEAL)" },
+      { san: "Ra5+", cap: ["Ra5+!", "THE KING MUST MOVE"], beats: 2, reply: "Kc4", fx: { flash: 0.5, shake: 8, thud: 0.8 } },
+      { san: "Rxd5", cap: ["SKEWER", "WINS THE QUEEN"], beats: 3, size: 110, fx: { flash: 1, shake: 18, punch: 1.1, ring: true, boom: true, thud: 1.1 }, label: "Rxd5 (QUEEN)" },
+    ],
+    outro: { title: "Got it?", titleSize: 120, sub: "Comment your move", subSize: 62 },
     caption: [
       "Black to play. Can you find the winning move in 5 seconds?",
       "",
@@ -131,7 +156,7 @@ export function guess(bpm = 120): Reel2 {
     ].join("\n"),
     alt: `Reel: chess puzzle, Black to play, FEN ${PUZ.fen}. A 5 second countdown, then the answer: Ra4+, Ra5+ skewers the king and wins the queen.`,
     notes: { puzzleId: PUZ.id, fen: PUZ.fen, best: "Ra4+", idea: "skewer wins the queen (both king replies lose it)" },
-  };
+  }, bpm);
 }
 
 export { immortal };

@@ -22,7 +22,7 @@ import { loadPcm, normGain, buildTrack, masterMix, VOICE_CHAIN } from "./voice.t
 export const W = 1080, H = 1920, FPS = 30;
 const FFMPEG = process.env.FFMPEG ?? "/opt/homebrew/bin/ffmpeg";
 const HERE = dirname(fileURLToPath(import.meta.url));
-const OUT_ROOT = resolve(HERE, "../out");
+export const OUT_ROOT = resolve(HERE, "../out");
 export const BX = 80, BY = 468, BS = 920; // board; IG safe zone: nothing but board under y=220 / over y=1540
 const CX = BX + BS / 2, CY = BY + BS / 2;
 
@@ -307,8 +307,12 @@ const LICENSED = {
   guess: { track: "t1-tension-countdown-leberch.mp3", dir: "2026-12-13-guess-skewer", build: (bpm: number) => guess(bpm), minDropBeat: 16 },
 } as const;
 
-export async function renderLicensed(kind: keyof typeof LICENSED, o: { track?: string; dropIndex?: number; bpm?: number; outDir?: string; date?: string } = {}) {
-  const cfg = LICENSED[kind], trackFile = o.track ? resolve(o.track) : join(MUSIC_DIR, cfg.track), pcm = decodeMono(trackFile);
+type LicCfg = { track: string; dir: string; build: (bpm: number) => Reel2 | Promise<Reel2> };
+type LicOpts = { track?: string; dropIndex?: number; bpm?: number; outDir?: string; date?: string };
+export async function renderLicensed(kind: keyof typeof LICENSED, o: LicOpts = {}) { return renderLicensedCfg(LICENSED[kind], o); }
+/** Spec-driven licensed render: cfg.build(bpm) supplies the Reel2, cfg.dir the out/ folder (or o.outDir). */
+export async function renderLicensedCfg(cfg: LicCfg, o: LicOpts = {}) {
+  const trackFile = o.track ? resolve(o.track) : join(MUSIC_DIR, cfg.track), pcm = decodeMono(trackFile);
   const g: TrackInfo = analyzeTrack(trackFile, undefined, pcm);
   const gbpm = o.bpm ?? g.bpm;
   // drop choice: best-ranked (or --drop-index) candidate with enough track before it for the reel's pre-drop part and enough after it

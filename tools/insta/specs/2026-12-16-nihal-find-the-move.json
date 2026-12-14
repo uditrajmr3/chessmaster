@@ -1,0 +1,17 @@
+{
+  "kind": "guess",
+  "slug": "nihal-find-the-move",
+  "outDir": "2026-12-16-nihal-find-the-move",
+  "pgn": "../../../.checkpoint/insta-data/games/nihal-aravindh-tata-india-rapid-2026.pgn",
+  "startPly": 68,
+  "showLastMove": true,
+  "orientation": "white",
+  "track": "t1-tension-countdown-leberch.mp3",
+  "question": "WHITE TO MOVE. FIND THE WIN",
+  "hint": "Black's queen just took d1",
+  "answer": { "san": "Rh6+", "label": "35.Rh6+!!" },
+  "followUp": ["Kg8", "Bh7+", "Kf7", "Qa7+"],
+  "outro": { "title": "Nihal Sarin vs Aravindh", "sub": "Tata Steel India Rapid 2026 · Black resigned" },
+  "caption": "Nihal Sarin found this in a rapid game. Can you? ⏱️\n\nWhite to move. Black's queen just grabbed d1. Freeze the reel before the answer and comment your move.\n\nNihal Sarin vs Aravindh Chithambaram, Tata Steel India Rapid 2026: 35.Rh6+!! Kg8 36.Bh7+ Kf7 37.Qa7+ and Black resigned.\n\nSend this to the friend who always says 'I would have seen it'.\n\nFollow @vaani.checkmate for more. By ChessInt.\n\n#chess #chesspuzzle #findthemove #nihalsarin #indianchess #chessindia",
+  "alt": "Guess-the-move reel: Nihal Sarin vs Aravindh Chithambaram, Tata Steel India Rapid 2026. White to move after 34...Qd1. The answer is 35.Rh6+, followed by Kg8 36.Bh7+ Kf7 37.Qa7+, and Black resigned."
+}

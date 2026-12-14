@@ -22,11 +22,17 @@ const THEME = { accent: "#19e3c1", accent2: "#ffd166", bgIn: "#0a2a2c", bgOut: "
 const CHIP_FG = "#04211d", MUTED = "#0d2a28";
 const PIECE_HOT = ["queen", "rook", "rooks", "bishop", "knight", "pawn", "check", "checkmate", "mate", "sacrifice"];
 
+/** Load a lichess PGN (path relative to the spec file) and replay it to startPly. */
+export function replayPgn(specAbs: string, pgn: string, startPly: number) {
+  const full = new Chess(); full.loadPgn(readFileSync(resolve(dirname(specAbs), pgn), "utf8").replace(/\{[^}]*\}/g, " ").replace(/\$\d+/g, " ")); // drop lichess comments/NAGs (chess.js rejects back-to-back comments)
+  const hist = full.history(), g = new Chess(); hist.slice(0, startPly).forEach((m) => g.move(m));
+  return { hist, g };
+}
+
 export async function buildVoiced(specPath: string): Promise<{ sp: Reel2; spec: VoicedSpec; trackFile: string; offsetS: number; gapDb: number }> {
   const specAbs = resolve(specPath), spec: VoicedSpec = JSON.parse(readFileSync(specAbs, "utf8"));
   // ---- replay PGN to startPly, then validate the spec's moves are the next mainline moves, in order
-  const full = new Chess(); full.loadPgn(readFileSync(resolve(dirname(specAbs), spec.pgn), "utf8").replace(/\{[^}]*\}/g, " ").replace(/\$\d+/g, " ")); // drop lichess comments/NAGs (chess.js rejects back-to-back comments)
-  const hist = full.history(), g = new Chess(); hist.slice(0, spec.startPly).forEach((m) => g.move(m));
+  const { hist, g } = replayPgn(specAbs, spec.pgn, spec.startPly);
   const startFen = g.fen(), want = spec.lines.flatMap((l) => l.moves.map((m) => m.san));
   want.forEach((san, i) => { const real = hist[spec.startPly + i]; if (real !== san) throw new Error(`spec move #${i + 1} "${san}" is not the next PGN move (ply ${spec.startPly + i + 1} is "${real ?? "<end of game>"}")`); });
   const end = new Chess(startFen); want.forEach((m) => end.move(m));

@@ -1,0 +1,11 @@
+[Unit]
+Description=Instagram queue runner, every 15 min
+
+[Timer]
+OnCalendar=*:0/15
+Persistent=true
+AccuracySec=30s
+Unit=insta-queue.service
+
+[Install]
+WantedBy=timers.target

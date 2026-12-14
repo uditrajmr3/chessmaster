@@ -290,6 +290,32 @@ function externalMix(o: MusicOpts, bpm: number, beatS: number, durationS: number
   return { wavPath: o.wavPath, bpm, beatS, dropAtS, durationS, peakDb: 20 * Math.log10(pk), left: L, right: R };
 }
 
+/** integrated loudness (LUFS, ebur128) of a wav, optionally after an ffmpeg filter chain */
+export function lufsOf(wav: string, pre = ""): number {
+  const r = spawnSync(FFMPEG, ["-hide_banner", "-nostats", "-i", wav, "-af", `${pre}ebur128=peak=true`, "-f", "null", "-"], { encoding: "utf8" });
+  const m = [...(r.stderr ?? "").matchAll(/I:\s+(-?[\d.]+) LUFS/g)]; if (!m.length) throw new Error("ebur128 gave no loudness for " + wav);
+  return Number(m[m.length - 1][1]);
+}
+
+/** VOICED-reel bed: a licensed track as a low constant bed (no drop/beat logic). Track starts at `offsetS`, short fade in/out, scaled so its
+ *  integrated loudness is `voiceLufs - gapDb`; SFX are mixed separately at `sfxPeak` (linear) and are NOT part of the bed. Writes an un-mastered wav. */
+export function bedMix(o: { file: string; offsetS: number; durationS: number; voiceLufs: number; gapDb: number; fadeInS: number; fadeOutS: number; sfx: SfxEv[]; sfxPeak: number; wavPath: string }): { bedWav: string; bedLufs: number; wavPath: string } {
+  const n = mkN(o.durationS), { L, R, avail } = loadExternal(o.file, n, -o.offsetS);
+  if (avail < n) throw new Error(`track too short: need ${o.durationS.toFixed(2)}s from ${o.offsetS}s, have ${(avail / SR - o.offsetS).toFixed(2)}s`);
+  const fi = mkN(o.fadeInS), fo = mkN(o.fadeOutS);
+  for (let i = 0; i < n; i++) { const f = 0.5 * Math.min(1, i / fi, (n - i) / fo); L[i] *= f; R[i] *= f; } // 0.5: headroom so the unity measurement pass cannot clip
+  const bedWav = o.wavPath.replace(/\.wav$/, "-bed.wav"); writeWav(bedWav, L, R);
+  const g = Math.pow(10, (o.voiceLufs - o.gapDb - lufsOf(bedWav)) / 20);
+  for (let i = 0; i < n; i++) { L[i] *= g; R[i] *= g; } writeWav(bedWav, L, R);
+  const bedLufs = lufsOf(bedWav);
+  const sfx = new Bus(n); for (const e of o.sfx) sfx.add(sfxSignal(e.kind), e.t, e.gain ?? 1, 0);
+  let pk = 0; for (let i = 0; i < n; i++) pk = Math.max(pk, Math.abs(sfx.l[i]), Math.abs(sfx.r[i]));
+  const gs = pk > 0 ? o.sfxPeak / pk : 0;
+  for (let i = 0; i < n; i++) { L[i] += sfx.l[i] * gs; R[i] += sfx.r[i] * gs; }
+  writeWav(o.wavPath, L, R);
+  return { bedWav, bedLufs, wavPath: o.wavPath };
+}
+
 export function generateMusic(o: MusicOpts): MusicResult {
   const bpm = o.external?.bpm ?? o.bpm ?? (o.style === "phonk" ? 130 : 120), beatS = 60 / bpm;
   const durationS = o.totalBeats * beatS, n = mkN(durationS), dropAtS = o.dropBeat * beatS;

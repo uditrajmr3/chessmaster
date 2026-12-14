@@ -103,10 +103,11 @@ export function buildTrack(parts: { pcm: Float32Array; at: number; gain: number 
   return out;
 }
 
+export const VOICE_CHAIN = "highpass=f=90,acompressor=threshold=0.08:ratio=3:attack=5:release=90:makeup=1.6";
 /** voice (compressed, high-passed) on top of the ducked music bed, then two-pass loudnorm to about -14 LUFS / -2 dBTP */
 export function masterMix(musicWav: string, voice: Float32Array, outWav: string): { measured: Record<string, string> } {
   const vWav = outWav.replace(/\.wav$/, "-voice.wav"); writeWav(vWav, voice, voice);
-  const pre = "[1:a]highpass=f=90,acompressor=threshold=0.08:ratio=3:attack=5:release=90:makeup=1.6[v];[0:a][v]amix=inputs=2:normalize=0:duration=first:dropout_transition=0[m];[m]";
+  const pre = `[1:a]${VOICE_CHAIN}[v];[0:a][v]amix=inputs=2:normalize=0:duration=first:dropout_transition=0[m];[m]`;
   const base = ["-hide_banner", "-nostats", "-y", "-i", musicWav, "-i", vWav, "-filter_complex"];
   const r1 = spawnSync(FFMPEG, [...base, `${pre}loudnorm=I=-14:TP=-2:LRA=9:print_format=json[o]`, "-map", "[o]", "-f", "null", "-"], { encoding: "utf8" });
   const err = r1.stderr ?? "";

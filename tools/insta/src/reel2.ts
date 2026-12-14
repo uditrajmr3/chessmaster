@@ -14,10 +14,10 @@ import { fileURLToPath } from "node:url";
 import { pieceInner } from "./board.ts";
 import { fonts, h, text } from "./render.ts";
 import { arg } from "./util.ts";
-import { generateMusic, rmsDb, type MusicStyle, type SfxEv, type SfxKind } from "./music.ts";
+import { writeWav, generateMusic, bedMix, lufsOf, rmsDb, type MusicStyle, type SfxEv, type SfxKind } from "./music.ts";
 import { SPECS, VO_SPECS, immortal, immortalVo, guess } from "./reels2.ts";
 import { analyzeTrack, decodeMono, type TrackInfo } from "./analyze-track.ts";
-import { loadPcm, normGain, buildTrack, masterMix } from "./voice.ts";
+import { loadPcm, normGain, buildTrack, masterMix, VOICE_CHAIN } from "./voice.ts";
 
 export const W = 1080, H = 1920, FPS = 30;
 const FFMPEG = process.env.FFMPEG ?? "/opt/homebrew/bin/ffmpeg";
@@ -45,6 +45,7 @@ export type Reel2 = {
   keyBeats: { name: string; beat: number }[]; // printed in the beat-grid table
   contact: number[]; coverBeat: number;       // beats (fractional) to sample for contact.png / cover.png
   caption: string; alt?: string; notes?: Record<string, unknown>;
+  noPulse?: boolean; // voiced reels: no beat-phase board glow pulse (there is no musical grid)
 };
 
 // ---------------------------------------------------------------- helpers
@@ -146,7 +147,9 @@ function compile(sp: Reel2): Timeline {
 type FS = { board: string; zoom: number; dx: number; dy: number; rot: number; flash: number; glow: number; ring?: { frac: number; sec: number; pulse: number }; caps: { id: number; s: number; o: number }[]; shock?: { x: number; y: number; u: number }; dim: number };
 const hash = (k: number) => { const x = Math.sin(k * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
-export async function renderReel2(sp: Reel2, opts: { music?: { file: string; bpm: number; dropS: number }; outDir?: string } = {}) {
+/** VOICED mode: `bed` = licensed track as a low constant bed under the narration (no drop/beat logic), `gapDb` below the voice stem's loudness */
+export type BedOpt = { file: string; offsetS: number; gapDb: number; fadeInS: number; fadeOutS: number; sfxPeak?: number };
+export async function renderReel2(sp: Reel2, opts: { music?: { file: string; bpm: number; dropS: number }; bed?: BedOpt; outDir?: string } = {}) {
   if (opts.music) sp = { ...sp, bpm: opts.music.bpm }; // external track dictates the grid; spec stays beat-indexed
   const t00 = Date.now(), beatS = 60 / sp.bpm, th = sp.theme, T = (b: number) => b * beatS;
   const dir = opts.outDir ?? join(OUT_ROOT, "samples", sp.slug), tmp = join(OUT_ROOT, "tmp", sp.slug);
@@ -155,11 +158,23 @@ export async function renderReel2(sp: Reel2, opts: { music?: { file: string; bpm
   const nFrames = Math.round(T(sp.totalBeats) * FPS), durationS = nFrames / FPS;
 
   // ---- audio (music + SFX mixed in one Float32 buffer)
-  const music = generateMusic({ style: sp.style, totalBeats: sp.totalBeats, dropBeat: sp.dropBeat, bpm: sp.bpm, wavPath: join(tmp, "audio.wav"), sfx: tl.sfx, external: opts.music, duck: sp.vo ? { intervals: sp.vo.duck, db: sp.vo.duckDb, sfxDb: sp.vo.sfxDuckDb } : undefined });
-  let audioPath = music.wavPath;
+  let audioPath: string, music: ReturnType<typeof generateMusic>, stems: { voiceLufs: number; bedLufs: number } | undefined;
+  if (opts.bed) {
+    if (!sp.vo) throw new Error("bed mode needs a voice track");
+    const parts = sp.vo.clips.map((c) => { const pcm = loadPcm(c.wav); return { pcm, at: c.at, gain: normGain(pcm, c.s0, c.s1) }; });
+    const voice = buildTrack(parts, durationS), vProbe = join(tmp, "voice-probe.wav"); writeWav(vProbe, voice, voice);
+    const voiceLufs = lufsOf(vProbe, VOICE_CHAIN + ",");
+    const wavPath = join(tmp, "audio.wav"), b = bedMix({ file: opts.bed.file, offsetS: opts.bed.offsetS, durationS, voiceLufs, gapDb: opts.bed.gapDb, fadeInS: opts.bed.fadeInS, fadeOutS: opts.bed.fadeOutS, sfx: tl.sfx, sfxPeak: opts.bed.sfxPeak ?? 0.12, wavPath });
+    stems = { voiceLufs, bedLufs: b.bedLufs };
+    audioPath = join(tmp, "mix.wav"); masterMix(wavPath, voice, audioPath);
+    const z = new Float32Array(1); music = { wavPath, bpm: sp.bpm, beatS, dropAtS: 0, durationS, peakDb: 0, left: z, right: z };
+  } else {
+  music = generateMusic({ style: sp.style, totalBeats: sp.totalBeats, dropBeat: sp.dropBeat, bpm: sp.bpm, wavPath: join(tmp, "audio.wav"), sfx: tl.sfx, external: opts.music, duck: sp.vo ? { intervals: sp.vo.duck, db: sp.vo.duckDb, sfxDb: sp.vo.sfxDuckDb } : undefined });
+  audioPath = music.wavPath;
   if (sp.vo) { // voice on top of the ducked bed, two-pass loudnorm
     const parts = sp.vo.clips.map((c) => { const pcm = loadPcm(c.wav); return { pcm, at: c.at, gain: normGain(pcm, c.s0, c.s1) }; });
     audioPath = join(tmp, "mix.wav"); masterMix(music.wavPath, buildTrack(parts, music.durationS), audioPath);
+  }
   }
   const buildDb = rmsDb(music.left, music.right, music.dropAtS - 4 * beatS, music.dropAtS - beatS), dropDb = rmsDb(music.left, music.right, music.dropAtS, music.dropAtS + 4 * beatS);
 
@@ -197,7 +212,7 @@ export async function renderReel2(sp: Reel2, opts: { music?: { file: string; bpm
       if (fx.ring && k < 12) { const sq = sqXY(ms.to), x = BX + ((sp.flip ? 7 - sq.f : sq.f) + 0.5) * (BS / 8), y = BY + ((sp.flip ? sq.r : 7 - sq.r) + 0.5) * (BS / 8); shock = { x, y, u: k / 12 }; }
     }
     for (const c of sp.creep ?? []) if (t >= T(c.beat) - 1e-9 && t < T(c.end)) zoom = Math.max(zoom, 1 + (c.z - 1) * Math.pow(clamp((t - T(c.beat)) / (T(c.end) - T(c.beat))), 2));
-    const bphase = ((t / beatS) % 1); glow = Math.max(glow, 0.55 * Math.exp(-bphase * 4.5));
+    const bphase = ((t / beatS) % 1); if (!sp.noPulse) glow = Math.max(glow, 0.55 * Math.exp(-bphase * 4.5));
 
     // ring (puzzle countdown)
     let ring: FS["ring"];
@@ -277,7 +292,7 @@ ${fs.flash > 0.001 ? `<rect width="${W}" height="${H}" fill="#fff" fill-opacity=
   writeFileSync(join(dir, "spec.json"), JSON.stringify({ ...sp, durationS, bpm: music.bpm, dropAtS: music.dropAtS, sfx: tl.sfx.length }, null, 2));
   const lines = tl.landings.map((l) => `${l.name.padEnd(10)} beat ${String(l.beat).padStart(5)}  t=${l.tL.toFixed(3)}s  frame ${String(l.frame).padStart(4)} (${(l.frame / FPS).toFixed(3)}s, err ${((l.frame / FPS - l.tL) * 1000).toFixed(1)}ms)  ${Object.keys(l.fx).join(",")}`);
   const dropFrame = Math.round(music.dropAtS * FPS);
-  return { dir, mp4, durationS, nFrames, rendered, ms: Date.now() - t00, bpm: music.bpm, beatS, dropAtS: music.dropAtS, dropFrame, peakDb: music.peakDb, buildDb, dropDb, table: lines.join("\n") };
+  return { stems, dir, mp4, durationS, nFrames, rendered, ms: Date.now() - t00, bpm: music.bpm, beatS, dropAtS: music.dropAtS, dropFrame, peakDb: music.peakDb, buildDb, dropDb, table: lines.join("\n") };
 }
 
 // ---------------------------------------------------------------- licensed-track driver

@@ -10,17 +10,19 @@ import { renderReel2, type Cap, type Fx, type MoveEv, type Reel2 } from "./reel2
 import { synth, loadPcm, analyse, wordAt, chunkWords } from "./voice.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url)), OUT_ROOT = resolve(HERE, "../out");
-type SpecMove = { san: string; at: string; label?: string; fx?: "big" | "mate" };
-type SpecLine = { text: string; moves: SpecMove[]; hl?: { sq: string; tone: "bad" | "accent" }[]; endCard?: { title: string; sub?: string } };
-export type VoicedSpec = { slug: string; outDir: string; pgn: string; startPly: number; orientation: "white" | "black"; track: string; trackOffsetS?: number; bedGapDb?: number; lines: SpecLine[]; caption: string; alt?: string };
+type SpecMove = { san: string; at: string; label?: string; fx?: "big" | "mate" | "fail" };
+type SpecLine = { text: string; say?: string; stat?: { big: string; small?: string }; moves: SpecMove[]; hl?: { sq: string; tone: "bad" | "accent" }[]; endCard?: { title: string; sub?: string } };
+export type VoicedSpec = { slug: string; outDir: string; pgn?: string; startPly?: number; startFen?: string; lang?: string; voice?: string; rate?: string; orientation: "white" | "black"; track: string; trackOffsetS?: number; bedGapDb?: number; lines: SpecLine[]; caption: string; alt?: string };
 
-const FX: Record<"big" | "mate", Fx> = {
+const FX: Record<"big" | "mate" | "fail", Fx> = {
+  fail: { shake: 9, tint: 0.34, fail: true },
   big: { flash: 0.55, shake: 12, punch: 1.05, ring: true, thud: 0.9 },
   mate: { flash: 0.8, shake: 20, punch: 1.1, ring: true, thud: 1.1 },
 };
 const THEME = { accent: "#19e3c1", accent2: "#ffd166", bgIn: "#0a2a2c", bgOut: "#03090a", light: "#d8e8e4", dark: "#4d8a86" }; // mint/teal (the Immortal reel is pink)
 const CHIP_FG = "#04211d", MUTED = "#0d2a28";
-const PIECE_HOT = ["queen", "rook", "rooks", "bishop", "knight", "pawn", "check", "checkmate", "mate", "sacrifice"];
+const PIECE_HOT = ["queen", "rook", "rooks", "bishop", "knight", "pawn", "check", "checkmate", "mate", "sacrifice",
+  "क्वीन", "रूक", "चेक", "चेकमेट", "प्यादा", "किंग", "कुर्बान"];
 
 /** Load a lichess PGN (path relative to the spec file) and replay it to startPly. */
 export function replayPgn(specAbs: string, pgn: string, startPly: number) {
@@ -29,18 +31,35 @@ export function replayPgn(specAbs: string, pgn: string, startPly: number) {
   return { hist, g };
 }
 
-export async function buildVoiced(specPath: string): Promise<{ sp: Reel2; spec: VoicedSpec; trackFile: string; offsetS: number; gapDb: number }> {
+export async function buildVoiced(specPath: string): Promise<{ sp: Reel2; spec: VoicedSpec; trackFile: string; offsetS: number; gapDb: number; sfxPeak?: number }> {
   const specAbs = resolve(specPath), spec: VoicedSpec = JSON.parse(readFileSync(specAbs, "utf8"));
   // ---- replay PGN to startPly, then validate the spec's moves are the next mainline moves, in order
-  const { hist, g } = replayPgn(specAbs, spec.pgn, spec.startPly);
-  const startFen = g.fen(), want = spec.lines.flatMap((l) => l.moves.map((m) => m.san));
-  want.forEach((san, i) => { const real = hist[spec.startPly + i]; if (real !== san) throw new Error(`spec move #${i + 1} "${san}" is not the next PGN move (ply ${spec.startPly + i + 1} is "${real ?? "<end of game>"}")`); });
+  const want = spec.lines.flatMap((l) => l.moves.map((m) => m.san));
+  let startFen: string;
+  if (spec.startFen) { // FEN start: every spec san must be the next legal move in sequence (chess.js throws on an illegal one)
+    startFen = spec.startFen; const c = new Chess(startFen);
+    want.forEach((san, i) => { try { c.move(san); } catch { throw new Error(`spec move #${i + 1} "${san}" is not legal from the start FEN sequence`); } });
+  } else {
+    if (!spec.pgn || spec.startPly == null) throw new Error("spec needs pgn + startPly, or startFen");
+    const { hist, g } = replayPgn(specAbs, spec.pgn, spec.startPly); startFen = g.fen();
+    want.forEach((san, i) => { const real = hist[spec.startPly! + i]; if (real !== san) throw new Error(`spec move #${i + 1} "${san}" is not the next PGN move (ply ${spec.startPly! + i + 1} is "${real ?? "<end of game>"}")`); });
+  }
   const end = new Chess(startFen); want.forEach((m) => end.move(m));
   console.log(`start FEN: ${startFen}\nend: ${want.length} moves, ${end.isCheckmate() ? "CHECKMATE" : "not mate"}`);
 
   // ---- narration
   const clips = [];
-  for (const l of spec.lines) { const wav = await synth(l.text), pcm = loadPcm(wav); clips.push({ text: l.text, wav, an: analyse(pcm, l.text) }); }
+  const hi = spec.lang === "hi", vOpt = { voice: spec.voice, lang: spec.lang === "hi" ? "hi-IN" : undefined, rate: spec.rate ?? (hi ? "+10%" : undefined) };
+  for (const l of spec.lines) {
+    // `say` = TTS-only text; same whitespace tokens as `text`, "_" inside a say token = space (e.g. "h6" -> "एच_सिक्स"); timing comes from the say tokens, anchors/captions from `text`
+    const wav = await synth((l.say ?? l.text).replace(/_/g, " "), vOpt), pcm = loadPcm(wav);
+    let an = analyse(pcm, l.say ?? l.text);
+    if (l.say) {
+      const tt = [...l.text.matchAll(/\S+/g)]; if (tt.length !== an.words.length) throw new Error(`say/text token count differs on "${l.text}"`);
+      an = { ...an, words: an.words.map((w, i) => ({ ...w, w: tt[i][0], c0: tt[i].index!, c1: tt[i].index! + tt[i][0].length })) };
+    }
+    clips.push({ text: l.text, wav, an });
+  }
   const hot = [...PIECE_HOT, ...spec.lines.flatMap((l) => l.text.split(/\s+/).map((w) => w.toLowerCase().replace(/[^a-z0-9]/g, "")).filter((w) => /^[a-h][1-8]$/.test(w)))];
   const A = THEME.accent, caps: Cap[] = [], moves: MoveEv[] = [], report: string[] = [], voClips: { wav: string; at: number; s0: number; s1: number }[] = [];
   const pos: Reel2["pos"] = [{ beat: 0, fen: startFen }], land: Record<string, number> = {};
@@ -78,25 +97,33 @@ export async function buildVoiced(specPath: string): Promise<{ sp: Reel2; spec: 
     const t1 = k + 1 < chips.length && chips[k + 1].line === c.line ? chips[k + 1].t0 : segT[c.line].end, mate = /MATE|#/.test(c.text);
     caps.push({ beat: B(c.t0), end: B(t1), at: "bottom", lines: [{ t: c.text, size: 56, chip: mate ? MUTED : A, chipFg: mate ? "#d9fff7" : CHIP_FG }] });
   });
+  spec.lines.forEach((l, i) => { // stat card: big accent number, dimmed board behind (mid band, under the top spoken captions)
+    if (!l.stat) return;
+    const words = (l.stat.small ?? "").split(/\s+/).filter(Boolean), rows: string[] = []; let row = "";
+    for (const w of words) { if (row && (row + " " + w).length > 22) { rows.push(row); row = w; } else row = row ? row + " " + w : w; } if (row) rows.push(row);
+    caps.push({ beat: B(segT[i].start), end: B(segT[i].end), at: "mid", dim: 0.8, popS: 0.12, lines: [{ t: l.stat.big, size: 300, color: A }, ...rows.map((t, k) => ({ t, size: 64, color: "#ffffff", mt: k ? 6 : 14 }))] });
+  });
   const ci = spec.lines.findIndex((l) => l.endCard);
   if (ci >= 0) { const e = spec.lines[ci].endCard!; caps.push({ beat: B(segT[ci].start), end: totalBeats, at: "mid", dim: 0.88, lines: [
     { t: e.title, size: 92 }, ...(e.sub ? [{ t: e.sub, size: 60, color: "#aef3e4", mt: 8 }] : []),
     { t: "Follow for more", size: 56, chip: A, chipFg: CHIP_FG, mt: 56 }, { t: "by ChessInt", size: 38, chip: MUTED, chipFg: "#d9fff7", mt: 22 }] }); }
 
+  const hasFail = spec.lines.some((l) => l.moves.some((m) => m.fx === "fail"));
   const fxMoves = spec.lines.flatMap((l) => l.moves).filter((m) => m.fx), f4 = 4 / 30;
   const mateM = spec.lines.flatMap((l) => l.moves).find((m) => m.fx === "mate"), bigM = fxMoves.find((m) => m.fx === "big") ?? fxMoves[0];
   const hl1 = spec.lines.findIndex((l) => l.hl), firstMv = spec.lines.flatMap((l) => l.moves)[0], lastMv = spec.lines.flatMap((l) => l.moves).slice(-1)[0];
-  const sample = [0.8, hl1 >= 0 ? segT[hl1].start + 1.3 : 1.5, land[firstMv.san] + 0.15, bigM && land[bigM.san] + f4, bigM && land[bigM.san] + 0.6, mateM && land[mateM.san] - 0.2, mateM && land[mateM.san] + f4, lastMv && land[lastMv.san] + 0.5, ci >= 0 ? segT[ci].start + 1.2 : total - 1].filter((x): x is number => typeof x === "number");
+  const statSample = spec.lines.flatMap((l, i) => (l.stat ? [segT[i].start + 1.1] : []));
+  const sample = [0.8, ...statSample, hl1 >= 0 ? segT[hl1].start + 1.3 : 1.5, land[firstMv.san] + 0.15, bigM && land[bigM.san] + f4, bigM && land[bigM.san] + 0.6, mateM && land[mateM.san] - 0.2, mateM && land[mateM.san] + f4, lastMv && land[lastMv.san] + 0.5, ci >= 0 ? segT[ci].start + 1.2 : total - 1].filter((x): x is number => typeof x === "number");
   const sp: Reel2 = {
     slug: spec.slug, style: "tension", bpm: 120, totalBeats, dropBeat: 0, flip: spec.orientation === "black", noPulse: true,
     theme: THEME, pos, moves, caps,
     sfx: mateM ? [{ beat: B(land[mateM.san] + 0.04), kind: "ding", gain: 0.9 }] : [],
     vo: { clips: voClips, duck: [], duckDb: 0, sfxDuckDb: 0, report },
     keyBeats: [], contact: sample.map(B), coverBeat: B(bigM ? land[bigM.san] + 0.25 : 1),
-    caption: spec.caption, alt: spec.alt, notes: { source: spec.pgn, voice: "Azure en-IN-NeerjaNeural, rate +25%", format: "voiced (bed, no drop sync)" },
+    caption: spec.caption, alt: spec.alt, notes: { source: spec.pgn, voice: `Azure ${spec.voice ?? "en-IN-NeerjaNeural"}, rate ${vOpt.rate ?? "+25%"}`, format: "voiced (bed, no drop sync)" },
   };
   const trackFile = join(OUT_ROOT, "music", spec.track);
-  return { sp, spec, trackFile, offsetS: spec.trackOffsetS ?? 0, gapDb: spec.bedGapDb ?? 20 };
+  return { sp, spec, trackFile, offsetS: spec.trackOffsetS ?? 0, gapDb: spec.bedGapDb ?? 20, sfxPeak: hasFail ? 0.18 : undefined };
 }
 
 const TRACK_META: Record<string, { title: string; artist: string; url: string }> = {
@@ -105,10 +132,10 @@ const TRACK_META: Record<string, { title: string; artist: string; url: string }>
 };
 
 export async function renderVoiced(specPath: string) {
-  const { sp, spec, trackFile, offsetS, gapDb } = await buildVoiced(specPath);
+  const { sp, spec, trackFile, offsetS, gapDb, sfxPeak } = await buildVoiced(specPath);
   console.log(sp.vo!.report.join("\n"));
   const dir = join(OUT_ROOT, spec.outDir);
-  const r = await renderReel2(sp, { bed: { file: trackFile, offsetS, gapDb, fadeInS: 0.8, fadeOutS: 1.2 }, outDir: dir });
+  const r = await renderReel2(sp, { bed: { file: trackFile, offsetS, gapDb, fadeInS: 0.8, fadeOutS: 1.2, sfxPeak }, outDir: dir });
   const meta = TRACK_META[spec.track] ?? { title: spec.track, artist: "unknown", url: "" };
   writeFileSync(join(dir, "music.txt"), [`Track: ${meta.title}`, `Artist: ${meta.artist}`, `Source: ${meta.url} (Pixabay Content License, free for commercial use, no attribution required)`, `File: ${spec.track}`,
     `Offset used: reel t=0 = track ${offsetS.toFixed(3)}s (reel runs ${offsetS.toFixed(3)}s - ${(offsetS + r.durationS).toFixed(3)}s of the track)`,

@@ -22,8 +22,9 @@ function creds() {
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 /** synthesise one line (cached by hash of the SSML) -> path of a 24 kHz mono WAV */
-export async function synth(text: string): Promise<string> {
-  const ssml = `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="en-IN"><voice name="${VOICE}"><prosody rate="${RATE}">${esc(text)}</prosody></voice></speak>`;
+export async function synth(text: string, o: { voice?: string; rate?: string; lang?: string } = {}): Promise<string> {
+  const voice = o.voice ?? VOICE, rate = o.rate ?? RATE, lang = o.lang ?? "en-IN"; // voice, rate and lang are all inside the SSML, so the hash cache key covers them
+  const ssml = `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="${lang}"><voice name="${voice}"><prosody rate="${rate}">${esc(text)}</prosody></voice></speak>`;
   const file = join(CACHE, `${createHash("sha1").update(ssml).digest("hex").slice(0, 16)}.wav`);
   if (existsSync(file)) return file;
   const { key, region } = creds();
@@ -47,7 +48,7 @@ export function loadPcm(path: string): Float32Array {
 // ---------------------------------------------------------------- word timing (no word-boundary API: silence anchors + character weights)
 export type Word = { w: string; t0: number; t1: number; c0: number; c1: number };
 export type Analysis = { speechStart: number; speechEnd: number; words: Word[]; mode: "gaps" | "prop"; gaps: number; breaks: number };
-const wordWeight = (tok: string) => { const c = tok.replace(/[^A-Za-z0-9]/g, ""); return /^\d+$/.test(c) ? c.length * 3.2 : /\d/.test(c) ? c.length + 4 : c.length + 1; };
+const wordWeight = (tok: string) => { const c = tok.replace(/[^\p{L}\p{M}\p{N}]/gu, ""); return /^\d+$/.test(c) ? c.length * 3.2 : /\d/.test(c) ? c.length + 4 : c.length + 1; };
 
 export function analyse(pcm: Float32Array, text: string): Analysis {
   const hop = Math.round(0.01 * SR), nf = Math.floor(pcm.length / hop), rms = new Float32Array(nf);
@@ -58,7 +59,7 @@ export function analyse(pcm: Float32Array, text: string): Analysis {
   const gaps: { s: number; e: number }[] = [];
   for (let f = a; f <= b;) { if (rms[f] >= thr) { f++; continue; } let g = f; while (g <= b && rms[g] < thr) g++; if (g - f >= 5) gaps.push({ s: f * 0.01, e: g * 0.01 }); f = g; }
   const toks = [...text.matchAll(/\S+/g)].map((m) => ({ w: m[0], c0: m.index!, c1: m.index! + m[0].length }));
-  const brk: number[] = []; toks.forEach((t, i) => { if (i < toks.length - 1 && /[.,;?!]$/.test(t.w)) brk.push(i); });
+  const brk: number[] = []; toks.forEach((t, i) => { if (i < toks.length - 1 && /[.,;?!।]$/.test(t.w)) brk.push(i); });
   const useGaps = gaps.length >= brk.length && brk.length > 0;
   const chosen = useGaps ? [...gaps].sort((x, y) => (y.e - y.s) - (x.e - x.s)).slice(0, brk.length).sort((x, y) => x.s - y.s) : [];
   const edges = [0, ...brk.map((i) => i + 1), toks.length]; // token ranges per span
@@ -80,11 +81,11 @@ export function wordAt(an: Analysis, text: string, needle: string): Word {
 
 export type Chunk = { text: string; t0: number; t1: number; hot: boolean };
 export function chunkWords(words: Word[], hot: string[] = [], maxChars = 14, maxWords = 4): Chunk[] {
-  const clean = (s: string) => s.replace(/[.,;]/g, "").toUpperCase(), out: Chunk[] = []; let cur: Word[] = [];
-  const flush = () => { if (!cur.length) return; out.push({ text: cur.map((w) => clean(w.w)).join(" "), t0: cur[0].t0, t1: cur[cur.length - 1].t1, hot: cur.some((w) => hot.includes(w.w.toLowerCase().replace(/[^a-z0-9]/g, ""))) }); cur = []; };
+  const clean = (s: string) => s.replace(/[.,;।]/g, "").toUpperCase(), out: Chunk[] = []; let cur: Word[] = [];
+  const flush = () => { if (!cur.length) return; out.push({ text: cur.map((w) => clean(w.w)).join(" "), t0: cur[0].t0, t1: cur[cur.length - 1].t1, hot: cur.some((w) => hot.includes(w.w.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu, ""))) }); cur = []; };
   for (const w of words) {
     if (cur.length && (cur.map((x) => clean(x.w)).join(" ").length + 1 + clean(w.w).length > maxChars || cur.length >= maxWords)) flush();
-    cur.push(w); if (/[.,;?!]$/.test(w.w)) flush();
+    cur.push(w); if (/[.,;?!।]$/.test(w.w)) flush();
   }
   flush(); return out;
 }

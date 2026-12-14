@@ -29,7 +29,7 @@ const CX = BX + BS / 2, CY = BY + BS / 2;
 // ---------------------------------------------------------------- spec types
 export type CapLine = { t: string; size?: number; color?: string; chip?: string; chipFg?: string; mt?: number };
 export type Cap = { beat: number; end: number; lines: CapLine[]; at?: "top" | "bottom" | "mid"; dim?: number; pop?: boolean; popS?: number };
-export type Fx = { flash?: number; shake?: number; punch?: number; ring?: boolean; thud?: number; boom?: boolean; whoosh?: boolean };
+export type Fx = { flash?: number; shake?: number; punch?: number; ring?: boolean; thud?: number; boom?: boolean; whoosh?: boolean; tint?: number; fail?: boolean };
 export type MoveEv = { beat: number; san: string; animBeats?: number; slow?: boolean; arrow?: boolean; fx?: Fx; label?: string };
 export type PosEv = { beat: number; fen: string; hl?: { sq: string; tone: "bad" | "accent" }[]; arrows?: { from: string; to: string }[]; label?: string };
 /** voice-over: clips placed at `at` seconds (sample 0 of the clip), music ducked inside `duck` intervals, table lines for the CLI */
@@ -132,6 +132,7 @@ function compile(sp: Reel2): Timeline {
     if (c.inCheck()) hl.push({ sq: kingSquare(c, c.turn()), color: "#ef4444", op: 0.65 });
     steps.push({ kind: "move", t0: tL - animS, tL, before: fen, after, from: mv.from, to: mv.to, slow: !!m.slow, arrow: !!m.arrow, hlAfter: hl, sfx: kind, fx: m.fx ?? {}, san: mv.san });
     sfx.push({ t: tL, kind, gain: 1 }, { t: tL, kind: "thud", gain: m.fx?.thud ?? 0.45 });
+    if (m.fx?.fail) sfx.push({ t: tL, kind: "fail", gain: 1.3 });
     if (m.fx?.boom) sfx.push({ t: tL, kind: "boom", gain: 1 });
     if (m.fx?.whoosh) sfx.push({ t: tL - 0.55, kind: "whooshUp", gain: 0.9 });
     landings.push({ name: m.label ?? mv.san, beat: m.beat, tL, frame: Math.round(tL * FPS), fx: m.fx ?? {} });
@@ -144,7 +145,7 @@ function compile(sp: Reel2): Timeline {
 }
 
 // ---------------------------------------------------------------- per-frame state
-type FS = { board: string; zoom: number; dx: number; dy: number; rot: number; flash: number; glow: number; ring?: { frac: number; sec: number; pulse: number }; caps: { id: number; s: number; o: number }[]; shock?: { x: number; y: number; u: number }; dim: number };
+type FS = { board: string; zoom: number; dx: number; dy: number; rot: number; flash: number; glow: number; tint: number; ring?: { frac: number; sec: number; pulse: number }; caps: { id: number; s: number; o: number }[]; shock?: { x: number; y: number; u: number }; dim: number };
 const hash = (k: number) => { const x = Math.sin(k * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
 /** VOICED mode: `bed` = licensed track as a low constant bed under the narration (no drop/beat logic), `gapDb` below the voice stem's loudness */
@@ -201,10 +202,11 @@ export async function renderReel2(sp: Reel2, opts: { music?: { file: string; bpm
     } else { board = { ...common, fen: st.after, hl: st.hlAfter, arrows: st.arrow ? [{ from: st.from, to: st.to, color: th.accent2 }] : [] }; key = `m|${st.after}|${st.from}${st.to}|${st.arrow}`; }
 
     // fx from landings
-    let flash = 0, dx = 0, dy = 0, rot = 0, zoom = 1, glow = 0, shock: FS["shock"];
+    let tint = 0, flash = 0, dx = 0, dy = 0, rot = 0, zoom = 1, glow = 0, shock: FS["shock"];
     for (const ms of moveSteps) {
       const fl = Math.round(ms.tL * FPS), k = f - fl, fx = ms.fx;
       if (k < 0) continue;
+      if (fx.tint && k < 14) tint = Math.max(tint, fx.tint * (1 - k / 14));
       if (fx.flash && k < 3) flash = Math.max(flash, fx.flash * (1 - k / 3));
       if (fx.shake && k < 6) { const a = fx.shake * Math.pow(1 - k / 6, 1.4); dx += a * Math.cos(k * 2.4 + fl) * (hash(k + fl) > 0.5 ? 1 : -1); dy += a * Math.sin(k * 3.1 + fl); rot += (a / 40) * (k % 2 ? 1 : -1); }
       if (fx.punch) { const peak = fx.punch - 1; zoom = Math.max(zoom, 1 + peak * (k < 4 ? easeOutCubic((k + 1) / 4) : 1 - easeInOutSine((k - 4) / 16))); }
@@ -229,7 +231,7 @@ export async function renderReel2(sp: Reel2, opts: { music?: { file: string; bpm
       caps.push({ id, s: pop ? 1 + (c.popS ?? 0.32) * (1 - easeOutCubic(k / 5)) : 1, o: pop ? clamp((k + 1) / 3) : 1 });
       if (c.dim) dim = Math.max(dim, c.dim * clamp((k + 1) / 8));
     });
-    return { fs: { board: key, zoom, dx, dy, rot, flash, glow, ring, caps, shock, dim }, board, key };
+    return { fs: { board: key, zoom, dx, dy, rot, tint, flash, glow, ring, caps, shock, dim }, board, key };
   };
 
   // ---- compose
@@ -252,7 +254,7 @@ export async function renderReel2(sp: Reel2, opts: { music?: { file: string; bpm
 <g transform="translate(${(CX + fs.dx).toFixed(2)} ${(CY + fs.dy).toFixed(2)}) rotate(${fs.rot.toFixed(3)}) scale(${fs.zoom.toFixed(4)}) translate(${-CX} ${-CY})">${glowLayers(0.6 + fs.glow * 2.2)}<image x="${BX}" y="${BY}" width="${BS}" height="${BS}" href="${uri}"/>${shock}</g>
 <rect width="${W}" height="${H}" fill="url(#vg)"/>
 ${fs.dim ? `<rect width="${W}" height="${H}" fill="#000" fill-opacity="${fs.dim.toFixed(3)}"/>` : ""}${ringSvg}${capSvg}
-${fs.flash > 0.001 ? `<rect width="${W}" height="${H}" fill="#fff" fill-opacity="${fs.flash.toFixed(3)}"/>` : ""}</svg>`;
+${fs.tint > 0.001 ? `<rect width="${W}" height="${H}" fill="#ff1f1f" fill-opacity="${fs.tint.toFixed(3)}"/>` : ""}${fs.flash > 0.001 ? `<rect width="${W}" height="${H}" fill="#fff" fill-opacity="${fs.flash.toFixed(3)}"/>` : ""}</svg>`;
   };
 
   // ---- encode: raw RGBA -> ffmpeg

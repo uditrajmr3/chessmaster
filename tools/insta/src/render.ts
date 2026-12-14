@@ -24,6 +24,8 @@ export type PostSpec = { slug: string; slides: Slide[]; caption: string; alt?: s
 export const fonts = [
   { name: "Inter", data: readFileSync(join(HERE, "../assets/fonts/Inter-400.woff")), weight: 400 as const, style: "normal" as const },
   { name: "Inter", data: readFileSync(join(HERE, "../assets/fonts/Inter-700.woff")), weight: 700 as const, style: "normal" as const },
+  { name: "Noto Sans Devanagari", data: readFileSync(join(HERE, "../assets/fonts/NotoSansDevanagari-Regular.ttf")), weight: 400 as const, style: "normal" as const },
+  { name: "Noto Sans Devanagari", data: readFileSync(join(HERE, "../assets/fonts/NotoSansDevanagari-Bold.ttf")), weight: 700 as const, style: "normal" as const },
 ];
 
 export const h = (type: string, style: Record<string, any>, children?: any) => ({ type, props: { style: { display: "flex", ...style }, children } });

@@ -1,0 +1,97 @@
+{
+  "slug": "arjun-queen-sac-hi",
+  "outDir": "2026-12-20-arjun-queen-sac-hi",
+  "pgn": "../../../.checkpoint/insta-data/games/erigaisi-prohaszka-olympiad-2024.pgn",
+  "startPly": 60,
+  "orientation": "white",
+  "track": "t1-tension-countdown-leberch.mp3",
+  "lines": [
+    {
+      "text": "अर्जुन एरिगैसी ने अपनी क्वीन कुर्बान कर दी। और तीन चाल में चेकमेट!",
+      "moves": []
+    },
+    {
+      "text": "चेस ओलंपियाड, बुडापेस्ट, 2024। ब्लैक का किंग h8 पर छिपा है।",
+      "moves": [],
+      "hl": [
+        {
+          "sq": "h8",
+          "tone": "bad"
+        }
+      ]
+    },
+    {
+      "text": "पहले, प्यादा e7 पर!",
+      "moves": [
+        {
+          "san": "e7",
+          "at": "e7",
+          "label": "31.e7!"
+        }
+      ]
+    },
+    {
+      "text": "ब्लैक की क्वीन उसे ले लेती है। अब खेल खत्म।",
+      "moves": [
+        {
+          "san": "Qxe7",
+          "at": "लेती",
+          "label": "31...Qxe7?"
+        }
+      ]
+    },
+    {
+      "text": "अब, क्वीन h6 पर। चेक!",
+      "moves": [
+        {
+          "san": "Qxh6+",
+          "at": "h6",
+          "label": "32.Qxh6+!!",
+          "fx": "big"
+        }
+      ]
+    },
+    {
+      "text": "प्यादा ले लेता है। रूक h6 पर, फिर से चेक।",
+      "moves": [
+        {
+          "san": "gxh6",
+          "at": "लेता"
+        },
+        {
+          "san": "Rxh6+",
+          "at": "रूक",
+          "label": "33.Rxh6+"
+        }
+      ]
+    },
+    {
+      "text": "क्वीन बीच में आती है। रूक ले लेता है। चेकमेट!",
+      "moves": [
+        {
+          "san": "Qh7",
+          "at": "आती"
+        },
+        {
+          "san": "Rxh7#",
+          "at": "चेकमेट",
+          "label": "34.Rxh7# (MATE)",
+          "fx": "mate"
+        }
+      ]
+    },
+    {
+      "text": "क्या आप क्वीन h6 ढूँढ पाते? ऐसे और वीडियो के लिए वाणी को फॉलो करें।",
+      "moves": [],
+      "endCard": {
+        "title": "एरिगैसी vs प्रोहास्का",
+        "sub": "चेस ओलंपियाड 2024"
+      }
+    }
+  ],
+  "caption": "उन्होंने अपनी क्वीन कुर्बान कर दी। और फिर तीन चाल में चेकमेट।\n\nअर्जुन एरिगैसी vs पीटर प्रोहास्का, 45वाँ चेस ओलंपियाड, बुडापेस्ट 2024। प्यादा e7 पर गया, ब्लैक की क्वीन ने उसे ले लिया, और फिर 32.Qxh6+!! ने ब्लैक के किंग की ढाल तोड़ दी। 33.Rxh6+ Qh7 34.Rxh7#\n\nक्या आप Qxh6 ढूँढ पाते? कमेंट में बताइए।\n\nऐसे और वीडियो के लिए @vaani.checkmate को फॉलो करें। By ChessInt.\n\n#chess #शतरंज #arjunerigaisi #chessolympiad #indianchess #chessindia",
+  "alt": "Hindi voice-over reel: Arjun Erigaisi vs Peter Prohaszka, Chess Olympiad 2024. After 31.e7 Qxe7, White sacrifices the queen with 32.Qxh6+ and mates with 33.Rxh6+ Qh7 34.Rxh7#.",
+  "lang": "hi",
+  "voice": "hi-IN-SwaraNeural",
+  "rate": "+25%"
+}

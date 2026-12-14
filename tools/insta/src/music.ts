@@ -12,7 +12,7 @@ const FFMPEG = process.env.FFMPEG ?? "/opt/homebrew/bin/ffmpeg";
 const TAU = Math.PI * 2;
 
 export type MusicStyle = "phonk" | "tension";
-export type SfxKind = "move" | "capture" | "check" | "thud" | "boom" | "whooshUp" | "tick" | "tickHi" | "ding" | "hit";
+export type SfxKind = "move" | "capture" | "check" | "thud" | "boom" | "whooshUp" | "tick" | "tickHi" | "ding" | "hit" | "fail";
 export type SfxEv = { t: number; kind: SfxKind; gain?: number };
 export type MusicOpts = {
   style: MusicStyle; totalBeats: number; dropBeat: number; bpm?: number; wavPath: string;
@@ -123,6 +123,10 @@ function sfxSignal(kind: SfxKind): Float32Array {
     case "tick": return make(0.07, (t) => 0.9 * expEnv(t, 130) * Math.sin(TAU * 1900 * t) + 0.5 * (r() * 2 - 1) * expEnv(t, 500));
     case "tickHi": return make(0.09, (t) => 1.1 * expEnv(t, 100) * (Math.sin(TAU * 2600 * t) + 0.5 * Math.sin(TAU * 3900 * t)) + 0.6 * (r() * 2 - 1) * expEnv(t, 400));
     case "ding": return make(1.6, (t) => 0.5 * expEnv(t, 2.6) * (Math.sin(TAU * 988 * t) + 0.6 * Math.sin(TAU * 988 * 2.76 * t) * expEnv(t, 3) + 0.4 * Math.sin(TAU * 1480 * t)));
+    case "fail": { let ph = 0, lp = 0; // descending "wah-wah" trombone: 4 notes sliding down, saw through a moving low-pass
+      return make(0.62, (t) => { const k = Math.min(3, Math.floor(t / 0.13)), base = [311, 293, 277, 262][k], f = k === 3 ? base * (1 - 0.3 * Math.min(1, (t - 0.39) / 0.23)) : base, vib = 1 + 0.02 * Math.sin(TAU * 7 * t);
+        ph = (ph + (f * vib) / SR) % 1; const saw = 2 * ph - 1, nt = t - k * 0.13, wah = k === 3 ? 0.5 : 0.25 + 0.5 * Math.min(1, nt / 0.05), a = Math.min(1, nt / 0.01) * (k === 3 ? expEnv(nt, 4.5) : 1);
+        lp += wah * (saw - lp); return 1.4 * a * Math.tanh(1.6 * lp) * Math.min(1, (0.62 - t) / 0.05); }); }
     case "hit": return impact(1.0).map((v, i) => v * 1.0 + (i < 3000 ? 0.4 * (r() * 2 - 1) * expEnv(i / SR, 60) : 0));
   }
 }

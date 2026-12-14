@@ -1,0 +1,18 @@
+{
+  "slug": "vaani-roast-greedy-queen",
+  "outDir": "2026-12-17-vaani-roast-greedy-queen",
+  "format": "roast",
+  "startFen": "4r1k1/5pp1/p4q1p/1Qb5/P7/5N2/2P2PPP/R5K1 w - - 0 23",
+  "orientation": "white",
+  "track": "t1-tension-countdown-leberch.mp3",
+  "lines": [
+    { "text": "White can take a free rook. With check.", "moves": [], "hl": [{ "sq": "e8", "tone": "accent" }] },
+    { "text": "So what does he take? The bishop.", "moves": [{ "san": "Qxc5", "at": "bishop", "label": "23.Qxc5??", "fx": "fail" }] },
+    { "text": "Black's queen says thank you. Check.", "moves": [{ "san": "Qxa1+", "at": "Check" }] },
+    { "text": "Knight blocks. Queen takes. Checkmate.", "moves": [{ "san": "Ne1", "at": "blocks" }, { "san": "Qxe1#", "at": "Checkmate", "label": "MATE", "fx": "mate" }] },
+    { "text": "Back rank, my friend. Always check your back rank.", "moves": [], "hl": [{ "sq": "g1", "tone": "bad" }] },
+    { "text": "Queen takes e8 was check, and winning. Would you have seen it?", "moves": [], "endCard": { "title": "Vaani roasts", "sub": "Real ChessInt game · 1400 rapid" } }
+  ],
+  "caption": "He had a free rook WITH CHECK. He took the bishop instead. 💀\n\n23.Qxc5?? Qxa1+ 24.Ne1 Qxe1#. The right move was 23.Qxe8+, winning.\n\nThis is a real rapid game from ChessInt's database (players kept anonymous). Back rank: check it every move.\n\nTag the friend who takes the bishop every time.\n\nFollow @vaani.checkmate for more. By ChessInt.\n\n#chess #chessblunder #backrankmate #chessmemes #chessindia #chesstok",
+  "alt": "Roast reel: White could play Qxe8+ winning a rook with check, but played 23.Qxc5, allowing 23...Qxa1+ 24.Ne1 Qxe1 checkmate on the back rank."
+}

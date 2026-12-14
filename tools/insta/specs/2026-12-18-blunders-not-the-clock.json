@@ -1,0 +1,18 @@
+{
+  "slug": "blunders-not-the-clock",
+  "outDir": "2026-12-18-blunders-not-the-clock",
+  "format": "stats",
+  "startFen": "7k/3RQ3/1p6/8/7P/2r5/1q3PP1/6K1 w - - 0 33",
+  "orientation": "white",
+  "track": "t1-tension-countdown-leberch.mp3",
+  "lines": [
+    { "text": "You think you blunder because of the clock? You don't.", "moves": [], "stat": { "big": "98%", "small": "of blunders had 30+ seconds left" } },
+    { "text": "We checked 4,015 blunders from 1,100 real games on ChessInt.", "moves": [], "stat": { "big": "4,015", "small": "blunders · 1,100 games" } },
+    { "text": "Only 74 came with less than thirty seconds left.", "moves": [], "stat": { "big": "74", "small": "with under 30s on the clock" } },
+    { "text": "Like this one. Seven minutes on the clock. Mate in one on the board.", "moves": [], "hl": [{ "sq": "g7", "tone": "accent" }] },
+    { "text": "And White played h4 to h5.", "moves": [{ "san": "h5", "at": "h5", "label": "33.h5??", "fx": "fail" }] },
+    { "text": "Queen to g7 was checkmate. Slow down, look for checks first.", "moves": [], "endCard": { "title": "Blunders aren't about time", "sub": "Find yours free at chessmaster.cyou" } }
+  ],
+  "caption": "98% of blunders happened with 30+ seconds still on the clock. 🕐\n\nWe looked at 4,015 blunders from 1,100 real games analysed on ChessInt. Only 74 came with under 30 seconds left. Most blunders aren't time trouble. They come from not checking forcing moves.\n\nThe position: White had 7 minutes and mate in one (Qg7#). White played h5.\n\nSee your own blunder patterns free at chessmaster.cyou (link in bio).\n\nFollow @vaani.checkmate for more. By ChessInt.\n\n#chess #chessstats #chessblunder #chesstips #chessindia #chessimprovement",
+  "alt": "Stats reel: of 4,015 blunders in 1,100 ChessInt games, only 74 happened with under 30 seconds on the clock. Example: White had mate in one with Qg7 and seven minutes left, but played h5."
+}

@@ -90,6 +90,8 @@ export function useWrapped(
   depsRef.current = { ...defaultDeps, ...depsOverride };
   // true => the next effect run skips the initial GET and regenerates.
   const forceRef = useRef(false);
+  const recordRef = useRef<WrappedRecord | null>(null);
+  recordRef.current = record;
 
   useEffect(() => {
     const ctrl = new AbortController();
@@ -99,7 +101,7 @@ export function useWrapped(
     const force = forceRef.current;
     forceRef.current = false;
 
-    async function generate(d: WrappedDeps) {
+    async function generate(d: WrappedDeps, prev: WrappedRecord | null) {
       setState("fetching");
       setProgress(EMPTY_PROGRESS);
       let games: GameRecord[];
@@ -133,6 +135,10 @@ export function useWrapped(
         const res = await d.api.putStats(platform, username, payload, signal);
         if (!alive()) return;
         if (res === "blocked") { setState("blocked"); return; }
+        if (res === "ok" && prev?.payload.move) {
+          // Server keeps the existing move on a stats re-PUT; mirror it locally.
+          rec = { ...local, status: prev.status, payload: { ...payload, move: prev.payload.move } };
+        }
         if (res === "conflict") {
           const existing = await d.api.getWrapped(platform, username, signal);
           if (!alive()) return;
@@ -177,9 +183,17 @@ export function useWrapped(
       }
       if (!alive()) return;
       if (move) {
-        const ok = saved ? await d.api.putMove(platform, username, move, signal) : true;
+        const res = saved ? await d.api.putMove(platform, username, move, signal) : "ok";
         if (!alive()) return;
-        if (ok) {
+        if (res === "conflict") {
+          try {
+            const existing = await d.api.getWrapped(platform, username, signal);
+            if (!alive()) return;
+            if (existing) setRecord(existing);
+          } catch {
+            if (!alive()) return;
+          }
+        } else if (res === "ok") {
           const m = move;
           setRecord((cur) => cur && {
             ...cur, status: "complete", payload: { ...cur.payload, move: m },
@@ -197,6 +211,7 @@ export function useWrapped(
       await Promise.resolve();
       if (!alive()) return;
       const d = depsRef.current;
+      const prev = recordRef.current;
       setState("loading");
       setRecord(null);
       setWins([]);
@@ -215,7 +230,7 @@ export function useWrapped(
           return;
         }
       }
-      await generate(d);
+      await generate(d, force ? prev : null);
       if (alive()) setEngineRunning(false);
     }
 

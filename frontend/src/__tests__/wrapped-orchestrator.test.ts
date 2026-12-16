@@ -32,7 +32,7 @@ function makeDeps(over: Partial<Omit<WrappedDeps, "api">> & { api?: Partial<ApiM
   const api: ApiMocks = {
     getWrapped: jest.fn().mockResolvedValue(null),
     putStats: jest.fn().mockResolvedValue("ok"),
-    putMove: jest.fn().mockResolvedValue(true),
+    putMove: jest.fn().mockResolvedValue("ok"),
     ...over.api,
   };
   const { api: _a, ...rest } = over;
@@ -123,6 +123,40 @@ describe("useWrapped orchestrator", () => {
     act(() => b.result.current.refresh());
     await waitFor(() => expect(old.deps.fetchYear).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(old.api.putStats).toHaveBeenCalledTimes(1));
+  });
+
+  test("refresh keeps the saved move and skips the engine", async () => {
+    const saved = rec(NOW - 25 * HOUR, "complete");
+    saved.payload = { ...saved.payload, move: MOVE };
+    const { deps, api } = makeDeps({
+      api: { getWrapped: jest.fn().mockResolvedValue(saved), putStats: jest.fn().mockResolvedValue("ok") },
+    });
+    const { result } = renderHook(() => useWrapped("lichess", "alice", deps));
+    await waitFor(() => expect(result.current.state).toBe("ready"));
+    act(() => result.current.refresh());
+    await waitFor(() => expect(api.putStats).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(result.current.state).toBe("ready"));
+    await waitFor(() => expect(result.current.engineRunning).toBe(false));
+    expect(deps.pickMoveOfYear).not.toHaveBeenCalled();
+    expect(deps.createEngine).not.toHaveBeenCalled();
+    expect(api.putMove).not.toHaveBeenCalled();
+    expect(result.current.record?.payload.move).toEqual(MOVE);
+    expect(result.current.record?.status).toBe("complete");
+  });
+
+  test("move conflict refetches the server record without an error", async () => {
+    const serverMove: MoveOfYear = { ...MOVE, san: "Nf3", ply: 3 };
+    const server = rec(NOW - HOUR, "complete");
+    server.payload = { ...server.payload, move: serverMove };
+    const getWrapped = jest.fn().mockResolvedValueOnce(null).mockResolvedValueOnce(server);
+    const { deps, api } = makeDeps({ api: { getWrapped, putMove: jest.fn().mockResolvedValue("conflict") } });
+    const { result } = renderHook(() => useWrapped("lichess", "alice", deps));
+    await waitFor(() => expect(api.putMove).toHaveBeenCalled());
+    await waitFor(() => expect(result.current.record?.payload.move).toEqual(serverMove));
+    expect(getWrapped).toHaveBeenCalledTimes(2);
+    expect(result.current.record?.status).toBe("complete");
+    expect(deps.track).not.toHaveBeenCalledWith("move_rejected");
+    await waitFor(() => expect(result.current.engineRunning).toBe(false));
   });
 
   test("limited still renders local record", async () => {

@@ -1,6 +1,7 @@
 import { API_BASE } from "../api";
 import type { MoveOfYear, Platform, WrappedPayload, WrappedRecord } from "./types";
 
+export type PutMoveResult = "ok" | "conflict" | "rejected";
 export type PutStatsResult = "ok" | "conflict" | "limited" | "blocked";
 
 const base = (p: Platform, u: string) =>
@@ -32,16 +33,18 @@ export async function putStats(
   throw new Error(`Wrapped PUT failed: ${res.status}`);
 }
 
-/** true only on 2xx; any rejection (404/409/422/429) or network error -> false. */
+/** 2xx ok; 409 conflict (record already has a move); anything else, incl. network errors, rejected. */
 export async function putMove(
   p: Platform, u: string, move: MoveOfYear, signal?: AbortSignal,
-): Promise<boolean> {
+): Promise<PutMoveResult> {
   try {
     const res = await fetch(`${base(p, u)}/move`, {
       method: "PUT", headers: JSON_HEADERS, body: JSON.stringify(move), signal,
     });
-    return res.ok;
+    if (res.ok) return "ok";
+    if (res.status === 409) return "conflict";
+    return "rejected";
   } catch {
-    return false;
+    return "rejected";
   }
 }

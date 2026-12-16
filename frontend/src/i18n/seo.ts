@@ -27,6 +27,7 @@ export const TRANSLATED_PATHS: readonly string[] = [
   "/learn/board-setup",
   "/learn/piece-moves",
   "/learn/special-moves",
+  "/wrapped",
 ];
 
 export function isTranslatedPath(path: string): boolean {

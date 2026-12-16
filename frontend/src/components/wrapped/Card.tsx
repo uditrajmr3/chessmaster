@@ -86,7 +86,7 @@ const Card = forwardRef<HTMLDivElement, { slide: number; record: WrappedRecord }
         width: CARD_W, height: CARD_H, boxSizing: "border-box", padding: 96,
         backgroundColor: CARD_COLORS[slide] ?? CARD_COLORS[9], color: INK,
         display: "flex", flexDirection: "column", justifyContent: "space-between",
-        fontFamily: "var(--font-body), system-ui, -apple-system, 'Noto Sans Devanagari', 'Noto Sans Gujarati', sans-serif",
+        fontFamily: "var(--font-body), var(--font-noto-deva, 'Noto Sans Devanagari'), var(--font-noto-guj, 'Noto Sans Gujarati'), system-ui, -apple-system, sans-serif",
       }}
     >
       <p style={{ fontSize: 48, fontWeight: 800 }}>ChessInt Wrapped {p.year}</p>

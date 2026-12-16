@@ -854,12 +854,30 @@
     "guidedStuck": "ત્રણેય પ્રશ્નો પર વિચાર કરો, પછી તમારી ચાલ ચાલો. અટકી ગયા? યોગ્ય ચાલ અને તેની પાછળનો નિયમ જાણવા <b>સંકેત</b> દબાવો.",
     "guidedGameOver": "રમત પૂરી.",
     "guidedOpenings": {
-      "italian": { "name": "ઇટાલિયન ગેમ", "idea": "સ્વાભાવિક રીતે મહોરાં વિકસાવો, ઊંટને f7 પર તાકો, કૅસલ કરો અને કેન્દ્ર માટે લડો." },
-      "ruy-lopez": { "name": "રુઈ લોપેઝ (સ્પેનિશ)", "idea": "e5 નો બચાવ કરતા ઘોડા પર દબાણ કરો, મહોરાં વિકસાવો, કૅસલ કરો અને ધીમે ધીમે પકડ મજબૂત કરો." },
-      "london": { "name": "લંડન સિસ્ટમ", "idea": "એક મજબૂત ગોઠવણ જે તમે લગભગ દરેક જવાબ સામે રમી શકો: Bf4, e3, Bd3, c3, કૅસલ." },
-      "queens-gambit": { "name": "ક્વીન્સ ગૅમ્બિટ", "idea": "c4 વડે કેન્દ્રને પડકારો, મહોરાં વિકસાવો અને કાળાના d5 પ્યાદા પર દબાણ કરો." },
-      "kings-indian": { "name": "કિંગ્સ ઇન્ડિયન ડિફેન્સ", "idea": "સફેદને મોટું કેન્દ્ર બનાવવા દો, ઊંટનું ફિયાંકેટો કરો, પછી e5 અથવા c5 વડે વળતો પ્રહાર કરો." },
-      "pirc": { "name": "પિર્ક ડિફેન્સ", "idea": "કાળા માટે લવચીક ફિયાંકેટો ગોઠવણ — સફેદને કેન્દ્ર આપો, પછી તેને નબળું પાડો." }
+      "italian": {
+        "name": "ઇટાલિયન ગેમ",
+        "idea": "સ્વાભાવિક રીતે મહોરાં વિકસાવો, ઊંટને f7 પર તાકો, કૅસલ કરો અને કેન્દ્ર માટે લડો."
+      },
+      "ruy-lopez": {
+        "name": "રુઈ લોપેઝ (સ્પેનિશ)",
+        "idea": "e5 નો બચાવ કરતા ઘોડા પર દબાણ કરો, મહોરાં વિકસાવો, કૅસલ કરો અને ધીમે ધીમે પકડ મજબૂત કરો."
+      },
+      "london": {
+        "name": "લંડન સિસ્ટમ",
+        "idea": "એક મજબૂત ગોઠવણ જે તમે લગભગ દરેક જવાબ સામે રમી શકો: Bf4, e3, Bd3, c3, કૅસલ."
+      },
+      "queens-gambit": {
+        "name": "ક્વીન્સ ગૅમ્બિટ",
+        "idea": "c4 વડે કેન્દ્રને પડકારો, મહોરાં વિકસાવો અને કાળાના d5 પ્યાદા પર દબાણ કરો."
+      },
+      "kings-indian": {
+        "name": "કિંગ્સ ઇન્ડિયન ડિફેન્સ",
+        "idea": "સફેદને મોટું કેન્દ્ર બનાવવા દો, ઊંટનું ફિયાંકેટો કરો, પછી e5 અથવા c5 વડે વળતો પ્રહાર કરો."
+      },
+      "pirc": {
+        "name": "પિર્ક ડિફેન્સ",
+        "idea": "કાળા માટે લવચીક ફિયાંકેટો ગોઠવણ — સફેદને કેન્દ્ર આપો, પછી તેને નબળું પાડો."
+      }
     }
   },
   "exampleCaptions": {
@@ -2630,163 +2648,163 @@
     "play": "ચાલ ચલાવો"
   },
   "wrapped": {
-    "metaTitle": "ChessInt Wrapped 2026: your chess year in review",
-    "metaDescription": "Type your Chess.com or Lichess username and get a free tap-through story of your 2026: games played, peak rating, openings, best win, boldest move and your chess persona.",
+    "metaTitle": "ChessInt Wrapped 2026: તમારું ચેસનું વર્ષ, એક નજરમાં",
+    "metaDescription": "તમારું Chess.com અથવા Lichess યુઝરનેમ લખો અને તમારા 2026ની મફત ટૅપ-સ્ટોરી મેળવો: રમાયેલી રમતો, સર્વોચ્ચ રેટિંગ, ઓપનિંગ, સૌથી શાનદાર જીત, સૌથી હિંમતવાળી ચાલ અને તમારું ચેસ પર્સોના.",
     "metaOgTitle": "ChessInt Wrapped 2026",
-    "metaOgDescription": "Your chess year in ten taps. Free, no login. Chess.com and Lichess.",
+    "metaOgDescription": "તમારું ચેસનું વર્ષ, દસ ટૅપમાં. મફત, લૉગિન વગર. Chess.com અને Lichess.",
     "userMetaTitle": "@{username} · ChessInt Wrapped 2026",
     "landing": {
-      "h1": "Your chess year, wrapped",
-      "sub": "Free. No login. Type your username and see your 2026 in ten taps.",
-      "usernameLabel": "Your username",
-      "usernamePlaceholder": "e.g. hikaru",
-      "platformLabel": "Platform",
+      "h1": "તમારું ચેસનું વર્ષ, Wrappedમાં",
+      "sub": "મફત. લૉગિન વગર. તમારું યુઝરનેમ લખો અને દસ ટૅપમાં તમારું 2026 જુઓ.",
+      "usernameLabel": "તમારું યુઝરનેમ",
+      "usernamePlaceholder": "જેમ કે hikaru",
+      "platformLabel": "પ્લેટફોર્મ",
       "chesscom": "Chess.com",
       "lichess": "Lichess",
-      "submit": "Show my Wrapped",
-      "invalid": "Usernames use letters, numbers, - and _ (2 to 50 characters).",
-      "note": "We only read your public games. Nothing to sign up for."
+      "submit": "મારું Wrapped બતાવો",
+      "invalid": "યુઝરનેમમાં અક્ષરો, અંકો, - અને _ ચાલે છે (2 થી 50 અક્ષર).",
+      "note": "અમે ફક્ત તમારી જાહેર રમતો વાંચીએ છીએ. સાઇન અપ કરવાની જરૂર નથી."
     },
     "header": {
       "title": "@{username} · ChessInt Wrapped 2026",
-      "refresh": "Refresh with latest games",
-      "linkNotSaved": "Link not saved — try again later"
+      "refresh": "નવીનતમ રમતો સાથે રિફ્રેશ કરો",
+      "linkNotSaved": "લિંક સેવ થઈ નથી — થોડી વાર પછી ફરી પ્રયાસ કરો"
     },
     "nav": {
-      "region": "ChessInt Wrapped story",
-      "prev": "Previous slide",
-      "next": "Next slide",
-      "progress": "Slide {n} of {total}"
+      "region": "ChessInt Wrapped સ્ટોરી",
+      "prev": "પાછલી સ્લાઇડ",
+      "next": "આગળની સ્લાઇડ",
+      "progress": "સ્લાઇડ {n} / {total}"
     },
     "loading": {
-      "fetching": "Fetching your 2026 games… {n}",
-      "hunting": "Hunting for your boldest sacrifice… {done}/{total}",
-      "wait": "Big years take a little longer. Keep this tab open.",
-      "eta": "About {n} min left",
-      "etaSoon": "Less than a minute left"
+      "fetching": "તમારા 2026ની રમતો લાવી રહ્યા છીએ… {n}",
+      "hunting": "તમારું સૌથી હિંમતવાળું બલિદાન શોધી રહ્યા છીએ… {done}/{total}",
+      "wait": "મોટા વર્ષમાં થોડો વધારે સમય લાગે છે. આ ટૅબ ખુલ્લું રાખો.",
+      "eta": "લગભગ {n} મિનિટ બાકી",
+      "etaSoon": "એક મિનિટથી પણ ઓછો સમય બાકી"
     },
     "s1": {
-      "kicker": "Your year",
-      "played": "You played {games} games",
-      "record": "You won {wins}, lost {losses} and drew {draws}.",
-      "winPct": "{pct}% wins",
-      "perDay": "That is {perDay} games a day."
+      "kicker": "તમારું વર્ષ",
+      "played": "તમે {games} રમતો રમી",
+      "record": "તમે {wins} જીતી, {losses} હારી અને {draws} ડ્રો કરી.",
+      "winPct": "{pct}% જીત",
+      "perDay": "એટલે રોજની લગભગ {perDay} રમતો."
     },
     "s2": {
-      "kicker": "Your peak",
-      "peak": "You peaked at {rating}",
-      "where": "in {timeClass} on {date}",
-      "streak": "Your longest win streak: {streak}"
+      "kicker": "તમારું શિખર",
+      "peak": "તમારું સર્વોચ્ચ રેટિંગ રહ્યું {rating}",
+      "where": "{timeClass}માં, {date}ના રોજ",
+      "streak": "તમારી સૌથી લાંબી જીતની શ્રેણી: {streak}"
     },
     "timeClass": {
-      "bullet": "bullet",
-      "blitz": "blitz",
-      "rapid": "rapid",
-      "classical": "classical",
-      "daily": "daily"
+      "bullet": "બુલેટ",
+      "blitz": "બ્લિટ્ઝ",
+      "rapid": "રેપિડ",
+      "classical": "ક્લાસિકલ",
+      "daily": "દૈનિક"
     },
     "s3": {
-      "kicker": "Your openings",
-      "white": "With White you lean on",
-      "black": "With Black you lean on",
-      "stats": "{games} games · {pct}% wins"
+      "kicker": "તમારી ઓપનિંગ",
+      "white": "સફેદ મોહરાં સાથે તમારી પસંદ",
+      "black": "કાળાં મોહરાં સાથે તમારી પસંદ",
+      "stats": "{games} રમતો · {pct}% જીત"
     },
     "s4": {
-      "kicker": "Your clock",
+      "kicker": "તમારી ઘડિયાળ",
       "band": {
-        "midnight": "You are a midnight player",
-        "sunrise": "You are an early-bird player",
-        "daylight": "You are a daytime player",
-        "primetime": "You are a prime-time player"
+        "midnight": "તમે મધરાતના ખેલાડી છો",
+        "sunrise": "તમે વહેલી સવારે રમનારા ખેલાડી છો",
+        "daylight": "તમે દિવસે રમનારા ખેલાડી છો",
+        "primetime": "તમે પ્રાઇમ-ટાઇમના ખેલાડી છો"
       },
-      "afterMidnight": "{pct}% of your games were played after midnight.",
-      "bestHour": "You win most often around {hour}."
+      "afterMidnight": "તમારી {pct}% રમતો મધરાત પછી રમાઈ.",
+      "bestHour": "તમે સૌથી વધુ {hour}ની આસપાસ જીતો છો."
     },
     "s5": {
-      "kicker": "Your best win",
-      "withGap": "You beat {opponent} ({rating}), {gap} points above you.",
-      "plain": "You beat {opponent} ({rating}).",
-      "view": "View the game"
+      "kicker": "તમારી સૌથી શાનદાર જીત",
+      "withGap": "તમે {opponent} ({rating}) ને હરાવ્યા, જે તમારાથી {gap} પોઈન્ટ ઉપર હતા.",
+      "plain": "તમે {opponent} ({rating}) ને હરાવ્યા.",
+      "view": "રમત જુઓ"
     },
     "s6": {
-      "kicker": "Your nemesis",
-      "line": "{opponent} beat you {losses} times.",
-      "sub": "Time for a rematch."
+      "kicker": "તમારો કટ્ટર હરીફ",
+      "line": "{opponent} એ તમને {losses} વાર હરાવ્યા.",
+      "sub": "હવે બદલો લેવાનો સમય છે."
     },
     "s7": {
-      "kicker": "Move of the year",
-      "brilliantKicker": "Brilliant move",
-      "line": "You played {san} against {opponent}.",
+      "kicker": "વર્ષની શ્રેષ્ઠ ચાલ",
+      "brilliantKicker": "શાનદાર ચાલ",
+      "line": "તમે {opponent} સામે {san} રમ્યા.",
       "onDate": "{date}",
-      "bestWinLine": "Your best win ended like this, against {opponent}.",
-      "none": "No standout move this year. Next year then.",
-      "boardLabel": "Chess position"
+      "bestWinLine": "તમારી સૌથી શાનદાર જીત {opponent} સામે આવી રીતે પૂરી થઈ.",
+      "none": "આ વર્ષે કોઈ ખાસ ચાલ નહોતી. તો આવતા વર્ષે ખરી.",
+      "boardLabel": "ચેસની સ્થિતિ"
     },
     "s8": {
-      "kicker": "Your persona",
-      "playsLike": "You play like {champion}"
+      "kicker": "તમારું પર્સોના",
+      "playsLike": "તમે {champion} જેવું રમો છો"
     },
     "persona": {
       "title": {
-        "midnight_sacrificer": "The Midnight Sacrificer",
-        "midnight_grinder": "The Midnight Grinder",
-        "midnight_speedster": "The Midnight Speedster",
-        "midnight_fortress": "The Midnight Fortress",
-        "midnight_allrounder": "The Midnight Allrounder",
-        "sunrise_sacrificer": "The Sunrise Sacrificer",
-        "sunrise_grinder": "The Sunrise Grinder",
-        "sunrise_speedster": "The Sunrise Speedster",
-        "sunrise_fortress": "The Sunrise Fortress",
-        "sunrise_allrounder": "The Sunrise Allrounder",
-        "daylight_sacrificer": "The Daylight Sacrificer",
-        "daylight_grinder": "The Daylight Grinder",
-        "daylight_speedster": "The Daylight Speedster",
-        "daylight_fortress": "The Daylight Fortress",
-        "daylight_allrounder": "The Daylight Allrounder",
-        "primetime_sacrificer": "The Primetime Sacrificer",
-        "primetime_grinder": "The Primetime Grinder",
-        "primetime_speedster": "The Primetime Speedster",
-        "primetime_fortress": "The Primetime Fortress",
-        "primetime_allrounder": "The Primetime Allrounder"
+        "midnight_sacrificer": "મધરાતના બલિદાની",
+        "midnight_grinder": "મધરાતના અડગ ઝઝૂમનાર",
+        "midnight_speedster": "મધરાતના ઝડપી ખેલાડી",
+        "midnight_fortress": "મધરાતના અભેદ્ય કિલ્લો",
+        "midnight_allrounder": "મધરાતના સર્વગુણસંપન્ન",
+        "sunrise_sacrificer": "સવારના બલિદાની",
+        "sunrise_grinder": "સવારના અડગ ઝઝૂમનાર",
+        "sunrise_speedster": "સવારના ઝડપી ખેલાડી",
+        "sunrise_fortress": "સવારના અભેદ્ય કિલ્લો",
+        "sunrise_allrounder": "સવારના સર્વગુણસંપન્ન",
+        "daylight_sacrificer": "દિવસના બલિદાની",
+        "daylight_grinder": "દિવસના અડગ ઝઝૂમનાર",
+        "daylight_speedster": "દિવસના ઝડપી ખેલાડી",
+        "daylight_fortress": "દિવસના અભેદ્ય કિલ્લો",
+        "daylight_allrounder": "દિવસના સર્વગુણસંપન્ન",
+        "primetime_sacrificer": "પ્રાઇમ-ટાઇમના બલિદાની",
+        "primetime_grinder": "પ્રાઇમ-ટાઇમના અડગ ઝઝૂમનાર",
+        "primetime_speedster": "પ્રાઇમ-ટાઇમના ઝડપી ખેલાડી",
+        "primetime_fortress": "પ્રાઇમ-ટાઇમના અભેદ્ય કિલ્લો",
+        "primetime_allrounder": "પ્રાઇમ-ટાઇમના સર્વગુણસંપન્ન"
       },
       "slogan": {
-        "sacrificer": "Material is temporary. Checkmate is forever.",
-        "grinder": "Every long game ends in a slow victory.",
-        "speedster": "Blink once and your flag is still up.",
-        "fortress": "You never break. They simply give up.",
-        "allrounder": "Whatever the position, you find a way."
+        "sacrificer": "મોહરાં અસ્થાયી છે. માત હંમેશ માટે છે.",
+        "grinder": "દરેક લાંબી રમતનો અંત ધીમી જીતમાં આવે છે.",
+        "speedster": "તમે પલક ઝબકાવો, તોય તમારો ઝંડો ઊભો રહે છે.",
+        "fortress": "તમે ક્યારેય તૂટતા નથી. સામેવાળા બસ હાર માની લે છે.",
+        "allrounder": "સ્થિતિ ગમે તે હોય, તમે રસ્તો કાઢી લો છો."
       }
     },
     "s9": {
-      "kicker": "Share your year",
-      "headline": "Share your Wrapped",
-      "tag": "Tag @vaani.checkmate when you post it.",
-      "follow": "Follow @vaani.checkmate",
-      "signup": "See why you lost — free analysis",
-      "downloadAll": "Download all cards",
-      "downloadOne": "Download card {n}",
-      "share": "Share my Wrapped link",
-      "longPress": "Long-press the image to save it",
-      "longPressAll": "Long-press each card to save",
-      "overlayLabel": "Your Wrapped cards",
-      "cardAlt": "Wrapped card {n}",
-      "preparing": "Preparing your cards…",
-      "close": "Close"
+      "kicker": "તમારું વર્ષ શેર કરો",
+      "headline": "તમારું Wrapped શેર કરો",
+      "tag": "પોસ્ટ કરો ત્યારે @vaani.checkmate ને ટૅગ કરો.",
+      "follow": "@vaani.checkmate ને ફોલો કરો",
+      "signup": "જુઓ તમે કેમ હાર્યા — મફત વિશ્લેષણ",
+      "downloadAll": "બધાં કાર્ડ ડાઉનલોડ કરો",
+      "downloadOne": "કાર્ડ {n} ડાઉનલોડ કરો",
+      "share": "મારી Wrapped લિંક શેર કરો",
+      "longPress": "ઇમેજ સેવ કરવા તેને લાંબો સમય દબાવી રાખો",
+      "longPressAll": "સેવ કરવા દરેક કાર્ડને લાંબો સમય દબાવી રાખો",
+      "overlayLabel": "તમારાં Wrapped કાર્ડ",
+      "cardAlt": "Wrapped કાર્ડ {n}",
+      "preparing": "તમારાં કાર્ડ તૈયાર થઈ રહ્યાં છે…",
+      "close": "બંધ કરો"
     },
     "state": {
-      "notfoundTitle": "We found no 2026 games for @{username}",
-      "notfoundBody": "Check the spelling, or try the other platform.",
-      "tryOther": "Try {platform}",
-      "invalidTitle": "That username does not look right",
-      "invalidBody": "Usernames use letters, numbers, - and _.",
-      "limitedTitle": "Too many people are checking right now",
-      "limitedBody": "Give it a minute, then try again.",
-      "blockedTitle": "This Wrapped is not available",
-      "blockedBody": "The owner asked for it to be hidden.",
-      "errorTitle": "Something went wrong on our side",
-      "errorBody": "Please try again in a moment.",
-      "retry": "Try again",
-      "home": "Make your own Wrapped"
+      "notfoundTitle": "@{username} માટે 2026ની કોઈ રમત મળી નથી",
+      "notfoundBody": "જોડણી તપાસો, અથવા બીજું પ્લેટફોર્મ અજમાવો.",
+      "tryOther": "{platform} અજમાવો",
+      "invalidTitle": "આ યુઝરનેમ બરાબર લાગતું નથી",
+      "invalidBody": "યુઝરનેમમાં અક્ષરો, અંકો, - અને _ ચાલે છે.",
+      "limitedTitle": "હાલમાં ઘણા લોકો તપાસ કરી રહ્યા છે",
+      "limitedBody": "એક મિનિટ રાહ જુઓ, પછી ફરી પ્રયાસ કરો.",
+      "blockedTitle": "આ Wrapped ઉપલબ્ધ નથી",
+      "blockedBody": "માલિકે તેને છુપાવવા કહ્યું છે.",
+      "errorTitle": "અમારી તરફ કંઈક ગડબડ થઈ",
+      "errorBody": "કૃપા કરીને થોડી વારમાં ફરી પ્રયાસ કરો.",
+      "retry": "ફરી પ્રયાસ કરો",
+      "home": "તમારું પોતાનું Wrapped બનાવો"
     }
   }
 }

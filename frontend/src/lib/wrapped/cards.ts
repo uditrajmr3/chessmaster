@@ -32,6 +32,9 @@ const canShareFiles = (files: File[]): boolean =>
 
 export async function renderFile(node: HTMLElement, filename: string): Promise<File> {
   await document.fonts?.ready;
+  // Indic faces are unicode-range split and load lazily: force the ones this card's text needs.
+  const family = getComputedStyle(node).fontFamily;
+  await document.fonts?.load?.(`700 48px ${family}`, node.textContent ?? "").catch(() => undefined);
   const { toBlob } = await import("html-to-image");
   const blob = await toBlob(node, { pixelRatio: 1, width: CARD_W, height: CARD_H, cacheBust: true });
   if (!blob) throw new Error("card render failed");

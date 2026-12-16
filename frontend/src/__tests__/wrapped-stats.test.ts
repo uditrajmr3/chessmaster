@@ -156,4 +156,56 @@ describe("computeStats", () => {
   it("bestWin null when no wins", () => {
     expect(run(many(3, { result: "loss" })).bestWin).toBeNull();
   });
+
+  it("nemesis is the opponent with >=3 losses among >=20 games", () => {
+    const games = [
+      ...many(17, { result: "win" }),
+      ...many(3, { result: "loss", oppName: "Rival" }),
+    ];
+    expect(run(games).nemesis).toEqual({ opponent: "Rival", losses: 3 });
+  });
+
+  it("nemesis groups opponent names case-insensitively", () => {
+    const games = [
+      ...many(17, { result: "win" }),
+      g({ result: "loss", oppName: "Rival" }),
+      g({ result: "loss", oppName: "rival" }),
+      g({ result: "loss", oppName: "RIVAL" }),
+    ];
+    expect(run(games).nemesis).toEqual({ opponent: "Rival", losses: 3 });
+  });
+
+  it("nemesis skips opponent names the server would reject", () => {
+    const games = [
+      ...many(17, { result: "win" }),
+      ...many(3, { result: "loss", oppName: "bad name!" }),
+    ];
+    expect(run(games).nemesis).toBeNull();
+  });
+
+  it("streak sorts by endMs (unsorted input)", () => {
+    const t = (i: number) => YEAR_START_MS + DAY + i * 1000;
+    // chronological: W W W L -> 3; as supplied: W L W W -> 2 if not sorted
+    const games = [
+      g({ result: "win", endMs: t(0) }),
+      g({ result: "loss", endMs: t(3) }),
+      g({ result: "win", endMs: t(1) }),
+      g({ result: "win", endMs: t(2) }),
+    ];
+    expect(run(games).streak).toBe(3);
+  });
+
+  it("bestWin ratingGap is 0 when userRating is null", () => {
+    const mate = "1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7# 1-0";
+    const s = run([g({ result: "win", oppRating: 1800, userRating: null, oppName: "Foe", pgn: mate })]);
+    expect(s.bestWin?.ratingGap).toBe(0);
+    expect(s.bestWin?.opponentRating).toBe(1800);
+  });
+
+  it("opening names are sanitized to the server's rules", () => {
+    const games = many(5, { color: "white", opening: "King's Gambit & Co <b>" });
+    expect(run(games).openings.white?.name).toBe("King's Gambit & Co b");
+    const bad = many(5, { color: "white", opening: "visit example.com" });
+    expect(run(bad).openings.white).toBeNull();
+  });
 });

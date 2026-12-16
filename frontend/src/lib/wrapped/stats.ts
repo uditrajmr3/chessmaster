@@ -3,6 +3,7 @@ import type { GameRecord } from "./fetch";
 import { YEAR_END_MS, YEAR_START_MS } from "./constants";
 import { localDate, localHour } from "./time";
 import { MIN_GAMES, pickPersona, topBand } from "./persona";
+import { isValidUsername, sanitizeOpeningName } from "./sanitize";
 import type { OpeningStat, Platform, TimeClass, WrappedPayload } from "./types";
 
 const DAY_MS = 86_400_000;
@@ -26,9 +27,11 @@ function openingFor(games: GameRecord[]): OpeningStat | null {
   let best: [string, GameRecord[]] | null = null;
   for (const e of by) if (!best || e[1].length > best[1].length) best = e;
   if (!best) return null;
-  const [name, list] = best;
+  const [rawName, list] = best;
+  const name = sanitizeOpeningName(rawName);
+  if (!name) return null;
   return {
-    name: name.slice(0, 80), games: list.length,
+    name, games: list.length,
     winPct: winPct(list.filter((g) => g.result === "win").length, list.length),
   };
 }
@@ -107,6 +110,7 @@ export function computeStats(
     .filter((g) => g.result === "win" && g.oppRating != null)
     .sort((a, b) => (b.oppRating as number) - (a.oppRating as number));
   for (const g of wonRated) {
+    if (!isValidUsername(g.oppName)) continue;
     const fen = finalFen(g.pgn);
     if (!fen) continue;
     const opp = g.oppRating as number;
@@ -123,7 +127,7 @@ export function computeStats(
   if (n >= MIN_GAMES) {
     const lost = new Map<string, { name: string; c: number }>();
     for (const g of games) {
-      if (g.result !== "loss") continue;
+      if (g.result !== "loss" || !isValidUsername(g.oppName)) continue;
       const k = g.oppName.toLowerCase();
       const e = lost.get(k);
       if (e) e.c += 1;

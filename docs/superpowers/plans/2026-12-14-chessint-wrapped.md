@@ -115,7 +115,7 @@ export interface WrappedRecord { payload: WrappedPayload; status: "stats_only" |
 - [ ] **Step 2: Serve it** at `https://chessmaster.cyou/ig-media/<random>/card-spike.html` (the existing noindex static dir; scp like `publish.ts` does).
 - [ ] **Step 3: Udit's check.** Udit opens the link from an Instagram DM on Android (and on iPhone if he has one) and reports which buttons saved a PNG to the gallery.
 - [ ] **Step 4: Fix the save path.** Task 10's `downloadCard` gets a fixed fallback chain: the first working method, then the next, ending in (c) long-press, which always works. Record the result in the plan, then remove the spike file from the VM.
-
+- **Result (2026-12-16 11:29 IST, Udit, iPhone, Instagram DM in-app browser):** (a) `<a download>` did NOT save; (b) `navigator.share({files})` saved; (c) long-press `<img>` saved. Android not tested. **Fixed chain for Task 10:** (b) share when `navigator.canShare?.({files})` is true → else on a non-touch desktop (`matchMedia('(pointer: fine)')`) (a) download → else (c) full-screen long-press overlay with a close button. Never use (a) on touch devices: it fails silently on iOS. `downloadCard` returns `"shared" | "downloaded" | "image-shown"`. Spike file removed from the VM.
 ### Task 1: Backend storage + contract
 
 **Files:**

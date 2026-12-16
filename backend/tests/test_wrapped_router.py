@@ -88,23 +88,20 @@ def test_blocked_user_get_404_and_put_403(client, db):
 
 
 @pytest.mark.parametrize(
-    "path",
+    "path,code",
     [
-        "/api/public/wrapped/chesscom/foo/../x",
-        "/api/public/wrapped/chesscom/a",
-        "/api/public/wrapped/chesscom/has%20space",
-        "/api/public/wrapped/chesscom/abc%0A",
-        "/api/public/wrapped/other/hikaru",
-        "/api/public/wrapped/CHESSCOM/hikaru",
+        ("/api/public/wrapped/chesscom/a", 422),
+        ("/api/public/wrapped/chesscom/has%20space", 422),
+        ("/api/public/wrapped/chesscom/abc%0A", 422),
+        ("/api/public/wrapped/other/hikaru", 422),
+        ("/api/public/wrapped/CHESSCOM/hikaru", 422),
+        ("/api/public/wrapped/chesscom/foo/../x", 422),
     ],
 )
-def test_bad_platform_or_username_422(client, path):
-    assert client.get(path).status_code in (404, 422)
-    r = client.put(path, json=payload())
-    assert r.status_code in (404, 422)
-    if "foo/../x" not in path:
-        assert r.status_code == 422
-        assert client.get(path).status_code == 422
+def test_bad_platform_or_username_422(client, path, code):
+    # The client collapses `foo/../x` to `x` (1 char), so it is 422 as well.
+    assert client.get(path).status_code == code
+    assert client.put(path, json=payload()).status_code == code
 
 
 def test_payload_platform_username_must_match_path_422(client):
@@ -193,3 +190,44 @@ def test_move_put_when_complete_409(client, monkeypatch):
 
 def test_move_put_without_stats_404(client):
     assert client.put(MOVE_URL, json=move_body()).status_code == 404
+
+
+def test_move_put_preserves_updated_at_and_guard(client, db, monkeypatch):
+    async def ok(platform, username, move):
+        return True
+
+    monkeypatch.setattr(wrapped_router, "verify_move", ok)
+    client.put(URL, json=payload())
+    age(db, 30)
+    before = db.query(WrappedResult).one().updated_at
+    assert client.put(MOVE_URL, json=move_body()).status_code == 200
+    db.expire_all()
+    assert db.query(WrappedResult).one().updated_at == before
+    # still old enough to refresh
+    assert client.put(URL, json=payload()).status_code == 201
+
+
+def test_concurrent_overwrite_loses_race_409(client, db, monkeypatch):
+    from sqlalchemy import update
+    from sqlalchemy.orm.attributes import set_committed_value
+
+    client.put(URL, json=payload())
+    age(db, 30)
+    real = wrapped_router._get_row
+
+    def racing(db_, platform, username_lc):
+        row = real(db_, platform, username_lc)
+        stale = row.updated_at
+        # A rival request overwrites between our check and our write.
+        db_.execute(
+            update(WrappedResult)
+            .where(WrappedResult.id == row.id)
+            .values(updated_at=datetime.utcnow())
+            .execution_options(synchronize_session=False)
+        )
+        db_.commit()
+        set_committed_value(row, "updated_at", stale)
+        return row
+
+    monkeypatch.setattr(wrapped_router, "_get_row", racing)
+    assert client.put(URL, json=payload()).status_code == 409

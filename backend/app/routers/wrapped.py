@@ -12,7 +12,7 @@ import re
 from datetime import datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 
 from ..config import settings
@@ -125,11 +125,23 @@ def put_wrapped(
             )
         )
     else:
-        row.payload = data
-        row.tz = body.tz
-        row.status = status
-        row.creator_ip_hash = _ip_hash(request)
-        row.updated_at = now
+        # Compare-and-swap on updated_at: a concurrent overwrite that won the
+        # race changed it, so we match zero rows and answer 409.
+        res = db.execute(
+            update(WrappedResult)
+            .where(WrappedResult.id == row.id, WrappedResult.updated_at == row.updated_at)
+            .values(
+                payload=data,
+                tz=body.tz,
+                status=status,
+                creator_ip_hash=_ip_hash(request),
+                updated_at=now,
+            )
+            .execution_options(synchronize_session=False)
+        )
+        if res.rowcount == 0:
+            db.rollback()
+            raise HTTPException(409, "A recent Wrapped already exists.")
     try:
         db.commit()
     except IntegrityError:
@@ -168,8 +180,13 @@ async def put_move(
 
     data = dict(row.payload or {})
     data["move"] = body.model_dump(mode="json")
-    row.payload = data
-    row.status = "complete"
-    row.updated_at = datetime.utcnow()
+    # updated_at means "stats age" (it drives the 24h overwrite guard), so the
+    # move write must not bump it: setting it explicitly also suppresses onupdate.
+    db.execute(
+        update(WrappedResult)
+        .where(WrappedResult.id == row.id)
+        .values(payload=data, status="complete", updated_at=row.updated_at)
+        .execution_options(synchronize_session=False)
+    )
     db.commit()
     return {"status": "complete"}

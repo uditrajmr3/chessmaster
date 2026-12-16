@@ -1,5 +1,7 @@
 import type { Platform, TimeClass } from "./types";
-import { USERNAME_RE, YEAR_END_MS, YEAR_START_MS } from "./constants";
+import {
+  ETA_AFTER_GAMES, LICHESS_GAMES_PER_SEC, USERNAME_RE, YEAR_END_MS, YEAR_START_MS,
+} from "./constants";
 
 export interface GameRecord {
   ref: string; url: string; endMs: number; timeClass: TimeClass; rated: boolean;
@@ -14,8 +16,29 @@ export class WrappedNotFound extends Error {}
 export class WrappedRateLimited extends Error {}
 export class WrappedInvalidUsername extends Error {}
 
-const LICHESS_GAMES_PER_SEC = 25;
-const ETA_AFTER_GAMES = 1500;
+export interface FetchOptions {
+  fetchImpl?: typeof fetch;
+  signal?: AbortSignal;
+  now?: () => number;
+}
+
+// Lichess streams newest first, so the oldest createdAt seen so far tells how
+// much of the year window is covered and lets us extrapolate the total.
+export function lichessEtaSeconds(
+  games: number, oldestCreatedAt: number | null, now: number,
+): number | undefined {
+  if (games <= ETA_AFTER_GAMES || oldestCreatedAt == null || !Number.isFinite(oldestCreatedAt)) {
+    return undefined;
+  }
+  const top = Math.min(now, YEAR_END_MS);
+  const span = top - YEAR_START_MS;
+  if (!(span > 0)) return undefined;
+  const raw = (top - oldestCreatedAt) / span;
+  if (!(raw > 0)) return undefined;
+  const covered = Math.min(1, raw);
+  const estTotal = games / covered;
+  return Math.max(0, Math.round((estTotal - games) / LICHESS_GAMES_PER_SEC));
+}
 
 // Cheap ply count: strip headers, comments, variations, move numbers, results.
 export function countPlies(pgn: string): number {
@@ -38,6 +61,11 @@ const TC_LICHESS: Record<string, TimeClass> = {
   ultraBullet: "bullet", bullet: "bullet", blitz: "blitz", rapid: "rapid",
   classical: "classical", correspondence: "daily",
 };
+// Lichess statuses that, without a winner, are genuine draws. Anything else
+// without a winner (unknownFinish, cheat, variantEnd, created, started) is dropped.
+const LICHESS_DRAW_STATUSES = new Set([
+  "draw", "stalemate", "timeout", "outoftime", "insufficientMaterialClaim",
+]);
 const DRAW_CODES = new Set([
   "agreed", "repetition", "stalemate", "insufficient", "50move", "timevsinsufficient",
 ]);
@@ -115,11 +143,16 @@ function toLichess(g: any, user: string): GameRecord | null {
   const pgn = typeof g.pgn === "string" ? g.pgn : "";
   const plies = countPlies(pgn);
   if (plies < 2) return null;
-  const result = !g.winner ? "draw" : g.winner === color ? "win" : "loss";
+  let result: "win" | "loss" | "draw";
+  if (g.winner) result = g.winner === color ? "win" : "loss";
+  else if (LICHESS_DRAW_STATUSES.has(g.status)) result = "draw";
+  else return null;
+  const endMs = Number(g.lastMoveAt ?? g.createdAt);
+  if (!(endMs >= YEAR_START_MS && endMs < YEAR_END_MS)) return null;
   const id = String(g.id);
   const rec: GameRecord = {
     ref: id, url: `https://lichess.org/${id}`,
-    endMs: Number(g.lastMoveAt ?? g.createdAt), timeClass, rated: !!g.rated,
+    endMs, timeClass, rated: !!g.rated,
     color, result, byMate: g.status === "mate", plies,
     userRating: typeof me.rating === "number" ? me.rating : null,
     oppName: String(opp.user.name ?? opp.user.id),
@@ -143,16 +176,21 @@ function archiveMonths(now: number): string[] {
 
 async function fetchChesscom(
   user: string, onProgress: (p: FetchProgress) => void, f: Fetch,
+  signal: AbortSignal | undefined, now: () => number,
 ): Promise<GameRecord[]> {
   const u = encodeURIComponent(user);
   const base = `https://api.chess.com/pub/player/${u}`;
-  const prof = await f(base);
+  signal?.throwIfAborted();
+  const prof = await f(base, { signal });
   if (prof.status === 404 || prof.status === 410) throw new WrappedNotFound(user);
+  if (prof.status === 429) throw new WrappedRateLimited(user);
   if (!prof.ok) throw new Error(`chess.com profile ${prof.status}`);
   const games: GameRecord[] = [];
-  for (const ym of archiveMonths(Date.now())) {
-    const res = await f(`${base}/games/${ym}`);
+  for (const ym of archiveMonths(now())) {
+    signal?.throwIfAborted();
+    const res = await f(`${base}/games/${ym}`, { signal });
     if (res.status === 404) continue;
+    if (res.status === 429) throw new WrappedRateLimited(user);
     if (!res.ok) throw new Error(`chess.com archive ${ym} ${res.status}`);
     const data = await res.json();
     for (const g of data?.games ?? []) {
@@ -166,12 +204,14 @@ async function fetchChesscom(
 
 async function fetchLichess(
   user: string, onProgress: (p: FetchProgress) => void, f: Fetch,
+  signal: AbortSignal | undefined, now: () => number,
 ): Promise<GameRecord[]> {
   const u = encodeURIComponent(user);
   const url =
     `https://lichess.org/api/games/user/${u}?since=${YEAR_START_MS}&until=${YEAR_END_MS}` +
     `&opening=true&clocks=false&evals=false&pgnInJson=true`;
-  const res = await f(url, { headers: { Accept: "application/x-ndjson" } });
+  signal?.throwIfAborted();
+  const res = await f(url, { headers: { Accept: "application/x-ndjson" }, signal });
   if (res.status === 404) throw new WrappedNotFound(user);
   if (res.status === 429) throw new WrappedRateLimited(user);
   if (!res.ok) throw new Error(`lichess ${res.status}`);
@@ -181,61 +221,62 @@ async function fetchLichess(
   const decoder = new TextDecoder();
   const reader = res.body.getReader();
   let buf = "";
-  let total: number | null | undefined; // undefined = not asked yet
+  let oldestCreatedAt: number | null = null;
 
   const handleLine = (line: string) => {
     const t = line.trim();
     if (!t) return;
-    let obj: unknown;
+    let obj: any;
     try { obj = JSON.parse(t); } catch { return; }
+    const c = Number(obj?.createdAt);
+    if (Number.isFinite(c) && (oldestCreatedAt === null || c < oldestCreatedAt)) oldestCreatedAt = c;
     const rec = toLichess(obj, user);
     if (rec) games.push(rec);
   };
 
-  const report = async () => {
+  const report = () => {
     const p: FetchProgress = { phase: "fetch", games: games.length };
-    if (games.length > ETA_AFTER_GAMES) {
-      if (total === undefined) {
-        total = null;
-        try {
-          const r = await f(`https://lichess.org/api/user/${u}`);
-          if (r.ok) {
-            const n = (await r.json())?.count?.all;
-            if (typeof n === "number") total = n;
-          }
-        } catch { /* ETA is optional */ }
-      }
-      if (total != null) {
-        p.etaSeconds = Math.max(0, Math.round((total - games.length) / LICHESS_GAMES_PER_SEC));
-      }
-    }
+    const eta = lichessEtaSeconds(games.length, oldestCreatedAt, now());
+    if (eta !== undefined) p.etaSeconds = eta;
     onProgress(p);
   };
 
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    buf += decoder.decode(value, { stream: true });
-    const lines = buf.split("\n");
-    buf = lines.pop() ?? "";
-    for (const l of lines) handleLine(l);
-    await report();
+  let finished = false;
+  try {
+    for (;;) {
+      signal?.throwIfAborted();
+      const { done, value } = await reader.read();
+      if (done) break;
+      buf += decoder.decode(value, { stream: true });
+      const lines = buf.split("\n");
+      buf = lines.pop() ?? "";
+      for (const l of lines) handleLine(l);
+      report();
+    }
+    finished = true;
+    buf += decoder.decode();
+    if (buf) handleLine(buf);
+    report();
+  } finally {
+    if (!finished) {
+      try { await reader.cancel(); } catch { /* already closed */ }
+    }
   }
-  buf += decoder.decode();
-  if (buf) handleLine(buf);
-  await report();
   return games;
 }
 
 export async function fetchYear(
   platform: Platform, username: string,
-  onProgress: (p: FetchProgress) => void, fetchImpl?: typeof fetch,
+  onProgress: (p: FetchProgress) => void,
+  fetchImpl?: typeof fetch, opts: FetchOptions = {},
 ): Promise<GameRecord[]> {
   const name = username.trim();
   if (!USERNAME_RE.test(name)) throw new WrappedInvalidUsername(name);
   const user = name.toLowerCase();
-  const f = fetchImpl ?? ((...a: Parameters<typeof fetch>) => fetch(...a));
+  const impl = fetchImpl ?? opts.fetchImpl;
+  const f: Fetch = impl ?? ((...a: Parameters<typeof fetch>) => fetch(...a));
+  const now = opts.now ?? (() => Date.now());
   return platform === "chesscom"
-    ? fetchChesscom(user, onProgress, f)
-    : fetchLichess(user, onProgress, f);
+    ? fetchChesscom(user, onProgress, f, opts.signal, now)
+    : fetchLichess(user, onProgress, f, opts.signal, now);
 }

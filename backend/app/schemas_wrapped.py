@@ -18,6 +18,9 @@ OPENING_RE = r"^[A-Za-z0-9\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u00FF '\u2019\-,.:()
 SAN_RE = r"^(O-O(-O)?|[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|([a-h]x)?[a-h][1-8](=[QRBN])?)[+#]?$"
 CHESSCOM_REF_RE = r"^https://www\.chess\.com/game/(live|daily)/\d{1,15}$"
 LICHESS_REF_RE = r"^[A-Za-z0-9]{8}$"
+LINKISH_RE = re.compile(
+    r"://|www\.|[A-Za-z0-9-]+\.(com|net|org|io|in|co|ru|xyz|app|dev|me|ly|gg)\b", re.IGNORECASE
+)
 ARCHIVE_RE = r"^\d{4}/(0[1-9]|1[0-2])$"
 
 _DATE_MIN = _date(2025, 12, 31)
@@ -37,7 +40,7 @@ Pct = Annotated[float, Field(ge=0, le=100)]
 
 
 def _check_date(v: str) -> str:
-    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", v):
+    if not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", v):
         raise ValueError("date must be ISO YYYY-MM-DD")
     try:
         d = _date.fromisoformat(v)
@@ -79,7 +82,7 @@ class OpeningStat(_Strict):
     @classmethod
     def _name(cls, v: str) -> str:
         v = v.strip()
-        if not re.fullmatch(OPENING_RE, v):
+        if not re.fullmatch(OPENING_RE, v) or LINKISH_RE.search(v):
             raise ValueError("invalid opening name")
         return v
 

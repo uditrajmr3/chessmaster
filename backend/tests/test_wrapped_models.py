@@ -154,3 +154,16 @@ def test_opening_names_real_world_and_injection():
             WrappedPayload.model_validate(
                 make(openings__white={"name": bad, "games": 1, "winPct": 1})
             )
+
+
+@pytest.mark.parametrize("bad", ["https://evil.com", "www.evil.com", "evil.com/x", "EVIL.COM"])
+def test_opening_rejects_link_shaped(bad):
+    with pytest.raises(ValidationError):
+        WrappedPayload.model_validate(make(openings__white={"name": bad, "games": 1, "winPct": 1}))
+
+
+@pytest.mark.parametrize(
+    "good", ["Sicilian Defense: Najdorf Variation, 6.Bg5", "King\u2019s Indian Attack"]
+)
+def test_opening_accepts_real_names(good):
+    WrappedPayload.model_validate(make(openings__white={"name": good, "games": 1, "winPct": 1}))

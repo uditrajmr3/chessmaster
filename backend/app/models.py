@@ -170,3 +170,45 @@ class AwardScan(Base):
     __table_args__ = (
         UniqueConstraint("platform", "username", name="uq_award_scan_platform_username"),
     )
+
+
+class WrappedResult(Base):
+    """One ChessInt Wrapped year-in-review per public username (no login).
+
+    `payload` is the validated WrappedPayload (see schemas_wrapped.py).
+    `status` is "stats_only" until the optional move-of-the-year is verified,
+    then "complete". `creator_ip_hash` is a salted hash, never a raw IP.
+    """
+
+    __tablename__ = "wrapped_result"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    platform = Column(String, nullable=False)
+    username_lc = Column(String, nullable=False)
+    year = Column(Integer, nullable=False)
+    payload = Column(JSON().with_variant(JSONB, "postgresql"), nullable=False, default=dict)
+    tz = Column(String, nullable=False)
+    status = Column(String, nullable=False, default="stats_only")
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    creator_ip_hash = Column(String, nullable=False, default="")
+
+    __table_args__ = (
+        UniqueConstraint("platform", "username_lc", "year", name="uq_wrapped_result_user_year"),
+    )
+
+
+class WrappedBlock(Base):
+    """Opt-out list: usernames whose Wrapped must not be served or created."""
+
+    __tablename__ = "wrapped_block"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    platform = Column(String, nullable=False)
+    username_lc = Column(String, nullable=False)
+    reason = Column(String, nullable=False, default="")
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    __table_args__ = (
+        UniqueConstraint("platform", "username_lc", name="uq_wrapped_block_user"),
+    )

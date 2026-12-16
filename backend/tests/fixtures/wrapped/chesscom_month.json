@@ -1,0 +1,32 @@
+{
+ "games": [
+  {
+   "url": "https://www.chess.com/game/live/222222222",
+   "pgn": "[Event \"Live Chess\"]\n[Site \"Chess.com\"]\n[Date \"2026.03.06\"]\n[White \"Zed\"]\n[Black \"Alice_W\"]\n[Result \"1-0\"]\n\n1. d4 d5 2. c4 e6 1-0\n",
+   "time_class": "blitz",
+   "rules": "chess",
+   "white": {
+    "username": "Zed",
+    "result": "win"
+   },
+   "black": {
+    "username": "Alice_W",
+    "result": "resigned"
+   }
+  },
+  {
+   "url": "https://www.chess.com/game/live/111111111",
+   "pgn": "[Event \"Rated blitz game\"]\n[Site \"https://www.chess.com/game/live/111111111\"]\n[Date \"2026.03.05\"]\n[White \"Alice_W\"]\n[Black \"BobBlack\"]\n[Result \"1-0\"]\n[WhiteElo \"1500\"]\n[BlackElo \"1480\"]\n[TimeControl \"300+0\"]\n\n1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6 4. Qxf7# 1-0\n",
+   "time_class": "blitz",
+   "rules": "chess",
+   "white": {
+    "username": "Alice_W",
+    "result": "win"
+   },
+   "black": {
+    "username": "BobBlack",
+    "result": "checkmated"
+   }
+  }
+ ]
+}

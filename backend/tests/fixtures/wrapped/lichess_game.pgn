@@ -1,0 +1,11 @@
+[Event "Rated blitz game"]
+[Site "https://lichess.org/abcd1234"]
+[Date "2026.03.05"]
+[White "Alice_W"]
+[Black "BobBlack"]
+[Result "1-0"]
+[WhiteElo "1500"]
+[BlackElo "1480"]
+[TimeControl "300+0"]
+
+1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6 4. Qxf7# 1-0

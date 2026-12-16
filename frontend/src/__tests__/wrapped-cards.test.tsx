@@ -1,7 +1,8 @@
 import React from "react";
-import { render } from "@testing-library/react";
+import { render, screen, waitFor, fireEvent, act } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import Card from "@/components/wrapped/Card";
+import ShareCards from "@/components/wrapped/ShareCards";
 import { visibleSlides } from "@/components/wrapped/slides/visible";
 import { CARD_COLORS, cardFilename, downloadAll, downloadCard } from "@/lib/wrapped/cards";
 import { track } from "@/lib/wrapped/analytics";
@@ -133,9 +134,94 @@ describe("downloadCard", () => {
     expect(res.map((r) => r.result)).toEqual(["shared", "shared", "shared"]);
 
     const cancel = jest.fn().mockRejectedValue(Object.assign(new Error("x"), { name: "AbortError" }));
-    setEnv({ canShare: (d) => (d as { files: File[] }).files.length === 1, share: cancel, fine: false });
+    setEnv({ canShare: () => true, share: cancel, fine: false });
     const res2 = await downloadAll(items);
     expect(cancel).toHaveBeenCalledTimes(1);
-    expect(res2.map((r) => r.result)).toEqual(["cancelled"]);
+    expect(res2.map((r) => r.result)).toEqual(["cancelled", "cancelled", "cancelled"]);
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+  });
+});
+
+describe("save fallbacks, overlay and pre-render", () => {
+  const node = () => document.createElement("div");
+  const notAllowed = () => Object.assign(new Error("x"), { name: "NotAllowedError" });
+
+  it("sanitises the username in filenames", () => {
+    expect(cardFilename("a/b..c d", 2)).toBe("wrapped-abc d-2.png".replace(" ", ""));
+  });
+
+  it("NotAllowedError falls back to the overlay on touch and a download on desktop", async () => {
+    setEnv({ canShare: () => true, share: jest.fn().mockRejectedValue(notAllowed()), fine: false });
+    expect(await downloadCard(node(), "w-1.png")).toBe("image-shown");
+    expect(document.querySelectorAll('[role="dialog"]')).toHaveLength(1);
+    document.body.innerHTML = "";
+    const click = jest.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    setEnv({ canShare: () => true, share: jest.fn().mockRejectedValue(notAllowed()), fine: true });
+    expect(await downloadCard(node(), "w-1.png")).toBe("downloaded");
+    expect(click).toHaveBeenCalledTimes(1);
+    click.mockRestore();
+  });
+
+  it("downloadAll on touch without multi-file share shows exactly one overlay with every image", async () => {
+    setEnv({ canShare: (d) => (d as { files: File[] }).files.length === 1, share: jest.fn(), fine: false });
+    const items = [1, 2, 3].map((n) => ({ node: node(), filename: `w-${n}.png`, slide: n }));
+    const res = await downloadAll(items, { hint: "h", close: "Close", hintAll: "Long-press each card to save" });
+    expect(res.map((r) => r.result)).toEqual(["image-shown", "image-shown", "image-shown"]);
+    expect(document.querySelectorAll('[role="dialog"]')).toHaveLength(1);
+    expect(document.querySelectorAll("img")).toHaveLength(3);
+    expect(document.body.textContent).toContain("Long-press each card to save");
+  });
+
+  it("overlay is a modal dialog; Escape closes it, revokes URLs, restores overflow and focus", async () => {
+    setEnv({ fine: false });
+    fireEvent.keyDown(document, { key: "Escape" }); // close any stale overlay from earlier tests
+    const trigger = document.createElement("button");
+    document.body.appendChild(trigger);
+    trigger.focus();
+    document.body.style.overflow = "auto";
+    await downloadCard(node(), "w-4.png", { hint: "h", close: "Close", label: "Cards", alt: (n) => `Wrapped card ${n}` });
+    const dlg = document.querySelector('[role="dialog"]')!;
+    expect(dlg.getAttribute("aria-modal")).toBe("true");
+    expect(dlg.getAttribute("aria-label")).toBe("Cards");
+    expect(dlg.querySelector("img")!.getAttribute("alt")).toBe("Wrapped card 4");
+    expect(document.activeElement).toBe(dlg.querySelector("button"));
+    expect(document.body.style.overflow).toBe("hidden");
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:x");
+    expect(document.body.style.overflow).toBe("auto");
+    expect(document.activeElement).toBe(trigger);
+    document.body.style.overflow = "";
+  });
+
+  it("awaits document.fonts.ready before rendering", async () => {
+    let release!: () => void;
+    Object.defineProperty(document, "fonts", { configurable: true, value: { ready: new Promise<void>((r) => { release = r; }) } });
+    setEnv({ fine: true });
+    const click = jest.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    const p = downloadCard(node(), "a.png");
+    await new Promise((r) => setTimeout(r, 20));
+    expect(mockToBlob).not.toHaveBeenCalled();
+    release();
+    await p;
+    expect(mockToBlob).toHaveBeenCalledTimes(1);
+    click.mockRestore();
+  });
+
+  it("ShareCards pre-renders, then shares from the cache synchronously on tap", async () => {
+    const share = jest.fn().mockResolvedValue(undefined);
+    setEnv({ canShare: () => true, share, fine: false });
+    const rec = { ...record, updated_at: "2026-12-02T00:00:00Z" };
+    render(<ShareCards record={rec} platform="lichess" username="alice" />);
+    const n = visibleSlides(payload).filter((x) => x !== 9).length;
+    await waitFor(() => expect(screen.getByText("downloadAll")).toBeInTheDocument());
+    expect(mockToBlob).toHaveBeenCalledTimes(n);
+    mockToBlob.mockClear();
+    act(() => { fireEvent.click(screen.getByText("downloadAll")); });
+    expect(share).toHaveBeenCalledTimes(1);
+    expect(share.mock.calls[0][0].files).toHaveLength(n);
+    act(() => { fireEvent.click(screen.getAllByLabelText("downloadOne")[0]); });
+    expect(share).toHaveBeenCalledTimes(2);
+    expect(mockToBlob).not.toHaveBeenCalled();
   });
 });

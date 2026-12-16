@@ -2767,6 +2767,10 @@
       "downloadOne": "Download card {n}",
       "share": "Share my Wrapped link",
       "longPress": "Long-press the image to save it",
+      "longPressAll": "Long-press each card to save",
+      "overlayLabel": "Your Wrapped cards",
+      "cardAlt": "Wrapped card {n}",
+      "preparing": "Preparing your cards…",
       "close": "Close"
     },
     "state": {

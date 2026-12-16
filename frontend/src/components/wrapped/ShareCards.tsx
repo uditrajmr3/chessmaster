@@ -1,7 +1,7 @@
 "use client";
-import { useRef } from "react";
-import { useTranslations } from "next-intl";
-import { CARD_H, CARD_W, cardFilename, downloadAll, downloadCard, type SaveResult } from "@/lib/wrapped/cards";
+import { useEffect, useRef, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { CARD_H, CARD_W, cardFilename, downloadAll, downloadCard, getCachedCard, prerenderCards, type SaveResult } from "@/lib/wrapped/cards";
 import { track } from "@/lib/wrapped/analytics";
 import type { Platform, WrappedRecord } from "@/lib/wrapped/types";
 import { visibleSlides } from "./slides/visible";
@@ -15,14 +15,35 @@ const METHOD: Record<SaveResult, string> = {
 export default function ShareCards({ record, platform, username }: { record: WrappedRecord; platform: Platform; username: string }) {
   const t = useTranslations("wrapped.s9");
   const nodes = useRef(new Map<number, HTMLDivElement>());
-  const labels = { hint: t("longPress"), close: t("close") };
+  const locale = useLocale();
+  const labels = {
+    hint: t("longPress"), hintAll: t("longPressAll"), close: t("close"), label: t("overlayLabel"),
+    alt: (n: number) => t("cardAlt", { n }),
+  };
   const slides = visibleSlides(record.payload).filter((s) => s !== 9);
+  const prefix = `${record.updated_at}|${locale}`;
+  const [ready, setReady] = useState(false);
 
-  const item = (slide: number) => ({ node: nodes.current.get(slide)!, filename: cardFilename(username, slide), slide });
+  const item = (slide: number) => ({
+    node: nodes.current.get(slide)!, filename: cardFilename(username, slide), slide, file: getCachedCard(prefix, slide),
+  });
 
+  // Render every card to a PNG File in the background so the tap can call navigator.share immediately.
+  const slideKey = slides.join(",");
+  useEffect(() => {
+    let stop = false;
+    setReady(false);
+    const list = slideKey.split(",").filter(Boolean).map(Number).map((slide) => item(slide)).filter((i) => i.node);
+    prerenderCards(list, prefix, () => stop).then(() => { if (!stop) setReady(true); });
+    return () => { stop = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [prefix, slideKey, username]);
+
+  // No await before the save call: the cached File keeps navigator.share inside the click's activation window.
   async function one(slide: number) {
     try {
-      const r = await downloadCard(item(slide).node, item(slide).filename, labels);
+      const it = item(slide);
+      const r = await downloadCard(it.node, it.filename, labels, it.file);
       if (r !== "cancelled") track("wrapped_card_download", { slide, method: METHOD[r] });
     } catch { track("wrapped_error", { kind: "card_render" }); }
   }
@@ -59,7 +80,9 @@ export default function ShareCards({ record, platform, username }: { record: Wra
         ))}
       </ul>
       <div className="mt-2 flex flex-col gap-2">
-        <button type="button" onClick={all} className={`${btn} bg-[#dfa868] text-[#080d14]`}>{t("downloadAll")}</button>
+        <button type="button" onClick={all} aria-busy={!ready} className={`${btn} bg-[#dfa868] text-[#080d14]`}>
+          {ready ? t("downloadAll") : t("preparing")}
+        </button>
         <button type="button" onClick={share} className={`${btn} border border-white/30 text-white`}>{t("share")}</button>
       </div>
     </div>

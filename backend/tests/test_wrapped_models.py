@@ -113,6 +113,8 @@ def test_payload_rejects_html_and_links():
         {"peak__date": "2027-02-01"},
         {"bestWin__date": "2025-12-30"},
         {"bestWin__date": "not-a-date"},
+        {"bestWin__date": "2026-W10-1"},
+        {"bestWin__date": "20260301"},
     ],
 )
 def test_payload_rejects_bad_fen_san_tz_gameref(change):
@@ -142,3 +144,13 @@ def test_unique_block_per_user(db):
     with pytest.raises(IntegrityError):
         db.commit()
     db.rollback()
+
+
+def test_opening_names_real_world_and_injection():
+    ok = make(openings__white={"name": "King\u2019s Indian Attack & Co + 1", "games": 1, "winPct": 1})
+    assert WrappedPayload.model_validate(ok).openings.white.name.startswith("King\u2019s")
+    for bad in ["<a href=x>", 'say "hi"', "a=b", "x;y"]:
+        with pytest.raises(ValidationError):
+            WrappedPayload.model_validate(
+                make(openings__white={"name": bad, "games": 1, "winPct": 1})
+            )

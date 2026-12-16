@@ -14,7 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_vali
 
 USERNAME_RE = r"^[A-Za-z0-9_-]{2,50}$"
 # Letters/digits (ASCII + Latin-1 letters) and a few punctuation marks. No < > & = ; @ etc.
-OPENING_RE = r"^[A-Za-z0-9À-ÖØ-öø-ÿ '\-,.:()/]{1,80}$"
+OPENING_RE = r"^[A-Za-z0-9\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u00FF '\u2019\-,.:()/&+]{1,80}$"
 SAN_RE = r"^(O-O(-O)?|[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|([a-h]x)?[a-h][1-8](=[QRBN])?)[+#]?$"
 CHESSCOM_REF_RE = r"^https://www\.chess\.com/game/(live|daily)/\d{1,15}$"
 LICHESS_REF_RE = r"^[A-Za-z0-9]{8}$"
@@ -37,11 +37,13 @@ Pct = Annotated[float, Field(ge=0, le=100)]
 
 
 def _check_date(v: str) -> str:
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", v):
+        raise ValueError("date must be ISO YYYY-MM-DD")
     try:
         d = _date.fromisoformat(v)
     except ValueError as e:
         raise ValueError("date must be ISO YYYY-MM-DD") from e
-    if len(v) != 10 or not (_DATE_MIN <= d <= _DATE_MAX):
+    if not (_DATE_MIN <= d <= _DATE_MAX):
         raise ValueError("date out of range")
     return v
 

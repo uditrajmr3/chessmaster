@@ -21,6 +21,8 @@ dependencies = [
     "resend==2.34.0",
     "cryptography==49.0.0",
     "razorpay==2.0.1",
+    # IANA zone database for Wrapped tz validation (images may lack system zoneinfo).
+    "tzdata==2026.6",
     # Password hashing libraries: pinned deliberately because they are transitives
     # of fastapi-users[sqlalchemy] and directly affect password verification.
     # Unpinned upgrades to these break existing user logins on rebuild.

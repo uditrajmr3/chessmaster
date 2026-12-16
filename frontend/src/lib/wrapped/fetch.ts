@@ -74,7 +74,9 @@ function titleCase(w: string): string {
   return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
 }
 
-function chesscomOpening(eco: unknown): string | null {
+const TRAILING_CONNECTORS = new Set(["with", "and", "or", "of", "the", "in", "to", "vs"]);
+
+export function chesscomOpening(eco: unknown): string | null {
   if (typeof eco !== "string") return null;
   const slug = eco.split("?")[0].split("/").filter(Boolean).pop();
   if (!slug) return null;
@@ -83,6 +85,7 @@ function chesscomOpening(eco: unknown): string | null {
     if (/^\d/.test(t)) break;
     if (t) words.push(titleCase(t));
   }
+  while (words.length && TRAILING_CONNECTORS.has(words[words.length - 1].toLowerCase())) words.pop();
   const name = words.join(" ").slice(0, 80);
   return name || null;
 }

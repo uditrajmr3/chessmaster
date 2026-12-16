@@ -63,10 +63,10 @@ export default function ShareCards({ record, platform, username }: { record: Wra
     } catch { /* user cancelled */ }
   }
 
-  const btn = "inline-flex min-h-11 items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#dfa868]";
+  const btn = "inline-flex min-h-11 w-full items-center justify-center rounded-lg px-4 py-2 text-center text-sm [overflow-wrap:anywhere] font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#dfa868]";
   return (
-    <div>
-      <ul className="flex gap-2 overflow-x-auto pb-2">
+    <div className="min-w-0 max-w-full">
+      <ul className="flex max-w-full gap-2 overflow-x-auto pb-2">
         {slides.map((s) => (
           <li key={s} className="shrink-0">
             <button type="button" onClick={() => one(s)} aria-label={t("downloadOne", { n: s })}

@@ -8,6 +8,7 @@ import {
   WrappedRateLimited,
   WrappedInvalidUsername,
   lichessEtaSeconds,
+  chesscomOpening,
   type FetchProgress,
 } from "@/lib/wrapped/fetch";
 
@@ -351,5 +352,12 @@ describe("fetchYear", () => {
     const games = await fetchYear("chesscom", "me", () => {}, f as never);
     expect(games).toHaveLength(4);
     expect(f.mock.calls.some((c) => (c[0] as string).endsWith("/games/2026/06"))).toBe(true);
+  });
+});
+
+describe("chesscomOpening", () => {
+  it("drops dangling connector words", () => {
+    expect(chesscomOpening("https://www.chess.com/openings/Modern-Defense-with-1-d4-d6-2-c4")).toBe("Modern Defense");
+    expect(chesscomOpening("https://www.chess.com/openings/Sicilian-Defense-Open-2-Nf3")).toBe("Sicilian Defense Open");
   });
 });

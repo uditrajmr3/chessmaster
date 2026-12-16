@@ -42,7 +42,7 @@ function Loaded({ platform, username }: { platform: Platform; username: string }
   if (!w.record && w.state === "blocked") return <EmptyState kind="blocked" username={username} platform={platform} />;
   if (!w.record && w.state === "error") return <EmptyState kind="error" username={username} platform={platform} />;
   return (
-    <div className="px-2 py-4 sm:px-4">
+    <div className="mx-auto w-full px-2 py-4 sm:px-4">
       <Story
         record={w.record} platform={platform} username={username}
         wins={w.wins} engineRunning={w.engineRunning} progress={w.progress}

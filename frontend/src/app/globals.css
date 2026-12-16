@@ -319,3 +319,7 @@ code, .font-mono {
   }
   html { background-attachment: scroll; }
 }
+
+/* Indic scripts: letter-spacing splits conjuncts */
+:lang(hi) .wrapped-kicker,
+:lang(gu) .wrapped-kicker { letter-spacing: normal; }

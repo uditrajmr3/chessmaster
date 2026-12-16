@@ -61,6 +61,14 @@ describe("Card", () => {
   });
 });
 
+describe("Card date", () => {
+  it("formats the peak date, not the raw ISO string", () => {
+    const { container } = render(<Card slide={2} record={record} />);
+    expect(container.textContent).not.toContain("2026-05-01");
+    expect(container.textContent).toMatch(/May/);
+  });
+});
+
 describe("track", () => {
   it("is a no-op without consent and fires with it", () => {
     const gtag = jest.fn();

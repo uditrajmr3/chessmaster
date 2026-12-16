@@ -22,7 +22,7 @@ const notoGuj = Noto_Sans_Gujarati({
 export default function WrappedLayout({ children }: { children: React.ReactNode }) {
   return (
     <div
-      className={`${notoDeva.variable} ${notoGuj.variable}`}
+      className={`mx-auto w-full ${notoDeva.variable} ${notoGuj.variable}`}
       style={{
         fontFamily:
           "var(--font-body), var(--font-noto-deva), var(--font-noto-guj), system-ui, -apple-system, sans-serif",

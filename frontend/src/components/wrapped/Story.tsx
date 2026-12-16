@@ -153,9 +153,9 @@ export default function Story({
           aria-roledescription="slide"
           aria-label={t("nav.progress", { n: idx + 1, total: slides.length })}
           onClick={onBodyClick}
-          className="relative z-10 flex h-full flex-col justify-center overflow-y-auto px-6 py-6 outline-none"
+          className="relative z-10 flex h-full min-w-0 flex-col overflow-y-auto overflow-x-hidden px-6 py-6 outline-none"
         >
-          <div key={current} className="motion-safe:transition-opacity motion-safe:duration-300 motion-safe:starting:opacity-0">
+          <div key={current} className="my-auto min-w-0 motion-safe:transition-opacity motion-safe:duration-300 motion-safe:starting:opacity-0">
             {ctx
               ? renderSlide(current, ctx)
               : <LoadingSlide progress={progress} engineRunning={engineRunning} />}

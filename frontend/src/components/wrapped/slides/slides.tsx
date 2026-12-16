@@ -14,19 +14,21 @@ const FOLLOW_URL = "https://www.instagram.com/vaani.checkmate/";
 const START_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 
 const amber = "text-[#dfa868]";
-const kickerCls = `text-xs font-semibold uppercase tracking-[0.2em] ${amber}`;
+const kickerCls = `wrapped-kicker text-xs font-semibold uppercase tracking-[0.2em] ${amber}`;
 const bigCls = "mt-3 text-4xl font-bold leading-tight text-white [overflow-wrap:anywhere]";
 const subCls = "mt-3 text-base text-gray-300 [overflow-wrap:anywhere]";
+
+export function formatIsoDate(iso: string, locale: string): string {
+  const d = new Date(`${iso}T00:00:00Z`);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+}
 
 function useFmt() {
   const locale = useLocale();
   return {
     num: (n: number) => n.toLocaleString(locale),
-    date: (iso: string) => {
-      const d = new Date(`${iso}T00:00:00Z`);
-      if (Number.isNaN(d.getTime())) return iso;
-      return d.toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-    },
+    date: (iso: string) => formatIsoDate(iso, locale),
   };
 }
 
@@ -244,15 +246,15 @@ function Share({ shareSlot }: SlideCtx) {
     <>
       <p className={kickerCls}>{t("s9.kicker")}</p>
       <h2 className={bigCls}>{t("s9.headline")}</h2>
-      {shareSlot && <div className="pointer-events-auto mt-4">{shareSlot}</div>}
+      {shareSlot && <div className="pointer-events-auto mt-4 min-w-0 max-w-full">{shareSlot}</div>}
       <p className={subCls}>{t("s9.tag")}</p>
-      <div className="pointer-events-auto mt-4 flex flex-col gap-3">
+      <div className="pointer-events-auto mt-4 flex min-w-0 flex-col gap-3">
         <a href={FOLLOW_URL} target="_blank" rel="noopener" onClick={() => track("wrapped_follow_click")}
-          className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[#dfa868] px-4 py-2 text-sm font-semibold text-[#dfa868] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#dfa868]">
+          className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[#dfa868] px-4 py-2 text-center text-sm [overflow-wrap:anywhere] font-semibold text-[#dfa868] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#dfa868]">
           {t("s9.follow")}
         </a>
         <a href="/register?utm_source=wrapped" onClick={() => track("wrapped_signup_click")}
-          className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#dfa868] px-4 py-2 text-sm font-semibold text-[#080d14] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+          className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#dfa868] px-4 py-2 text-center text-sm [overflow-wrap:anywhere] font-semibold text-[#080d14] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
           {t("s9.signup")}
         </a>
       </div>

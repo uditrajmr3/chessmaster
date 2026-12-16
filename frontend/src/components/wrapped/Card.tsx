@@ -3,6 +3,7 @@ import { forwardRef, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { CARD_COLORS, CARD_H, CARD_W } from "@/lib/wrapped/cards";
 import { CHAMPION } from "@/lib/wrapped/persona";
+import { formatIsoDate } from "./slides/slides";
 import type { WrappedRecord } from "@/lib/wrapped/types";
 
 const INK = "#0b0b0b";
@@ -16,7 +17,8 @@ const Card = forwardRef<HTMLDivElement, { slide: number; record: WrappedRecord }
   const locale = useLocale();
   const p = record.payload;
   const num = (n: number) => n.toLocaleString(locale);
-  const kicker = (k: string) => <p style={{ fontSize: 44, fontWeight: 700, letterSpacing: 6, textTransform: "uppercase" }}>{k}</p>;
+  const indic = locale === "hi" || locale === "gu";
+  const kicker = (k: string) => <p style={{ fontSize: 44, fontWeight: 700, letterSpacing: indic ? "normal" : 6, textTransform: "uppercase" }}>{k}</p>;
   const big = (s: string) => <h2 style={{ fontSize: 120, fontWeight: 900, lineHeight: 1.05, marginTop: 40, overflowWrap: "anywhere" }}>{s}</h2>;
   const sub = (s: string) => <p style={{ fontSize: 56, fontWeight: 600, marginTop: 40, overflowWrap: "anywhere" }}>{s}</p>;
 
@@ -32,7 +34,7 @@ const Card = forwardRef<HTMLDivElement, { slide: number; record: WrappedRecord }
     case 2:
       body = (<>{kicker(t("s2.kicker"))}
         {p.peak && big(t("s2.peak", { rating: num(p.peak.rating) }))}
-        {p.peak && sub(t("s2.where", { timeClass: t(`timeClass.${p.peak.timeClass}`), date: p.peak.date }))}
+        {p.peak && sub(t("s2.where", { timeClass: t(`timeClass.${p.peak.timeClass}`), date: formatIsoDate(p.peak.date, locale) }))}
         {p.streak > 0 && sub(t("s2.streak", { streak: num(p.streak) }))}</>);
       break;
     case 3:

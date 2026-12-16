@@ -190,6 +190,11 @@ export const api = {
     const s = qs.toString();
     return fetchAPI<import("./types").AdminUserPage>(`/admin/users${s ? `?${s}` : ""}`);
   },
+  adminWrappedBlock: (body: { platform: "chesscom" | "lichess"; username: string; reason: string }) =>
+    fetchAPI<{ platform: string; username: string; blocked: boolean }>("/admin/wrapped/block", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
 
   // Users
   getMe: () =>

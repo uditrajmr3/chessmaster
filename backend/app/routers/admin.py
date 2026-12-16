@@ -5,19 +5,22 @@ sync session (same DB in prod). Aggregates are grouped queries, merged in Python
 by user id — no per-user queries.
 """
 
+import re
 from datetime import date, datetime, timedelta
 from urllib.parse import urlparse
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
-from sqlalchemy import func, or_, select
+from sqlalchemy import delete, func, or_, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Session
 
 from ..auth.deps import require_admin
 from ..auth.models import User
 from ..database import get_async_db, get_db
-from ..models import Game, Payment, SyncState
+from ..models import Game, Payment, SyncState, WrappedBlock, WrappedResult
+from ..schemas_wrapped import USERNAME_RE, BlockIn
 
 router = APIRouter(prefix="/admin", tags=["admin"], dependencies=[Depends(require_admin)])
 
@@ -287,3 +290,43 @@ def _as_uuids(ids: list[str]) -> list:
     import uuid
 
     return [uuid.UUID(i) for i in ids]
+
+
+@router.post("/wrapped/block", status_code=201)
+def wrapped_block(body: BlockIn, db: Session = Depends(get_db)):
+    """Block a username from ChessInt Wrapped and delete any stored result."""
+    username_lc = body.username.strip().lower()
+    if not re.fullmatch(USERNAME_RE.strip("^$"), username_lc):
+        raise HTTPException(422, "Invalid username.")
+    exists = db.execute(
+        select(WrappedBlock.id).where(
+            WrappedBlock.platform == body.platform, WrappedBlock.username_lc == username_lc
+        )
+    ).first()
+    if not exists:
+        db.add(WrappedBlock(platform=body.platform, username_lc=username_lc, reason=body.reason))
+    db.execute(
+        delete(WrappedResult).where(
+            WrappedResult.platform == body.platform, WrappedResult.username_lc == username_lc
+        )
+    )
+    try:
+        db.commit()
+    except IntegrityError:  # concurrent block of the same user: already blocked
+        db.rollback()
+        db.execute(
+            delete(WrappedResult).where(
+                WrappedResult.platform == body.platform, WrappedResult.username_lc == username_lc
+            )
+        )
+        db.commit()
+    return {"platform": body.platform, "username": username_lc, "blocked": True}
+
+
+@router.get("/wrapped/blocks")
+def wrapped_blocks(db: Session = Depends(get_db)):
+    rows = db.execute(select(WrappedBlock).order_by(WrappedBlock.created_at.desc(), WrappedBlock.id.desc())).scalars()
+    return [
+        {"platform": b.platform, "username": b.username_lc, "reason": b.reason, "created_at": b.created_at}
+        for b in rows
+    ]

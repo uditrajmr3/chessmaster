@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { notFound } from "next/navigation";
 import { api } from "@/lib/api";
+import WrappedBlockForm from "@/components/admin/WrappedBlockForm";
 import type { AdminSummary, AdminUserPage, AdminUserRow } from "@/lib/types";
 
 type Filter = "all" | "paid" | "free" | "abandoned";
@@ -221,6 +222,8 @@ export default function AdminPage() {
           </div>
         </div>
       </section>
+
+      <WrappedBlockForm />
     </div>
   );
 }

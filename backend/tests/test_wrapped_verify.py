@@ -111,8 +111,12 @@ async def test_timeout_false():
 
 
 async def test_oversize_body_false():
-    big = "x" * (11 * 1024 * 1024)
-    async with client(lambda r: httpx.Response(200, text=big)) as c:
+    class Big(httpx.AsyncByteStream):
+        async def __aiter__(self):
+            for _ in range(11):
+                yield b"x" * (1024 * 1024)
+
+    async with client(lambda r: httpx.Response(200, stream=Big())) as c:
         assert await verify_move("lichess", "Alice_W", mv(), c) is False
 
 
@@ -128,3 +132,34 @@ async def test_garbage_json_false():
 
 async def test_unknown_platform_false():
     assert await verify_move("other", "Alice_W", mv()) is False
+
+
+async def test_black_user_win_true():
+    pgn = (FX / "lichess_game.pgn").read_text().replace("1-0", "0-1").replace(
+        '[White "Alice_W"]', '[White "Zed"]').replace('[Black "BobBlack"]', '[Black "Alice_W"]')
+    pgn = pgn.replace("4. Qxf7# 0-1", "4. Qxf7# 0-1")
+    fen = "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3"
+    async with client(lichess_handler(text=pgn)) as c:
+        assert await verify_move("lichess", "alice_w", mv(ply=5, san="Nf6", fenBefore=fen), c) is True
+
+
+async def test_redirect_false():
+    def h(req):
+        return httpx.Response(302, headers={"location": "https://evil.example/x"})
+    async with client(h) as c:
+        assert await verify_move("lichess", "Alice_W", mv(), c) is False
+
+
+async def test_slow_drip_total_deadline_false(monkeypatch):
+    import asyncio
+    from app.services import wrapped_verify
+    monkeypatch.setattr(wrapped_verify, "TIMEOUT", 0.2)
+
+    class Drip(httpx.AsyncByteStream):
+        async def __aiter__(self):
+            for _ in range(20):
+                await asyncio.sleep(0.05)
+                yield b"x"
+
+    async with client(lambda r: httpx.Response(200, stream=Drip())) as c:
+        assert await verify_move("lichess", "Alice_W", mv(), c) is False

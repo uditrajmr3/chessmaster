@@ -9,6 +9,7 @@ returns False; this function never raises.
 from __future__ import annotations
 
 import io
+import asyncio
 import json
 import re
 from typing import Optional
@@ -73,10 +74,10 @@ def _check_game(pgn_text: str, username: str, move: MoveOfYear) -> bool:
 
 async def _verify(platform: str, username: str, move: MoveOfYear, client: httpx.AsyncClient) -> bool:
     user = username.strip().lower()
-    if not re.match(USERNAME_RE, user):
+    if not re.fullmatch(USERNAME_RE, user):
         return False
     if platform == "lichess":
-        if not _LICHESS_ID_RE.match(move.gameRef):
+        if not _LICHESS_ID_RE.fullmatch(move.gameRef):
             return False
         raw = await _fetch(client, f"https://lichess.org/game/export/{move.gameRef}",
                            "application/x-chess-pgn")
@@ -84,7 +85,7 @@ async def _verify(platform: str, username: str, move: MoveOfYear, client: httpx.
             return False
         return _check_game(raw.decode("utf-8", "replace"), user, move)
     if platform == "chesscom":
-        if not move.archive or not _ARCHIVE_RE.match(move.archive):
+        if not move.archive or not _ARCHIVE_RE.fullmatch(move.archive):
             return False
         raw = await _fetch(client, f"https://api.chess.com/pub/player/{user}/games/{move.archive}",
                            "application/json")
@@ -111,7 +112,8 @@ async def verify_move(
     if own:
         client = httpx.AsyncClient(follow_redirects=False)
     try:
-        return await _verify(platform, username, move, client)
+        async with asyncio.timeout(TIMEOUT):
+            return await _verify(platform, username, move, client)
     except Exception:
         return False
     finally:

@@ -14,6 +14,7 @@ import {
 import Logo from "@/components/Logo";
 import ScrollFloat from "@/components/ui/ScrollFloat";
 import LegalLinks from "@/components/legal/LegalLinks";
+import WrappedLink from "@/components/wrapped/WrappedLink";
 import { playChessClickSound } from "@/lib/chessSound";
 
 const LiquidMetalButton = dynamic(
@@ -32,6 +33,7 @@ const LiquidMetalButton = dynamic(
 export default function FooterCtaSection() {
   const t = useTranslations("landing");
   const tc = useTranslations("common");
+  const tw = useTranslations("wrapped.entry");
   const router = useRouter();
 
   return (
@@ -199,6 +201,16 @@ export default function FooterCtaSection() {
               <li>
                 <LocaleLink href="/learn" className="text-gray-400 hover:text-white transition-colors">
                   {t("footerGuides")}
+                </LocaleLink>
+              </li>
+              <li>
+                <WrappedLink source="footer" className="text-gray-400 hover:text-white transition-colors">
+                  {tw("navLabel")}
+                </WrappedLink>
+              </li>
+              <li>
+                <LocaleLink href="/contact?topic=wrapped-removal" className="text-gray-400 hover:text-white transition-colors">
+                  {tw("footerRemove")}
                 </LocaleLink>
               </li>
               <li>

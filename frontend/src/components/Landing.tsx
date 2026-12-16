@@ -19,6 +19,7 @@ import LandingBackground from "@/components/landing/LandingBackground";
 import ChessDivider from "@/components/landing/ChessDivider";
 import ChessTickerRibbon from "@/components/landing/ChessTickerRibbon";
 import ChessQuoteBanner from "@/components/landing/ChessQuoteBanner";
+import WrappedLink from "@/components/wrapped/WrappedLink";
 import { useScrollReveal } from "@/components/landing/useScrollReveal";
 import { playChessClickSound } from "@/lib/chessSound";
 import {
@@ -48,6 +49,7 @@ const LiquidMetalButton = dynamic(
 export default function Landing() {
   const t = useTranslations("landing");
   const tc = useTranslations("common");
+  const tw = useTranslations("wrapped.entry");
   const router = useRouter();
 
   const [quickPlatform, setQuickPlatform] = useState<"chesscom" | "lichess">("chesscom");
@@ -156,6 +158,12 @@ export default function Landing() {
           >
             {t("navFaq")}
           </a>
+          <WrappedLink
+            source="nav"
+            className="text-sm font-medium text-[#dfa868] hover:text-white transition-colors"
+          >
+            {tw("navLabel")}
+          </WrappedLink>
         </div>
 
         {/* Right Actions */}
@@ -294,6 +302,14 @@ export default function Landing() {
               />
             </form>
           </div>
+
+          {/* Secondary CTA: Wrapped (never displaces the scanner above) */}
+          <WrappedLink
+            source="landing"
+            className="mt-4 inline-flex items-center justify-center rounded-xl border border-white/10 bg-[#121c27]/80 px-4 py-2 text-xs sm:text-sm font-medium text-[#dfa868] hover:bg-white/5 hover:text-white transition-all whitespace-nowrap"
+          >
+            {tw("heroCta")}
+          </WrappedLink>
 
           {/* SEO Exploration Links (preserved from master) */}
           <p className="mt-4 text-xs sm:text-sm text-gray-400">

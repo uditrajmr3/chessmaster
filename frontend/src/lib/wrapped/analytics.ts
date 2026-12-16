@@ -1,7 +1,7 @@
 import { readConsent } from "../consent";
 
 export type WrappedEvent =
-  | "wrapped_start" | "wrapped_ready" | "wrapped_slide_view" | "wrapped_card_download"
+  | "wrapped_entry_click" | "wrapped_start" | "wrapped_ready" | "wrapped_slide_view" | "wrapped_card_download"
   | "wrapped_share_click" | "wrapped_follow_click" | "wrapped_signup_click" | "wrapped_error";
 
 /** The one consent-gated GA4 helper for Wrapped (no-op without consent or gtag). */

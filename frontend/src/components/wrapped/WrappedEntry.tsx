@@ -14,7 +14,7 @@ export default function WrappedEntry() {
 
   function submit(e: FormEvent) {
     e.preventDefault();
-    const u = name.trim();
+    const u = name.trim().toLowerCase();
     if (!USERNAME_RE.test(u)) { setInvalid(true); return; }
     router.push(`/wrapped/${platform}/${encodeURIComponent(u)}`);
   }

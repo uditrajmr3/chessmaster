@@ -2653,6 +2653,11 @@
     "metaOgTitle": "ChessInt Wrapped 2026",
     "metaOgDescription": "તમારું ચેસનું વર્ષ, દસ ટૅપમાં. મફત, લૉગિન વગર. Chess.com અને Lichess.",
     "userMetaTitle": "@{username} · ChessInt Wrapped 2026",
+    "entry": {
+      "heroCta": "તમારું 2026 Wrapped →",
+      "navLabel": "Wrapped",
+      "footerRemove": "Wrapped દૂર કરાવો"
+    },
     "landing": {
       "h1": "તમારું ચેસનું વર્ષ, Wrapped સ્ટાઇલમાં",
       "sub": "મફત. લૉગિન વગર. તમારું યુઝરનેમ લખો અને દસ ટૅપમાં તમારું 2026 જુઓ.",

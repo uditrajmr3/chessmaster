@@ -2635,6 +2635,11 @@
     "metaOgTitle": "ChessInt Wrapped 2026",
     "metaOgDescription": "Your chess year in ten taps. Free, no login. Chess.com and Lichess.",
     "userMetaTitle": "@{username} · ChessInt Wrapped 2026",
+    "entry": {
+      "heroCta": "Your 2026 Wrapped →",
+      "navLabel": "Wrapped",
+      "footerRemove": "Remove a Wrapped"
+    },
     "landing": {
       "h1": "Your chess year, wrapped",
       "sub": "Free. No login. Type your username and see your 2026 in ten taps.",

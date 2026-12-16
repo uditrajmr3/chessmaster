@@ -6,7 +6,7 @@ import type { MoveOfYear, WrappedPayload } from "./types";
 
 export interface Candidate {
   game: GameRecord;
-  ply: number; // 1-indexed ply of the user's move
+  ply: number; // 0-based index into the mainline move list of the user's move
   san: string;
   fenBefore: string;
   fenAfter: string;
@@ -62,7 +62,7 @@ export function findCandidates(wins: GameRecord[]): Candidate[] {
       if (net[Math.min(i + 4, n)] >= before - RECOVERY_TOLERANCE) continue;
       const m = moves[i];
       out.push({
-        game, ply: i + 1, san: m.san, fenBefore: m.before, fenAfter: m.after,
+        game, ply: i, san: m.san, fenBefore: m.before, fenAfter: m.after,
         uci: m.from + m.to + (m.promotion ?? ""),
       });
     }
@@ -148,5 +148,5 @@ export function fallbackFromBestWin(
   const moves = loadMoves(game?.pgn);
   if (!game || !moves || moves.length === 0) return null;
   const last = moves[moves.length - 1];
-  return toMove("move", game, moves.length, last.san, last.before, bestWin.date);
+  return toMove("move", game, moves.length - 1, last.san, last.before, bestWin.date);
 }

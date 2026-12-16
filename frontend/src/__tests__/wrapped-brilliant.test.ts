@@ -4,6 +4,7 @@ import { join } from "path";
 import { Chess } from "chess.js";
 import {
   findCandidates, pickMoveOfYear, fallbackFromBestWin,
+  type Candidate,
 } from "@/lib/wrapped/brilliant";
 import type { GameRecord } from "@/lib/wrapped/fetch";
 import { YEAR_START_MS } from "@/lib/wrapped/constants";
@@ -42,7 +43,7 @@ describe("findCandidates", () => {
     const cands = findCandidates([rec]);
     const sac = cands.find((c) => c.san === "Qxh6+");
     expect(sac).toBeDefined();
-    expect(sac!.ply).toBe(63); // 32.Qxh6+ is white's 32nd move: ply 63 (1-indexed)
+    expect(sac!.ply).toBe(62); // 32.Qxh6+ is white's 32nd move: 0-based index 62
     expect(sac!.uci.slice(2, 4)).toBe("h6");
     expect(sac!.fenBefore.split(" ")[1]).toBe("w");
     expect(sac!.fenAfter.split(" ")[1]).toBe("b");
@@ -61,7 +62,7 @@ describe("findCandidates", () => {
   it("finds a black-side sacrifice with the right ply", () => {
     const cands = findCandidates([g(SAC_BLACK, { color: "black" })]);
     expect(cands.map((c) => c.san)).toEqual(["Qxh3"]);
-    expect(cands[0].ply).toBe(6);
+    expect(cands[0].ply).toBe(5); // a3 e5 h3 Qh4 a4 Qxh3: 0-based index 5
   });
 
   it("ignores games without pgn and non-wins", () => {
@@ -209,10 +210,20 @@ describe("fallbackFromBestWin", () => {
     };
     const m = fallbackFromBestWin(bw, [win]);
     expect(m).toMatchObject({
-      kind: "move", gameRef: win.ref, ply: 7, san: "Qxf7#", opponent: "bob",
+      kind: "move", gameRef: win.ref, ply: 6, san: "Qxf7#", opponent: "bob",
       opponentRating: 1900, date: "2026-02-03", timeClass: "blitz",
     });
     expect(new Chess(m!.fenBefore).move("Qxf7#").san).toBe("Qxf7#");
+  });
+
+  it("returns the 0-based ply for a black winner's last move", () => {
+    const win = g(["f3", "e5", "g4", "Qh4#"], { color: "black", oppName: "carol" });
+    const m = fallbackFromBestWin(
+      { opponent: "carol", opponentRating: 1500, ratingGap: 0, gameRef: win.ref, finalFen: "x", date: "2026-03-04" },
+      [win],
+    );
+    expect(m).toMatchObject({ kind: "move", ply: 3, san: "Qh4#" });
+    expect(new Chess(m!.fenBefore).move("Qh4#").san).toBe("Qh4#");
   });
 
   it("returns null for null best win or missing game", () => {
@@ -220,5 +231,47 @@ describe("fallbackFromBestWin", () => {
     expect(fallbackFromBestWin(
       { opponent: "a", opponentRating: 1, ratingGap: 0, gameRef: "nope", finalFen: "x", date: "2026-01-01" }, [],
     )).toBeNull();
+  });
+});
+
+/** Mirrors backend/app/services/wrapped_verify.py: 0-based ply, parity by user color. */
+describe("ply contract with the server verifier", () => {
+  function mainlineSans(pgn: string): string[] {
+    const c = new Chess();
+    c.loadPgn(pgn);
+    return c.history();
+  }
+  function assertContract(cands: Candidate[]) {
+    for (const cand of cands) {
+      expect((cand.ply % 2 === 0) === (cand.game.color === "white")).toBe(true);
+      expect(mainlineSans(cand.game.pgn!)[cand.ply]).toBe(cand.san);
+    }
+  }
+
+  it("holds for every Erigaisi fixture candidate (white user)", () => {
+    const pgn = readFileSync(join(__dirname, "fixtures", "erigaisi-prohaszka-2024.pgn"), "utf8");
+    const cands = findCandidates([g(null, { pgn, color: "white" })]);
+    expect(cands.length).toBeGreaterThan(0);
+    assertContract(cands);
+  });
+
+  it("holds for a black-user sacrifice candidate", () => {
+    const cands = findCandidates([g(SAC_BLACK, { color: "black" })]);
+    expect(cands.length).toBeGreaterThan(0);
+    assertContract(cands);
+  });
+
+  it("holds for fallbackFromBestWin output (white and black winners)", () => {
+    const white = g(["e4", "e5", "Qh5", "Nc6", "Bc4", "Nf6", "Qxf7#"]);
+    const black = g(["f3", "e5", "g4", "Qh4#"], { color: "black" });
+    for (const win of [white, black]) {
+      const m = fallbackFromBestWin(
+        { opponent: "x", opponentRating: 1, ratingGap: 0, gameRef: win.ref, finalFen: "x", date: "2026-01-01" },
+        [win],
+      );
+      expect(m).not.toBeNull();
+      expect((m!.ply % 2 === 0) === (win.color === "white")).toBe(true);
+      expect(mainlineSans(win.pgn!)[m!.ply]).toBe(m!.san);
+    }
   });
 });

@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import type { GameRecord } from "@/lib/wrapped/fetch";
 import type { Platform, WrappedRecord } from "@/lib/wrapped/types";
 import type { WrappedProgress } from "@/lib/wrapped/useWrapped";
+import ShareCards from "./ShareCards";
 import { LoadingSlide, renderSlide } from "./slides/slides";
 import { visibleSlides } from "./slides/visible";
 
@@ -28,12 +29,12 @@ export interface StoryProps {
   linkSaved?: boolean;
   canRefresh?: boolean;
   onRefresh?: () => void;
-  /** Task 10 mounts the card-download controls on slide 9 here. */
+  /** Overrides the default card-download controls on slide 9. */
   shareSlot?: ReactNode;
 }
 
 export default function Story({
-  record = null, username, onSlideView, initialSlide, wins = [], engineRunning = false,
+  record = null, platform, username, onSlideView, initialSlide, wins = [], engineRunning = false,
   progress = NO_PROGRESS, linkSaved = true, canRefresh = false, onRefresh, shareSlot,
 }: StoryProps) {
   const t = useTranslations("wrapped");
@@ -105,8 +106,9 @@ export default function Story({
     go(e.clientX - rect.left < rect.width / 2 ? -1 : 1);
   };
 
+  const share = shareSlot ?? (record ? <ShareCards record={record} platform={platform} username={username} /> : null);
   const ctx = payload
-    ? { payload, wins, engineRunning, progress, shareSlot }
+    ? { payload, wins, engineRunning, progress, shareSlot: share }
     : null;
 
   return (

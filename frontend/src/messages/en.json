@@ -2762,7 +2762,12 @@
       "headline": "Share your Wrapped",
       "tag": "Tag @vaani.checkmate when you post it.",
       "follow": "Follow @vaani.checkmate",
-      "signup": "See why you lost — free analysis"
+      "signup": "See why you lost — free analysis",
+      "downloadAll": "Download all cards",
+      "downloadOne": "Download card {n}",
+      "share": "Share my Wrapped link",
+      "longPress": "Long-press the image to save it",
+      "close": "Close"
     },
     "state": {
       "notfoundTitle": "We found no 2026 games for @{username}",

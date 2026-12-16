@@ -2,7 +2,7 @@
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { USERNAME_RE } from "@/lib/wrapped/constants";
-import { trackWrapped } from "@/lib/wrapped/track";
+import { track } from "@/lib/wrapped/analytics";
 import type { Platform } from "@/lib/wrapped/types";
 import { useWrapped } from "@/lib/wrapped/useWrapped";
 import Story from "./Story";
@@ -47,7 +47,7 @@ function Loaded({ platform, username }: { platform: Platform; username: string }
         record={w.record} platform={platform} username={username}
         wins={w.wins} engineRunning={w.engineRunning} progress={w.progress}
         linkSaved={w.linkSaved} canRefresh={w.canRefresh} onRefresh={w.refresh}
-        onSlideView={(i) => trackWrapped("wrapped_slide_view", { index: i })}
+        onSlideView={(i) => track("wrapped_slide_view", { index: i })}
       />
     </div>
   );

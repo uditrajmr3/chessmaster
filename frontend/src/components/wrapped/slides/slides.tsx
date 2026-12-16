@@ -7,6 +7,7 @@ import { fallbackFromBestWin } from "@/lib/wrapped/brilliant";
 import type { GameRecord } from "@/lib/wrapped/fetch";
 import type { WrappedProgress } from "@/lib/wrapped/useWrapped";
 import type { WrappedPayload } from "@/lib/wrapped/types";
+import { track } from "@/lib/wrapped/analytics";
 import { openingShown } from "./visible";
 
 const FOLLOW_URL = "https://www.instagram.com/vaani.checkmate/";
@@ -246,11 +247,11 @@ function Share({ shareSlot }: SlideCtx) {
       {shareSlot && <div className="pointer-events-auto mt-4">{shareSlot}</div>}
       <p className={subCls}>{t("s9.tag")}</p>
       <div className="pointer-events-auto mt-4 flex flex-col gap-3">
-        <a href={FOLLOW_URL} target="_blank" rel="noopener"
+        <a href={FOLLOW_URL} target="_blank" rel="noopener" onClick={() => track("wrapped_follow_click")}
           className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[#dfa868] px-4 py-2 text-sm font-semibold text-[#dfa868] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#dfa868]">
           {t("s9.follow")}
         </a>
-        <a href="/register?utm_source=wrapped"
+        <a href="/register?utm_source=wrapped" onClick={() => track("wrapped_signup_click")}
           className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#dfa868] px-4 py-2 text-sm font-semibold text-[#080d14] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
           {t("s9.signup")}
         </a>

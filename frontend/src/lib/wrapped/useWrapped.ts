@@ -1,13 +1,13 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Engine } from "../engine";
-import { readConsent } from "../consent";
 import * as realApi from "./api";
 import { findCandidates, pickMoveOfYear } from "./brilliant";
 import {
   fetchYear as realFetchYear, WrappedInvalidUsername, WrappedNotFound, WrappedRateLimited,
   type GameRecord,
 } from "./fetch";
+import { track as trackEvent } from "./analytics";
 import { computeStats } from "./stats";
 import type { MoveOfYear, Platform, WrappedPayload, WrappedRecord } from "./types";
 
@@ -36,9 +36,7 @@ export interface WrappedDeps {
 }
 
 function trackWrappedError(kind: string): void {
-  if (typeof window === "undefined" || readConsent() !== "accepted") return;
-  const gtag = (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag;
-  if (typeof gtag === "function") gtag("event", "wrapped_error", { kind });
+  trackEvent("wrapped_error", { kind });
 }
 
 const defaultDeps: WrappedDeps = {
@@ -103,6 +101,7 @@ export function useWrapped(
 
     async function generate(d: WrappedDeps, prev: WrappedRecord | null) {
       setState("fetching");
+      trackEvent("wrapped_start");
       setProgress(EMPTY_PROGRESS);
       let games: GameRecord[];
       try {
@@ -157,6 +156,7 @@ export function useWrapped(
       setRecord(rec);
       setLinkSaved(saved);
       setState("ready");
+      trackEvent("wrapped_ready");
       if (rec.payload.move || rec.status === "complete") return;
 
       const cands = d.findCandidates(winGames);

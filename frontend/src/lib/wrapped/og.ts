@@ -22,14 +22,44 @@ export function ogText(
   username: string,
 ): { headline: string; sub: string } {
   if (!record) return { ...FALLBACK };
-  const games = record.payload?.totals?.games;
+  const raw = record.payload?.totals?.games;
   const name = username.replace(/[^A-Za-z0-9_-]/g, "");
-  if (typeof games !== "number" || !name) return { ...FALLBACK };
+  if (typeof raw !== "number" || !Number.isFinite(raw) || raw < 0 || !isValidUsername(name)) {
+    return { ...FALLBACK };
+  }
+  const games = Math.floor(raw);
   const p = record.payload.persona;
-  const band = p && BAND[p.band];
-  const style = p && STYLE[p.style];
+  const band = p && Object.hasOwn(BAND, p.band) ? BAND[p.band] : undefined;
+  const style = p && Object.hasOwn(STYLE, p.style) ? STYLE[p.style] : undefined;
   return {
-    headline: `@${name} · ${games.toLocaleString("en-US")} games in 2026`,
+    headline: `@${name} · ${games.toLocaleString("en-US")} ${games === 1 ? "game" : "games"} in 2026`,
     sub: band && style ? `The ${band} ${style}` : FALLBACK.sub,
   };
+}
+
+function backendBase(): string {
+  return (
+    process.env.BACKEND_URL ||
+    (process.env.NODE_ENV === "production" ? "http://api:8000" : "http://localhost:8000")
+  );
+}
+
+/** Server-side fetch of a Wrapped record straight from the backend (not the relative /api proxy). */
+export async function loadOgRecord(
+  platform: string,
+  username: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<WrappedRecord | null> {
+  try {
+    if (platform !== "chesscom" && platform !== "lichess") return null;
+    if (!isValidUsername(username)) return null;
+    const res = await fetchImpl(
+      `${backendBase()}/api/public/wrapped/${platform}/${encodeURIComponent(username.toLowerCase())}`,
+      { signal: AbortSignal.timeout(3000), next: { revalidate: 3600 } } as RequestInit,
+    );
+    if (res.status !== 200) return null;
+    return (await res.json()) as WrappedRecord;
+  } catch {
+    return null;
+  }
 }

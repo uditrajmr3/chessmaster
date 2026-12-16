@@ -14,8 +14,10 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const { locale, username } = await params;
   const name = decode(username);
   const t = await getTranslations({ locale, namespace: "wrapped" });
+  const title = USERNAME_RE.test(name) ? t("userMetaTitle", { username: name }) : t("metaOgTitle");
   return {
-    title: USERNAME_RE.test(name) ? t("userMetaTitle", { username: name }) : t("metaOgTitle"),
+    title,
+    openGraph: { title, description: t("metaOgDescription") },
     robots: { index: false, follow: true },
   };
 }

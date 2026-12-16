@@ -1,25 +1,13 @@
 import { ImageResponse } from "next/og";
-import { API_BASE } from "@/lib/api";
-import { isValidUsername, ogText } from "@/lib/wrapped/og";
-import type { WrappedRecord } from "@/lib/wrapped/types";
+import { loadOgRecord, ogText } from "@/lib/wrapped/og";
 
 export const alt = "ChessInt Wrapped 2026";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
+export const runtime = "nodejs";
 
-async function load(platform: string, username: string): Promise<WrappedRecord | null> {
-  try {
-    if (platform !== "chesscom" && platform !== "lichess") return null;
-    if (!isValidUsername(username)) return null;
-    const res = await fetch(
-      `${API_BASE}/public/wrapped/${platform}/${encodeURIComponent(username.toLowerCase())}`,
-      { signal: AbortSignal.timeout(3000), cache: "no-store" },
-    );
-    if (res.status !== 200) return null;
-    return (await res.json()) as WrappedRecord;
-  } catch {
-    return null;
-  }
+function decode(s: string): string {
+  try { return decodeURIComponent(s); } catch { return s; }
 }
 
 export default async function OpengraphImage({
@@ -27,9 +15,25 @@ export default async function OpengraphImage({
 }: {
   params: Promise<{ platform: string; username: string }>;
 }) {
-  const { platform, username } = await params;
-  const record = await load(platform, username);
+  const { platform, username: rawUsername } = await params;
+  const username = decode(rawUsername);
+  const record = await loadOgRecord(platform, username);
   const { headline, sub } = ogText(record, username);
+  try {
+    return renderCard(headline, sub);
+  } catch {
+    return new ImageResponse(
+      (
+        <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", background: "#080d14", color: "#f2efe9", fontSize: 64 }}>
+          ChessInt Wrapped 2026
+        </div>
+      ),
+      { ...size },
+    );
+  }
+}
+
+function renderCard(headline: string, sub: string) {
   return new ImageResponse(
     (
       <div

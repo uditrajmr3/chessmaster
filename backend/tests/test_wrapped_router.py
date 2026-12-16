@@ -231,3 +231,43 @@ def test_concurrent_overwrite_loses_race_409(client, db, monkeypatch):
 
     monkeypatch.setattr(wrapped_router, "_get_row", racing)
     assert client.put(URL, json=payload()).status_code == 409
+
+
+def test_move_put_loses_race_to_stats_overwrite_409(client, db, monkeypatch):
+    client.put(URL, json=payload())
+    age(db, 30)
+
+    async def verify_then_overwrite(platform, username, move):
+        # A stats refresh commits while the verifier is "on the network".
+        row = db.query(WrappedResult).one()
+        data = dict(row.payload)
+        data["totals"] = {**data["totals"], "games": 777}
+        row.payload = data
+        row.updated_at = datetime.utcnow()
+        db.commit()
+        return True
+
+    monkeypatch.setattr(wrapped_router, "verify_move", verify_then_overwrite)
+    assert client.put(MOVE_URL, json=move_body()).status_code == 409
+    body = client.get(URL).json()
+    assert body["payload"]["totals"]["games"] == 777
+    assert body["payload"]["move"] is None
+    assert body["status"] == "stats_only"
+
+
+def test_two_move_puts_second_409(client, db, monkeypatch):
+    client.put(URL, json=payload())
+
+    async def verify_then_rival(platform, username, move):
+        # A rival move PUT completes first, during our verification.
+        row = db.query(WrappedResult).one()
+        data = dict(row.payload)
+        data["move"] = move_body()
+        row.payload = data
+        row.status = "complete"
+        db.commit()
+        return True
+
+    monkeypatch.setattr(wrapped_router, "verify_move", verify_then_rival)
+    assert client.put(MOVE_URL, json=move_body()).status_code == 409
+    assert client.get(URL).json()["status"] == "complete"

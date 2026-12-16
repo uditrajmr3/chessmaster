@@ -165,6 +165,7 @@ async def put_move(
     if row.status == "complete":
         raise HTTPException(409, "This Wrapped already has a move.")
 
+    row_id, seen_at, seen_payload = row.id, row.updated_at, dict(row.payload or {})
     try:
         ok = await verify_move(platform, username_lc, body)
         err = None
@@ -178,15 +179,25 @@ async def put_move(
         )
         raise HTTPException(422, "Could not verify that move.")
 
-    data = dict(row.payload or {})
+    data = seen_payload
     data["move"] = body.model_dump(mode="json")
     # updated_at means "stats age" (it drives the 24h overwrite guard), so the
     # move write must not bump it: setting it explicitly also suppresses onupdate.
-    db.execute(
+    # Compare-and-swap: verify_move awaited over the network, so a stats overwrite
+    # or another move may have landed meanwhile. Match on the updated_at and status
+    # we read, else 409 and leave the newer row untouched.
+    res = db.execute(
         update(WrappedResult)
-        .where(WrappedResult.id == row.id)
-        .values(payload=data, status="complete", updated_at=row.updated_at)
+        .where(
+            WrappedResult.id == row_id,
+            WrappedResult.updated_at == seen_at,
+            WrappedResult.status != "complete",
+        )
+        .values(payload=data, status="complete", updated_at=seen_at)
         .execution_options(synchronize_session=False)
     )
+    if res.rowcount == 0:
+        db.rollback()
+        raise HTTPException(409, "This Wrapped changed while the move was being checked.")
     db.commit()
     return {"status": "complete"}

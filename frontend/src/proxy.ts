@@ -27,6 +27,7 @@ export const config = {
     "/chess-opponent-scout/:path*",
     "/learn/:path*",
     "/awards/:path*",
+    "/wrapped/:path*",
     "/privacy",
     "/data-sharing",
     "/terms",

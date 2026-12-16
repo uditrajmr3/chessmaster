@@ -2628,5 +2628,154 @@
     "back": "Back",
     "replay": "Replay",
     "play": "Play the move"
+  },
+  "wrapped": {
+    "metaTitle": "ChessInt Wrapped 2026: your chess year in review",
+    "metaDescription": "Type your Chess.com or Lichess username and get a free tap-through story of your 2026: games played, peak rating, openings, best win, boldest move and your chess persona.",
+    "metaOgTitle": "ChessInt Wrapped 2026",
+    "metaOgDescription": "Your chess year in ten taps. Free, no login. Chess.com and Lichess.",
+    "userMetaTitle": "@{username} · ChessInt Wrapped 2026",
+    "landing": {
+      "h1": "Your chess year, wrapped",
+      "sub": "Free. No login. Type your username and see your 2026 in ten taps.",
+      "usernameLabel": "Your username",
+      "usernamePlaceholder": "e.g. hikaru",
+      "platformLabel": "Platform",
+      "chesscom": "Chess.com",
+      "lichess": "Lichess",
+      "submit": "Show my Wrapped",
+      "invalid": "Usernames use letters, numbers, - and _ (2 to 50 characters).",
+      "note": "We only read your public games. Nothing to sign up for."
+    },
+    "header": {
+      "title": "@{username} · ChessInt Wrapped 2026",
+      "refresh": "Refresh with latest games",
+      "linkNotSaved": "Link not saved — try again later"
+    },
+    "nav": {
+      "region": "ChessInt Wrapped story",
+      "prev": "Previous slide",
+      "next": "Next slide",
+      "progress": "Slide {n} of {total}"
+    },
+    "loading": {
+      "fetching": "Fetching your 2026 games… {n}",
+      "hunting": "Hunting for your boldest sacrifice… {done}/{total}",
+      "wait": "Big years take a little longer. Keep this tab open."
+    },
+    "s1": {
+      "kicker": "Your year",
+      "played": "You played {games} games",
+      "record": "You won {wins}, lost {losses} and drew {draws}.",
+      "winPct": "{pct}% wins",
+      "perDay": "That is {perDay} games a day."
+    },
+    "s2": {
+      "kicker": "Your peak",
+      "peak": "You peaked at {rating}",
+      "where": "in {timeClass} on {date}",
+      "streak": "Your longest win streak: {streak}"
+    },
+    "timeClass": {
+      "bullet": "bullet",
+      "blitz": "blitz",
+      "rapid": "rapid",
+      "classical": "classical",
+      "daily": "daily"
+    },
+    "s3": {
+      "kicker": "Your openings",
+      "white": "With White you lean on",
+      "black": "With Black you lean on",
+      "stats": "{games} games · {pct}% wins"
+    },
+    "s4": {
+      "kicker": "Your clock",
+      "band": {
+        "midnight": "You are a midnight player",
+        "sunrise": "You are an early-bird player",
+        "daylight": "You are a daytime player",
+        "primetime": "You are a prime-time player"
+      },
+      "afterMidnight": "{pct}% of your games were played after midnight.",
+      "bestHour": "You win most often around {hour}."
+    },
+    "s5": {
+      "kicker": "Your best win",
+      "withGap": "You beat {opponent} ({rating}), {gap} points above you.",
+      "plain": "You beat {opponent} ({rating}).",
+      "view": "View the game"
+    },
+    "s6": {
+      "kicker": "Your nemesis",
+      "line": "{opponent} beat you {losses} times.",
+      "sub": "Time for a rematch."
+    },
+    "s7": {
+      "kicker": "Move of the year",
+      "brilliantKicker": "Brilliant move",
+      "line": "You played {san} against {opponent}.",
+      "onDate": "{date}",
+      "bestWinLine": "Your best win ended like this, against {opponent}.",
+      "none": "No standout move this year. Next year then.",
+      "boardLabel": "Chess position"
+    },
+    "s8": {
+      "kicker": "Your persona",
+      "playsLike": "You play like {champion}"
+    },
+    "persona": {
+      "title": {
+        "midnight_sacrificer": "The Midnight Sacrificer",
+        "midnight_grinder": "The Midnight Grinder",
+        "midnight_speedster": "The Midnight Speedster",
+        "midnight_fortress": "The Midnight Fortress",
+        "midnight_allrounder": "The Midnight Allrounder",
+        "sunrise_sacrificer": "The Sunrise Sacrificer",
+        "sunrise_grinder": "The Sunrise Grinder",
+        "sunrise_speedster": "The Sunrise Speedster",
+        "sunrise_fortress": "The Sunrise Fortress",
+        "sunrise_allrounder": "The Sunrise Allrounder",
+        "daylight_sacrificer": "The Daylight Sacrificer",
+        "daylight_grinder": "The Daylight Grinder",
+        "daylight_speedster": "The Daylight Speedster",
+        "daylight_fortress": "The Daylight Fortress",
+        "daylight_allrounder": "The Daylight Allrounder",
+        "primetime_sacrificer": "The Primetime Sacrificer",
+        "primetime_grinder": "The Primetime Grinder",
+        "primetime_speedster": "The Primetime Speedster",
+        "primetime_fortress": "The Primetime Fortress",
+        "primetime_allrounder": "The Primetime Allrounder"
+      },
+      "slogan": {
+        "sacrificer": "Material is temporary. Checkmate is forever.",
+        "grinder": "Every long game ends in a slow victory.",
+        "speedster": "Blink once and your flag is still up.",
+        "fortress": "You never break. They simply give up.",
+        "allrounder": "Whatever the position, you find a way."
+      }
+    },
+    "s9": {
+      "kicker": "Share your year",
+      "headline": "Share your Wrapped",
+      "tag": "Tag @vaani.checkmate when you post it.",
+      "follow": "Follow @vaani.checkmate",
+      "signup": "See why you lost — free analysis"
+    },
+    "state": {
+      "notfoundTitle": "We found no 2026 games for @{username}",
+      "notfoundBody": "Check the spelling, or try the other platform.",
+      "tryOther": "Try {platform}",
+      "invalidTitle": "That username does not look right",
+      "invalidBody": "Usernames use letters, numbers, - and _.",
+      "limitedTitle": "Too many people are checking right now",
+      "limitedBody": "Give it a minute, then try again.",
+      "blockedTitle": "This Wrapped is not available",
+      "blockedBody": "The owner asked for it to be hidden.",
+      "errorTitle": "Something went wrong on our side",
+      "errorBody": "Please try again in a moment.",
+      "retry": "Try again",
+      "home": "Make your own Wrapped"
+    }
   }
 }

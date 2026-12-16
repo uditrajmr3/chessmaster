@@ -29,6 +29,7 @@ export const PUBLIC_PATHS = [
   "/chess-opponent-scout",
   "/learn",
   "/awards",
+  "/wrapped",
 ];
 
 // "/hi/about" -> "/about", "/hi" -> "/", "/en" -> "/", "/about" -> "/about".

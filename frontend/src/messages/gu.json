@@ -2654,7 +2654,7 @@
     "metaOgDescription": "તમારું ચેસનું વર્ષ, દસ ટૅપમાં. મફત, લૉગિન વગર. Chess.com અને Lichess.",
     "userMetaTitle": "@{username} · ChessInt Wrapped 2026",
     "landing": {
-      "h1": "તમારું ચેસનું વર્ષ, Wrappedમાં",
+      "h1": "તમારું ચેસનું વર્ષ, Wrapped સ્ટાઇલમાં",
       "sub": "મફત. લૉગિન વગર. તમારું યુઝરનેમ લખો અને દસ ટૅપમાં તમારું 2026 જુઓ.",
       "usernameLabel": "તમારું યુઝરનેમ",
       "usernamePlaceholder": "જેમ કે hikaru",
@@ -2662,12 +2662,12 @@
       "chesscom": "Chess.com",
       "lichess": "Lichess",
       "submit": "મારું Wrapped બતાવો",
-      "invalid": "યુઝરનેમમાં અક્ષરો, અંકો, - અને _ ચાલે છે (2 થી 50 અક્ષર).",
+      "invalid": "યુઝરનેમમાં અક્ષરો, અંકો, - અને _ ચાલે છે (2 થી 50 કૅરેક્ટર).",
       "note": "અમે ફક્ત તમારી જાહેર રમતો વાંચીએ છીએ. સાઇન અપ કરવાની જરૂર નથી."
     },
     "header": {
       "title": "@{username} · ChessInt Wrapped 2026",
-      "refresh": "નવીનતમ રમતો સાથે રિફ્રેશ કરો",
+      "refresh": "તાજી રમતો સાથે રિફ્રેશ કરો",
       "linkNotSaved": "લિંક સેવ થઈ નથી — થોડી વાર પછી ફરી પ્રયાસ કરો"
     },
     "nav": {
@@ -2692,9 +2692,9 @@
     },
     "s2": {
       "kicker": "તમારું શિખર",
-      "peak": "તમારું સર્વોચ્ચ રેટિંગ રહ્યું {rating}",
+      "peak": "તમે {rating} સુધી પહોંચ્યા",
       "where": "{timeClass}માં, {date}ના રોજ",
-      "streak": "તમારી સૌથી લાંબી જીતની શ્રેણી: {streak}"
+      "streak": "તમારો સૌથી લાંબો જીતનો સિલસિલો: {streak}"
     },
     "timeClass": {
       "bullet": "બુલેટ",
@@ -2722,14 +2722,14 @@
     },
     "s5": {
       "kicker": "તમારી સૌથી શાનદાર જીત",
-      "withGap": "તમે {opponent} ({rating}) ને હરાવ્યા, જે તમારાથી {gap} પોઈન્ટ ઉપર હતા.",
-      "plain": "તમે {opponent} ({rating}) ને હરાવ્યા.",
+      "withGap": "તમે {opponent} ({rating})ને હરાવ્યા, જે તમારાથી {gap} પોઈન્ટ ઉપર હતા.",
+      "plain": "તમે {opponent} ({rating})ને હરાવ્યા.",
       "view": "રમત જુઓ"
     },
     "s6": {
       "kicker": "તમારો કટ્ટર હરીફ",
-      "line": "{opponent} એ તમને {losses} વાર હરાવ્યા.",
-      "sub": "હવે બદલો લેવાનો સમય છે."
+      "line": "{opponent}એ તમને {losses} વાર હરાવ્યા.",
+      "sub": "હવે બદલો લેવાનો વારો છે."
     },
     "s7": {
       "kicker": "વર્ષની શ્રેષ્ઠ ચાલ",
@@ -2746,31 +2746,31 @@
     },
     "persona": {
       "title": {
-        "midnight_sacrificer": "મધરાતના બલિદાની",
-        "midnight_grinder": "મધરાતના અડગ ઝઝૂમનાર",
-        "midnight_speedster": "મધરાતના ઝડપી ખેલાડી",
-        "midnight_fortress": "મધરાતના અભેદ્ય કિલ્લો",
-        "midnight_allrounder": "મધરાતના સર્વગુણસંપન્ન",
-        "sunrise_sacrificer": "સવારના બલિદાની",
-        "sunrise_grinder": "સવારના અડગ ઝઝૂમનાર",
-        "sunrise_speedster": "સવારના ઝડપી ખેલાડી",
-        "sunrise_fortress": "સવારના અભેદ્ય કિલ્લો",
-        "sunrise_allrounder": "સવારના સર્વગુણસંપન્ન",
-        "daylight_sacrificer": "દિવસના બલિદાની",
-        "daylight_grinder": "દિવસના અડગ ઝઝૂમનાર",
-        "daylight_speedster": "દિવસના ઝડપી ખેલાડી",
-        "daylight_fortress": "દિવસના અભેદ્ય કિલ્લો",
-        "daylight_allrounder": "દિવસના સર્વગુણસંપન્ન",
-        "primetime_sacrificer": "પ્રાઇમ-ટાઇમના બલિદાની",
-        "primetime_grinder": "પ્રાઇમ-ટાઇમના અડગ ઝઝૂમનાર",
-        "primetime_speedster": "પ્રાઇમ-ટાઇમના ઝડપી ખેલાડી",
-        "primetime_fortress": "પ્રાઇમ-ટાઇમના અભેદ્ય કિલ્લો",
-        "primetime_allrounder": "પ્રાઇમ-ટાઇમના સર્વગુણસંપન્ન"
+        "midnight_sacrificer": "મધરાતનો જાંબાઝ",
+        "midnight_grinder": "મધરાતનો લડવૈયો",
+        "midnight_speedster": "મધરાતનું તોફાન",
+        "midnight_fortress": "મધરાતનો અભેદ્ય કિલ્લો",
+        "midnight_allrounder": "મધરાતનો ઓલરાઉન્ડર",
+        "sunrise_sacrificer": "સવારનો જાંબાઝ",
+        "sunrise_grinder": "સવારનો લડવૈયો",
+        "sunrise_speedster": "સવારનું તોફાન",
+        "sunrise_fortress": "સવારનો અભેદ્ય કિલ્લો",
+        "sunrise_allrounder": "સવારનો ઓલરાઉન્ડર",
+        "daylight_sacrificer": "દિવસનો જાંબાઝ",
+        "daylight_grinder": "દિવસનો લડવૈયો",
+        "daylight_speedster": "દિવસનું તોફાન",
+        "daylight_fortress": "દિવસનો અભેદ્ય કિલ્લો",
+        "daylight_allrounder": "દિવસનો ઓલરાઉન્ડર",
+        "primetime_sacrificer": "પ્રાઇમ-ટાઇમનો જાંબાઝ",
+        "primetime_grinder": "પ્રાઇમ-ટાઇમનો લડવૈયો",
+        "primetime_speedster": "પ્રાઇમ-ટાઇમનું તોફાન",
+        "primetime_fortress": "પ્રાઇમ-ટાઇમનો અભેદ્ય કિલ્લો",
+        "primetime_allrounder": "પ્રાઇમ-ટાઇમનો ઓલરાઉન્ડર"
       },
       "slogan": {
         "sacrificer": "મોહરાં અસ્થાયી છે. માત હંમેશ માટે છે.",
         "grinder": "દરેક લાંબી રમતનો અંત ધીમી જીતમાં આવે છે.",
-        "speedster": "તમે પલક ઝબકાવો, તોય તમારો ઝંડો ઊભો રહે છે.",
+        "speedster": "તમે પલક ઝબકાવો, તોય તમારો ફ્લેગ ઊભો રહે છે.",
         "fortress": "તમે ક્યારેય તૂટતા નથી. સામેવાળા બસ હાર માની લે છે.",
         "allrounder": "સ્થિતિ ગમે તે હોય, તમે રસ્તો કાઢી લો છો."
       }
@@ -2800,9 +2800,9 @@
       "limitedTitle": "હાલમાં ઘણા લોકો તપાસ કરી રહ્યા છે",
       "limitedBody": "એક મિનિટ રાહ જુઓ, પછી ફરી પ્રયાસ કરો.",
       "blockedTitle": "આ Wrapped ઉપલબ્ધ નથી",
-      "blockedBody": "માલિકે તેને છુપાવવા કહ્યું છે.",
+      "blockedBody": "આ ખેલાડીએ તેને છુપાવવા કહ્યું છે.",
       "errorTitle": "અમારી તરફ કંઈક ગડબડ થઈ",
-      "errorBody": "કૃપા કરીને થોડી વારમાં ફરી પ્રયાસ કરો.",
+      "errorBody": "થોડી વારમાં ફરી પ્રયાસ કરો.",
       "retry": "ફરી પ્રયાસ કરો",
       "home": "તમારું પોતાનું Wrapped બનાવો"
     }

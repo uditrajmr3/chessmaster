@@ -2654,7 +2654,7 @@
     "metaOgDescription": "आपका शतरंज का साल, दस टैप में। मुफ़्त, बिना लॉगिन। Chess.com और Lichess।",
     "userMetaTitle": "@{username} · ChessInt Wrapped 2026",
     "landing": {
-      "h1": "आपका शतरंज का साल, Wrapped में",
+      "h1": "आपका शतरंज का साल, Wrapped स्टाइल में",
       "sub": "मुफ़्त। बिना लॉगिन। अपना यूज़रनेम डालें और दस टैप में अपना 2026 देखें।",
       "usernameLabel": "आपका यूज़रनेम",
       "usernamePlaceholder": "जैसे hikaru",
@@ -2662,12 +2662,12 @@
       "chesscom": "Chess.com",
       "lichess": "Lichess",
       "submit": "मेरा Wrapped दिखाएँ",
-      "invalid": "यूज़रनेम में अक्षर, अंक, - और _ चलते हैं (2 से 50 वर्ण)।",
+      "invalid": "यूज़रनेम में अक्षर, अंक, - और _ चलते हैं (2 से 50 कैरेक्टर)।",
       "note": "हम सिर्फ़ आपके सार्वजनिक खेल पढ़ते हैं। साइन अप करने की ज़रूरत नहीं।"
     },
     "header": {
       "title": "@{username} · ChessInt Wrapped 2026",
-      "refresh": "नवीनतम खेलों के साथ रीफ़्रेश करें",
+      "refresh": "ताज़ा खेलों के साथ रीफ़्रेश करें",
       "linkNotSaved": "लिंक सेव नहीं हुआ — बाद में फिर कोशिश करें"
     },
     "nav": {
@@ -2677,8 +2677,8 @@
       "progress": "स्लाइड {n} / {total}"
     },
     "loading": {
-      "fetching": "आपके 2026 के खेल लाए जा रहे हैं… {n}",
-      "hunting": "आपका सबसे साहसी बलिदान खोजा जा रहा है… {done}/{total}",
+      "fetching": "आपके 2026 के खेल ला रहे हैं… {n}",
+      "hunting": "आपका सबसे साहसी बलिदान ढूँढ रहे हैं… {done}/{total}",
       "wait": "बड़े साल में थोड़ा ज़्यादा समय लगता है। यह टैब खुला रखें।",
       "eta": "लगभग {n} मिनट बाकी",
       "etaSoon": "एक मिनट से भी कम बाकी"
@@ -2692,9 +2692,9 @@
     },
     "s2": {
       "kicker": "आपका शिखर",
-      "peak": "आपकी सर्वोच्च रेटिंग रही {rating}",
+      "peak": "आप {rating} तक पहुँचे",
       "where": "{timeClass} में, {date} को",
-      "streak": "आपकी सबसे लंबी जीत की लकीर: {streak}"
+      "streak": "आपका सबसे लंबा जीत का सिलसिला: {streak}"
     },
     "timeClass": {
       "bullet": "बुलेट",
@@ -2729,14 +2729,14 @@
     "s6": {
       "kicker": "आपका जानी दुश्मन",
       "line": "{opponent} ने आपको {losses} बार हराया।",
-      "sub": "अब बदला लेने का समय है।"
+      "sub": "अब बदला तो बनता है।"
     },
     "s7": {
       "kicker": "साल की सर्वश्रेष्ठ चाल",
       "brilliantKicker": "शानदार चाल",
-      "line": "आपने {opponent} के विरुद्ध {san} खेला।",
+      "line": "आपने {opponent} के खिलाफ़ {san} खेला।",
       "onDate": "{date}",
-      "bestWinLine": "आपकी सबसे शानदार जीत {opponent} के विरुद्ध ऐसे खत्म हुई।",
+      "bestWinLine": "आपकी सबसे शानदार जीत {opponent} के खिलाफ़ ऐसे ख़त्म हुई।",
       "none": "इस साल कोई ख़ास चाल नहीं रही। तो अगले साल सही।",
       "boardLabel": "शतरंज की स्थिति"
     },
@@ -2746,44 +2746,44 @@
     },
     "persona": {
       "title": {
-        "midnight_sacrificer": "आधी रात का बलिदानी",
-        "midnight_grinder": "आधी रात का डटकर जूझने वाला",
-        "midnight_speedster": "आधी रात का तेज़ रफ़्तार खिलाड़ी",
+        "midnight_sacrificer": "आधी रात का जाँबाज़",
+        "midnight_grinder": "आधी रात का जुझारू",
+        "midnight_speedster": "आधी रात का तूफ़ान",
         "midnight_fortress": "आधी रात का अभेद्य किला",
         "midnight_allrounder": "आधी रात का हरफ़नमौला",
-        "sunrise_sacrificer": "सुबह का बलिदानी",
-        "sunrise_grinder": "सुबह का डटकर जूझने वाला",
-        "sunrise_speedster": "सुबह का तेज़ रफ़्तार खिलाड़ी",
+        "sunrise_sacrificer": "सुबह का जाँबाज़",
+        "sunrise_grinder": "सुबह का जुझारू",
+        "sunrise_speedster": "सुबह का तूफ़ान",
         "sunrise_fortress": "सुबह का अभेद्य किला",
         "sunrise_allrounder": "सुबह का हरफ़नमौला",
-        "daylight_sacrificer": "दिन का बलिदानी",
-        "daylight_grinder": "दिन का डटकर जूझने वाला",
-        "daylight_speedster": "दिन का तेज़ रफ़्तार खिलाड़ी",
+        "daylight_sacrificer": "दिन का जाँबाज़",
+        "daylight_grinder": "दिन का जुझारू",
+        "daylight_speedster": "दिन का तूफ़ान",
         "daylight_fortress": "दिन का अभेद्य किला",
         "daylight_allrounder": "दिन का हरफ़नमौला",
-        "primetime_sacrificer": "प्राइम-टाइम का बलिदानी",
-        "primetime_grinder": "प्राइम-टाइम का डटकर जूझने वाला",
-        "primetime_speedster": "प्राइम-टाइम का तेज़ रफ़्तार खिलाड़ी",
+        "primetime_sacrificer": "प्राइम-टाइम का जाँबाज़",
+        "primetime_grinder": "प्राइम-टाइम का जुझारू",
+        "primetime_speedster": "प्राइम-टाइम का तूफ़ान",
         "primetime_fortress": "प्राइम-टाइम का अभेद्य किला",
         "primetime_allrounder": "प्राइम-टाइम का हरफ़नमौला"
       },
       "slogan": {
         "sacrificer": "मोहरे अस्थायी हैं। मात हमेशा के लिए है।",
         "grinder": "हर लंबे खेल का अंत एक धीमी जीत में होता है।",
-        "speedster": "आप पलक झपकाएँ, तब भी आपका झंडा खड़ा रहता है।",
+        "speedster": "आप पलक झपकाएँ, फिर भी आपका फ़्लैग खड़ा रहता है।",
         "fortress": "आप कभी नहीं टूटते। सामने वाले बस हार मान लेते हैं।",
         "allrounder": "स्थिति कोई भी हो, आप राह निकाल लेते हैं।"
       }
     },
     "s9": {
-      "kicker": "अपना साल साझा करें",
-      "headline": "अपना Wrapped साझा करें",
+      "kicker": "अपना साल शेयर करें",
+      "headline": "अपना Wrapped शेयर करें",
       "tag": "पोस्ट करते समय @vaani.checkmate को टैग करें।",
       "follow": "@vaani.checkmate को फ़ॉलो करें",
       "signup": "जानें आप क्यों हारे — मुफ़्त विश्लेषण",
       "downloadAll": "सभी कार्ड डाउनलोड करें",
       "downloadOne": "कार्ड {n} डाउनलोड करें",
-      "share": "मेरा Wrapped लिंक साझा करें",
+      "share": "मेरा Wrapped लिंक शेयर करें",
       "longPress": "इमेज सेव करने के लिए उसे देर तक दबाए रखें",
       "longPressAll": "सेव करने के लिए हर कार्ड को देर तक दबाए रखें",
       "overlayLabel": "आपके Wrapped कार्ड",
@@ -2800,9 +2800,9 @@
       "limitedTitle": "अभी बहुत लोग जाँच रहे हैं",
       "limitedBody": "एक मिनट रुकें, फिर दोबारा कोशिश करें।",
       "blockedTitle": "यह Wrapped उपलब्ध नहीं है",
-      "blockedBody": "मालिक ने इसे छिपाने को कहा है।",
+      "blockedBody": "इस खिलाड़ी ने इसे छिपाने को कहा है।",
       "errorTitle": "हमारी तरफ़ कुछ गड़बड़ हो गई",
-      "errorBody": "कृपया थोड़ी देर में फिर कोशिश करें।",
+      "errorBody": "थोड़ी देर में फिर कोशिश करें।",
       "retry": "फिर कोशिश करें",
       "home": "अपना Wrapped बनाएँ"
     }

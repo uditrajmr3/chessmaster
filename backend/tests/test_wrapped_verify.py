@@ -1,3 +1,4 @@
+import asyncio
 import json
 from pathlib import Path
 
@@ -111,10 +112,14 @@ async def test_timeout_false():
 
 
 async def test_oversize_body_false():
+    # A valid, otherwise-verifiable PGN padded past the 10 MB cap by a comment.
+    pgn = (FX / "lichess_game.pgn").read_text().replace("1. e4 e5", "1. e4 {" + "x" * (11 * 1024 * 1024) + "} e5")
+    data = pgn.encode()
+
     class Big(httpx.AsyncByteStream):
         async def __aiter__(self):
-            for _ in range(11):
-                yield b"x" * (1024 * 1024)
+            for k in range(0, len(data), 1024 * 1024):
+                yield data[k:k + 1024 * 1024]
 
     async with client(lambda r: httpx.Response(200, stream=Big())) as c:
         assert await verify_move("lichess", "Alice_W", mv(), c) is False
@@ -135,12 +140,19 @@ async def test_unknown_platform_false():
 
 
 async def test_black_user_win_true():
-    pgn = (FX / "lichess_game.pgn").read_text().replace("1-0", "0-1").replace(
-        '[White "Alice_W"]', '[White "Zed"]').replace('[Black "BobBlack"]', '[Black "Alice_W"]')
-    pgn = pgn.replace("4. Qxf7# 0-1", "4. Qxf7# 0-1")
-    fen = "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3"
+    pgn = (
+        '[White "Zed"]\n[Black "Alice_W"]\n[Result "0-1"]\n\n'
+        "1. f3 e5 2. g4 Qh4# 0-1\n"
+    )
+    fen = "rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq - 0 2"
     async with client(lichess_handler(text=pgn)) as c:
-        assert await verify_move("lichess", "alice_w", mv(ply=5, san="Nf6", fenBefore=fen), c) is True
+        assert await verify_move("lichess", "alice_w", mv(ply=3, san="Qh4#", fenBefore=fen), c) is True
+
+
+async def test_lichess_id_trailing_newline_false():
+    bad = mv().model_copy(update={"gameRef": "abcd1234\n"})  # bypasses model validators
+    async with client(lambda r: pytest.fail("no fetch")) as c:
+        assert await verify_move("lichess", "Alice_W", bad, c) is False
 
 
 async def test_redirect_false():
@@ -151,15 +163,15 @@ async def test_redirect_false():
 
 
 async def test_slow_drip_total_deadline_false(monkeypatch):
-    import asyncio
     from app.services import wrapped_verify
     monkeypatch.setattr(wrapped_verify, "TIMEOUT", 0.2)
+    data = (FX / "lichess_game.pgn").read_bytes()
 
     class Drip(httpx.AsyncByteStream):
         async def __aiter__(self):
-            for _ in range(20):
+            for k in range(0, len(data), 40):
                 await asyncio.sleep(0.05)
-                yield b"x"
+                yield data[k:k + 40]
 
     async with client(lambda r: httpx.Response(200, stream=Drip())) as c:
         assert await verify_move("lichess", "Alice_W", mv(), c) is False

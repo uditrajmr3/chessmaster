@@ -2661,7 +2661,9 @@
     "loading": {
       "fetching": "Fetching your 2026 games… {n}",
       "hunting": "Hunting for your boldest sacrifice… {done}/{total}",
-      "wait": "Big years take a little longer. Keep this tab open."
+      "wait": "Big years take a little longer. Keep this tab open.",
+      "eta": "About {n} min left",
+      "etaSoon": "Less than a minute left"
     },
     "s1": {
       "kicker": "Your year",

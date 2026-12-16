@@ -90,6 +90,63 @@ describe("Story", () => {
   });
 });
 
+describe("Story navigation and loading", () => {
+  it("shows the Lichess wait estimate only when etaSeconds is given", () => {
+    const { rerender } = render(
+      <Story platform="lichess" username="alice" progress={{ games: 10, engineDone: 0, engineTotal: 0, etaSeconds: 130 }} />,
+    );
+    expect(screen.getByText("About 3 min left")).toBeInTheDocument();
+    rerender(<Story platform="lichess" username="alice" progress={{ games: 10, engineDone: 0, engineTotal: 0, etaSeconds: 20 }} />);
+    expect(screen.getByText("Less than a minute left")).toBeInTheDocument();
+    rerender(<Story platform="lichess" username="alice" progress={{ games: 10, engineDone: 0, engineTotal: 0 }} />);
+    expect(screen.queryByText(/min left|Less than a minute/)).not.toBeInTheDocument();
+  });
+
+  function rectOf(el: HTMLElement) {
+    el.getBoundingClientRect = () => ({ left: 0, width: 200, right: 200, top: 0, bottom: 400, height: 400, x: 0, y: 0, toJSON() {} }) as DOMRect;
+  }
+
+  it("clicking the right half advances, the left half goes back, and links do not navigate", () => {
+    const onSlideView = jest.fn();
+    render(<Story record={rec(payload())} platform="lichess" username="alice" onSlideView={onSlideView} shareSlot={<a href="#x">dl</a>} />);
+    const body = screen.getByRole("group", { name: /Slide/ });
+    rectOf(body);
+    fireEvent.click(body, { clientX: 150 });
+    expect(onSlideView).toHaveBeenLastCalledWith(2);
+    fireEvent.click(body, { clientX: 20 });
+    expect(onSlideView).toHaveBeenLastCalledWith(1);
+    const calls = onSlideView.mock.calls.length;
+    const link = document.createElement("a");
+    link.href = "#y";
+    body.appendChild(link);
+    fireEvent.click(link, { clientX: 150 });
+    expect(onSlideView.mock.calls.length).toBe(calls);
+  });
+
+  it("ignores the click that ends a scroll gesture", () => {
+    const onSlideView = jest.fn();
+    render(<Story record={rec(payload())} platform="lichess" username="alice" onSlideView={onSlideView} />);
+    const body = screen.getByRole("group", { name: /Slide/ });
+    rectOf(body);
+    fireEvent.touchStart(body, { touches: [{ clientX: 150, clientY: 300 }] });
+    fireEvent.touchEnd(body, { changedTouches: [{ clientX: 150, clientY: 200 }] });
+    fireEvent.click(body, { clientX: 150 });
+    expect(onSlideView).toHaveBeenLastCalledWith(1);
+  });
+
+  it("removes the keydown listener on unmount", () => {
+    const add = jest.spyOn(window, "addEventListener");
+    const remove = jest.spyOn(window, "removeEventListener");
+    const { unmount } = render(<Story record={rec(payload())} platform="lichess" username="alice" />);
+    const added = add.mock.calls.filter((c) => c[0] === "keydown").map((c) => c[1]);
+    expect(added.length).toBeGreaterThan(0);
+    unmount();
+    const removed = remove.mock.calls.filter((c) => c[0] === "keydown").map((c) => c[1]);
+    for (const fn of added) expect(removed).toContain(fn);
+    add.mockRestore(); remove.mockRestore();
+  });
+});
+
 describe("per-user page metadata", () => {
   it("is noindex, follow", async () => {
     const md = await generateMetadata({

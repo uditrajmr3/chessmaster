@@ -56,6 +56,13 @@ export function LoadingSlide({ progress, engineRunning }: { progress: WrappedPro
         </div>
       )}
       <p className={subCls}>{t("loading.wait")}</p>
+      {progress.etaSeconds != null && (
+        <p className={subCls}>
+          {progress.etaSeconds < 60
+            ? t("loading.etaSoon")
+            : t("loading.eta", { n: Math.ceil(progress.etaSeconds / 60) })}
+        </p>
+      )}
     </div>
   );
 }

@@ -10,6 +10,7 @@ import { visibleSlides } from "./slides/visible";
 export { visibleSlides };
 
 const SWIPE_PX = 50;
+const TAP_SLOP_PX = 10;
 const NO_PROGRESS: WrappedProgress = { games: 0, engineDone: 0, engineTotal: 0 };
 
 export interface StoryProps {
@@ -69,7 +70,7 @@ export default function Story({
     function onKey(e: KeyboardEvent) {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
       const el = e.target as HTMLElement | null;
-      if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return;
+      if (el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable || el.getAttribute?.("contenteditable") === "true")) return;
       if (e.key === "ArrowRight") go(1);
       else if (e.key === "ArrowLeft") go(-1);
     }
@@ -77,15 +78,31 @@ export default function Story({
     return () => window.removeEventListener("keydown", onKey);
   }, [go]);
 
-  const touchX = useRef<number | null>(null);
-  const onTouchStart = (e: React.TouchEvent) => { touchX.current = e.touches[0]?.clientX ?? null; };
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  // Set when a touch turned into a swipe or scroll, so the click that follows
+  // is not read as a tap-to-navigate.
+  const suppressClick = useRef(false);
+  const onTouchStart = (e: React.TouchEvent) => {
+    const t0 = e.touches[0];
+    touch.current = t0 ? { x: t0.clientX, y: t0.clientY } : null;
+    suppressClick.current = false;
+  };
   const onTouchEnd = (e: React.TouchEvent) => {
-    const x0 = touchX.current;
-    touchX.current = null;
-    const x1 = e.changedTouches[0]?.clientX;
-    if (x0 == null || x1 == null) return;
-    if (x1 - x0 <= -SWIPE_PX) go(1);
-    else if (x0 - x1 <= -SWIPE_PX) go(-1);
+    const start = touch.current;
+    touch.current = null;
+    const t1 = e.changedTouches[0];
+    if (!start || !t1) return;
+    const dx = t1.clientX - start.x;
+    const dy = t1.clientY - start.y;
+    if (Math.abs(dx) > TAP_SLOP_PX || Math.abs(dy) > TAP_SLOP_PX) suppressClick.current = true;
+    if (dx <= -SWIPE_PX) go(1);
+    else if (dx >= SWIPE_PX) go(-1);
+  };
+  const onBodyClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (suppressClick.current) { suppressClick.current = false; return; }
+    if ((e.target as HTMLElement).closest("a, button, input, select, textarea, label, [role='button']")) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    go(e.clientX - rect.left < rect.width / 2 ? -1 : 1);
   };
 
   const ctx = payload
@@ -120,16 +137,21 @@ export default function Story({
 
       <div className="relative min-h-0 flex-1" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
         <button type="button" aria-label={t("nav.prev")} aria-disabled={idx <= 0} onClick={() => go(-1)}
-          className="absolute inset-y-0 left-0 z-0 w-1/2 cursor-w-resize focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#dfa868]" />
+          className="sr-only focus-visible:not-sr-only focus-visible:absolute focus-visible:left-2 focus-visible:top-2 focus-visible:z-20 focus-visible:rounded-md focus-visible:bg-black/80 focus-visible:px-2 focus-visible:py-1 focus-visible:text-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#dfa868]">
+          {t("nav.prev")}
+        </button>
         <button type="button" aria-label={t("nav.next")} aria-disabled={idx >= slides.length - 1} onClick={() => go(1)}
-          className="absolute inset-y-0 right-0 z-0 w-1/2 cursor-e-resize focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#dfa868]" />
+          className="sr-only focus-visible:not-sr-only focus-visible:absolute focus-visible:right-2 focus-visible:top-2 focus-visible:z-20 focus-visible:rounded-md focus-visible:bg-black/80 focus-visible:px-2 focus-visible:py-1 focus-visible:text-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#dfa868]">
+          {t("nav.next")}
+        </button>
         <div
           ref={bodyRef}
           tabIndex={-1}
           role="group"
           aria-roledescription="slide"
           aria-label={t("nav.progress", { n: idx + 1, total: slides.length })}
-          className="pointer-events-none relative z-10 flex h-full flex-col justify-center overflow-y-auto px-6 py-6 outline-none"
+          onClick={onBodyClick}
+          className="relative z-10 flex h-full flex-col justify-center overflow-y-auto px-6 py-6 outline-none"
         >
           <div key={current} className="motion-safe:transition-opacity motion-safe:duration-300 motion-safe:starting:opacity-0">
             {ctx

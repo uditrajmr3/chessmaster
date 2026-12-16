@@ -17,6 +17,7 @@ from ..database import get_db
 from ..models import AwardScan
 from ..services.awards.ratelimit import SlidingWindowLimiter
 from ..services.awards.scanner import PlayerNotFound, UpstreamError, run_scan
+from ..services.client_ip import client_ip
 
 router = APIRouter(prefix="/awards", tags=["awards"])
 
@@ -28,11 +29,6 @@ CACHE_TTL = timedelta(hours=6)
 class ScanRequest(BaseModel):
     platform: str = Field(default="chesscom", pattern="^(chesscom)$")
     username: str = Field(pattern=r"^[A-Za-z0-9_-]{3,25}$")
-
-
-def _client_ip(request: Request) -> str:
-    fwd = request.headers.get("x-forwarded-for")
-    return fwd.split(",")[0].strip() if fwd else (request.client.host if request.client else "unknown")
 
 
 @router.post("/scan", status_code=202)
@@ -58,7 +54,7 @@ async def start_scan(body: ScanRequest, request: Request, db=Depends(get_db)):
         }
         return {"job_id": job_id, "cached": True}
 
-    if not _limiter.allow(_client_ip(request)):
+    if not _limiter.allow(client_ip(request)):
         raise HTTPException(429, "Too many scans from this address. Try again later.")
 
     job_id = str(uuid.uuid4())

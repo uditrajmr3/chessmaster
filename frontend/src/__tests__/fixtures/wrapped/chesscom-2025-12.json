@@ -1,0 +1,4 @@
+{"games":[
+{"url":"https://www.chess.com/game/live/200000001","pgn":"[Event \"Live Chess\"]\n\n1. e4 e5 2. Nf3 Nc6 1-0","end_time":1767207600,"rated":true,"time_class":"rapid","rules":"chess","white":{"rating":1480,"result":"win","username":"me"},"black":{"rating":1470,"result":"resigned","username":"LateGuy"}},
+{"url":"https://www.chess.com/game/live/200000002","pgn":"[Event \"Live Chess\"]\n\n1. e4 e5 2. Nf3 Nc6 1-0","end_time":1767184800,"rated":true,"time_class":"rapid","rules":"chess","white":{"rating":1480,"result":"win","username":"me"},"black":{"rating":1470,"result":"resigned","username":"EarlyGuy"}}
+]}

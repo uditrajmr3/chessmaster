@@ -50,7 +50,7 @@ Measured facts behind B:
 2. **`/wrapped/{chesscom|lichess}/{username}`** (per-user, `noindex`):
    - If a saved result exists, of any age, the story renders from it straight away. A shared link keeps working until 15 Jan and beyond, and a visitor never triggers a fetch for a result that exists.
    - Once a result is over 24 h old, a small "Refresh with latest games" button appears and reruns generation. 24 h is only the overwrite window, not an expiry.
-   - If no result exists, the page runs generation in the browser, showing the loading slide with real progress: "Fetching games… 1,284", then "Running the engine on the wins where you gave up material…" with a progress bar.
+   - If no result exists, the page runs generation in the browser, showing the loading slide with real progress: "Fetching games… 1,284", then "Hunting for your boldest sacrifice…" with a progress bar.
    - Unknown user, or no 2026 games: a friendly empty state with a "try the other platform" link. There is no hard 404, so the production soft-404 bug does not matter here.
 3. The story is shown as tap-through slides (tap right/left, swipe, keyboard), on-site style **A**: the site's navy `#080d14` with amber `#dfa868`.
 4. On the last slide, the story offers card downloads, the @vaani.checkmate tag, Follow, and then the signup link.

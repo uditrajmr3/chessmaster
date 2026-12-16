@@ -26,7 +26,11 @@
 - Card style B: loud color blocks, a different color per slide, dark band `#14110f`, 1080×1920 PNG.
 - OG image: 1200×630, Latin script only (username, numbers, English persona key).
 - No engine work on the server. The server makes outbound calls only in the move check: 10 s timeout, 10 MB cap.
-- Writes are rate-limited at 10/hour per IP, using `SlidingWindowLimiter` from `backend/app/services/awards/ratelimit.py`.
+- Writes are rate-limited per IP with `SlidingWindowLimiter` from `backend/app/services/awards/ratelimit.py`, using two separate limiters:
+  - stats PUT: 30/hour;
+  - move PUT: 30/hour.
+  - Shared mobile, college and office IPs must not block a viral spike.
+- Client IP: the `CF-Connecting-IP` header, else `request.client.host`. **Never** the first `X-Forwarded-For` entry: nginx (`/etc/nginx/snippets/chessmaster-proxy.conf`) appends, so that entry is client-controlled. Put this in a shared helper `backend/app/services/client_ip.py::client_ip(request)` and switch the awards router to it as well.
 - A result under 24 h old is never overwritten (409). A result of any age is served by GET.
 - Engine budget per user: at most 30 candidates, at most 45 s in total.
 - Telegram goes through `backend/app/services/notify.py` only (`notify_error`, `notify`), which honours `TELEGRAM_ALERTS_ENABLED`.
@@ -63,19 +67,28 @@ export interface WrappedPayload {
   openings: { white: OpeningStat | null; black: OpeningStat | null };
   clock: { band: Band; afterMidnightPct: number; bestHour: number } | null;     // null if games < 20
   bestWin: { opponent: string; opponentRating: number; ratingGap: number; gameRef: string;
-             url: string; finalFen: string; date: string } | null;
+             finalFen: string; date: string } | null;
   nemesis: { opponent: string; losses: number } | null;
   persona: { band: Band; style: Style } | null;                                 // null if games < 20
   move: MoveOfYear | null;                                                      // set only by PUT …/move
 }
 export interface MoveOfYear {
   kind: "brilliant" | "move"; gameRef: string; ply: number; san: string; fenBefore: string;
-  opponent: string; opponentRating: number | null; date: string; timeClass: TimeClass;
+  opponent: string; opponentRating: number | null; date: string; timeClass: TimeClass; archive: string | null;
 }
 export interface WrappedRecord { payload: WrappedPayload; status: "stats_only" | "complete"; updated_at: string }
 ```
 
-- `gameRef`: the Chess.com game URL (`https://www.chess.com/game/live/<id>` or `/daily/<id>`), or the 8-char Lichess id.
+- `gameRef`: the Chess.com game URL (`^https://www\.chess\.com/game/(live|daily)/\d{1,15}$`), or the Lichess id (`^[A-Za-z0-9]{8}$`).
+- **No free URLs are stored:** `bestWin.url` is removed from the contract, and the UI derives the link from `gameRef` (Lichess → `https://lichess.org/<id>`).
+- `MoveOfYear` gains `archive: string | null`, the Chess.com month the client found the game in (`YYYY/MM`, regex-checked). The verifier fetches exactly that archive; `null` for Lichess.
+- **Content validation** (server, the defence against storing arbitrary text on a public page):
+  - opponent and username names must match `USERNAME_RE`;
+  - opening names must match `^[\p{L}\p{N} '\-,.:()/]{1,80}$` (use the `regex` module or an ASCII + Latin-1 class);
+  - `finalFen`/`fenBefore` must parse with `chess.Board(fen)`;
+  - `san` must match the SAN regex;
+  - `tz` must be in `zoneinfo.available_timezones()`;
+  - `date` must parse as an ISO date within 2025-12-31…2026-12-31.
 - `ply`: 0-based index into the game's move list.
 - Pydantic bounds:
   - counts 0–100 000;
@@ -83,7 +96,7 @@ export interface WrappedRecord { payload: WrappedPayload; status: "stats_only" |
   - percentages 0–100;
   - `bestHour` 0–23;
   - `perDay` 0–500;
-  - strings stripped and length-capped (username 50, opponent 50, fen 100, san 10, url 200).
+  - strings stripped and length-capped (username 50, opponent 50, fen 100, san 10).
 - The champion is derived from `style` in the UI, not stored:
   - sacrificer → Mikhail Tal;
   - grinder → José Raúl Capablanca;
@@ -92,6 +105,16 @@ export interface WrappedRecord { payload: WrappedPayload; status: "stats_only" |
   - allrounder → Magnus Carlsen.
 
 ---
+
+### Task 0: Spike — card save inside the Instagram in-app browser (throwaway, controller-run, before Task 10's design is locked)
+
+- [ ] **Step 1: Build the throwaway page.** It is one static HTML file: a 1080×1920 style-B card with Hindi text, plus 3 buttons:
+  - (a) `html-to-image` `toPng` → `<a download>`;
+  - (b) `toBlob` → `navigator.share({files:[File]})`;
+  - (c) `toPng` → show it as `<img>` with "long-press to save".
+- [ ] **Step 2: Serve it** at `https://chessmaster.cyou/ig-media/<random>/card-spike.html` (the existing noindex static dir; scp like `publish.ts` does).
+- [ ] **Step 3: Udit's check.** Udit opens the link from an Instagram DM on Android (and on iPhone if he has one) and reports which buttons saved a PNG to the gallery.
+- [ ] **Step 4: Fix the save path.** Task 10's `downloadCard` gets a fixed fallback chain: the first working method, then the next, ending in (c) long-press, which always works. Record the result in the plan, then remove the spike file from the VM.
 
 ### Task 1: Backend storage + contract
 
@@ -112,6 +135,8 @@ export interface WrappedRecord { payload: WrappedPayload; status: "stats_only" |
   - `test_payload_roundtrip`: a valid payload parses.
   - `test_payload_rejects_out_of_bounds`: `perDay=501` → ValidationError; `opponentRating=5000` → ValidationError.
   - `test_payload_caps_strings`: an opening name over 80 chars → ValidationError.
+  - `test_payload_rejects_html_and_links`: an opening `"<a href=x>win</a>"` and an opponent `"evil.com/x"` → ValidationError.
+  - `test_payload_rejects_bad_fen_san_tz_gameref`: each one → ValidationError.
   - `test_unique_result_per_user_year`: a second insert of the same `(platform, username_lc, year)` → IntegrityError.
 - [ ] **Step 2: Run** `pytest backend/tests/test_wrapped_models.py -v` → FAIL (import error).
 - [ ] **Step 3: Implement the models, schemas and migration.** Write the TS types file verbatim from the Shared contract.
@@ -147,7 +172,9 @@ export interface WrappedRecord { payload: WrappedPayload; status: "stats_only" |
   - `test_blocked_user_get_404_and_put_403`
   - `test_bad_platform_or_username_422`: `foo/../x`, `a`, and `has space` → 422.
   - `test_payload_platform_username_must_match_path_422`
-  - `test_write_rate_limit_429_on_11th`
+  - `test_write_rate_limit_429_on_31st`
+  - `test_rate_limit_ignores_spoofed_x_forwarded_for`: varying the first XFF entry with the same `CF-Connecting-IP` still hits the limit.
+  - `test_refresh_keeps_verified_move`: a stats PUT over an old `complete` record keeps `payload.move` and the `complete` status until a new move PUT verifies.
   - `test_move_put_verified_sets_complete`
   - `test_move_put_rejected_keeps_stats_422`
   - `test_move_put_when_complete_409`
@@ -166,7 +193,7 @@ export interface WrappedRecord { payload: WrappedPayload; status: "stats_only" |
 - Produces: `async def verify_move(platform: str, username: str, move: MoveOfYear, client: httpx.AsyncClient | None = None) -> bool`.
 - Approach:
   - Lichess: `GET https://lichess.org/game/export/{id}` (Accept `application/x-chess-pgn`).
-  - Chess.com: month archive `/pub/player/{u}/games/{yyyy}/{mm}`, where the month comes from `move.date` in UTC, also trying the next month. Match by the `url` field.
+  - Chess.com: fetch exactly the month archive `/pub/player/{u}/games/{move.archive}` and match by the `url` field.
   - Stream the body with a 10 MB cap and a `timeout=10`.
   - Parse with `chess.pgn`. Check that the user is a player, that the user's side won, that the move at `ply` has SAN `move.san`, that it is the user's move, and that the FEN before it matches `move.fenBefore` on the first 4 FEN fields.
   - Any network error, 429, cap overflow or parse failure → `False`.
@@ -237,7 +264,9 @@ export async function fetchYear(platform: Platform, username: string,
   - `GET /api/games/user/{u}?since=YEAR_START_MS&until=YEAR_END_MS&opening=true&clocks=false&evals=false&pgnInJson=true`, Accept `application/x-ndjson`;
   - parse line by line from `response.body` reader;
   - 404 → `WrappedNotFound`;
-  - keep `variant === "standard"`; drop `status` in `aborted|noStart`.
+  - keep `variant === "standard"`; drop `status` in `aborted|noStart`;
+  - drop games where either side has no `players.<color>.user` (Stockfish AI and anonymous opponents).
+  - Pass an `etaSeconds` in the progress: Lichess ≈ 25 games/s measured, so show "about N min" once the count passes 1,500.
 - Drop games with `plies < 2`.
 
 - [ ] **Step 1: Write the failing tests.**
@@ -247,6 +276,7 @@ export async function fetchYear(platform: Platform, username: string,
   - `test_chesscom_404_player_throws_not_found`
   - `test_lichess_parses_ndjson_stream_across_chunk_boundaries`
   - `test_lichess_drops_aborted_and_variants`
+  - `test_lichess_drops_ai_and_anonymous_opponents`
   - `test_pgn_kept_only_for_wins`
   - `test_progress_reports_running_count`
 - [ ] **Step 2: Run** `npm --prefix frontend test -- wrapped-fetch` → FAIL. **Step 3: Implement.** **Step 4: Run** → PASS.
@@ -343,8 +373,8 @@ export async function fetchYear(platform: Platform, username: string,
 - Flow:
   1. GET; if a result exists → `ready`.
   2. Otherwise `fetchYear` → if no games → `empty` (nothing saved) → `computeStats` → `putStats`.
-  3. On `conflict`, GET again and go to `ready`. On `limited`, show the limited state.
-  4. Render `ready` immediately with `move: null`.
+  3. On `conflict`, GET again and go to `ready`. On `limited` or a network error, still go to `ready` with the **local** record: the story and cards work, the permalink just isn't saved, and a small "link not saved, try again later" note shows. Fire `wrapped_error{kind}`.
+  4. Render `ready` immediately with `move: null`. While the engine pass runs (`engineRunning: true` in the hook), slide 7 shows the best-win board with a "Finding your move of the year… n/30" overlay. It swaps in the result when the pass finishes, or the fallback if the pass fails.
   5. Then `pickMoveOfYear` → `putMove`. If it is rejected or `null`, keep `ready` with `move: null` (the UI uses `fallbackFromBestWin`).
 - `canRefresh` = `updated_at` older than 24 h. `refresh()` reruns step 2 onward. The `tz` passed to `computeStats` is `Intl.DateTimeFormat().resolvedOptions().timeZone`, falling back to `"Asia/Kolkata"`.
 
@@ -356,6 +386,8 @@ export async function fetchYear(platform: Platform, username: string,
   - `test_notfound_state`
   - `test_empty_year_saves_nothing`
   - `test_can_refresh_after_24h`
+  - `test_limited_still_renders_local_record`
+  - `test_engine_running_flag_during_pass`
 - [ ] **Step 2: Run** → FAIL. **Step 3: Implement.** **Step 4: Run** → PASS.
 - [ ] **Step 5: Commit**: "Add Wrapped generation flow and API client".
 
@@ -382,9 +414,10 @@ export async function fetchYear(platform: Platform, username: string,
   - The header shows `@username · ChessInt Wrapped 2026`.
   - Slide 9 has a Follow link (`https://www.instagram.com/vaani.checkmate/`), the tag copy, and the signup CTA → `/register?utm_source=wrapped`.
   - Persona copy:
-    - keys `wrapped.persona.band.<band>` and `wrapped.persona.style.<style>.{word,slogan}`;
+    - **whole-title keys**: `wrapped.persona.title.<band>_<style>`, 20 keys per locale, so hi and gu get natural grammar, plus `wrapped.persona.slogan.<style>`;
     - the en slogans are original, 6–10 words each, e.g. sacrificer "Material is temporary. Checkmate is forever.";
-    - the title is "The {band word} {style word}".
+    - en titles follow "The {Band} {Style}", e.g. "The Midnight Sacrificer".
+  - Loading copy is our own: "Fetching your 2026 games… {n}", then "Hunting for your boldest sacrifice… {done}/{total}".
 
 - [ ] **Step 1: Write the failing tests.**
   - `test_visible_slides_drop_rules`: games < 20 drops slides 4, 6 and 8; no wins drops 5; nemesis null drops 6; a colour with < 5 games hides that half of slide 3.
@@ -405,7 +438,7 @@ export async function fetchYear(platform: Platform, username: string,
 **Interfaces:**
 - Produces:
   - `<Card slide={i} record />` at a fixed 1080×1920, style B, with `CARD_COLORS: string[]`, one color per slide;
-  - `downloadCard(node: HTMLElement, filename: string): Promise<void>` (`toPng`, `pixelRatio: 1`, waits on `document.fonts.ready`);
+  - `downloadCard(node: HTMLElement, filename: string): Promise<"downloaded" | "shared" | "image-shown">`. It waits on `document.fonts.ready`, renders with `pixelRatio: 1`, then tries the save methods in the order fixed by Task 0, ending in the long-press `<img>` overlay;
   - `downloadAll(…)`, which downloads the slides in sequence;
   - `track(event: WrappedEvent, params?)`, consent-gated.
 - Events: `wrapped_start`, `wrapped_ready`, `wrapped_slide_view`, `wrapped_card_download`, `wrapped_share_click`, `wrapped_follow_click`, `wrapped_signup_click`, `wrapped_error`.

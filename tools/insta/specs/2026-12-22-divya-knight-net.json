@@ -1,0 +1,85 @@
+{
+  "slug": "divya-knight-net",
+  "outDir": "2026-12-22-divya-knight-net",
+  "pgn": "../../../.checkpoint/insta-data/games/divya-hryzlova-olympiad-2024.pgn",
+  "startPly": 57,
+  "orientation": "black",
+  "track": "t1-tension-countdown-leberch.mp3",
+  "lines": [
+    {
+      "text": "Divya Deshmukh. Four checks. The last is a pawn.",
+      "moves": []
+    },
+    {
+      "text": "White's king is on f1.",
+      "moves": [],
+      "hl": [
+        {
+          "sq": "f1",
+          "tone": "bad"
+        }
+      ]
+    },
+    {
+      "text": "Bishop to h3. Check.",
+      "moves": [
+        {
+          "san": "Bh3+",
+          "at": "Check",
+          "label": "29...Bh3+"
+        }
+      ]
+    },
+    {
+      "text": "King e2. Knight d4. Check again.",
+      "moves": [
+        {
+          "san": "Ke2",
+          "at": "King"
+        },
+        {
+          "san": "Nd4+",
+          "at": "again"
+        }
+      ]
+    },
+    {
+      "text": "King e1. Knight c2. Check.",
+      "moves": [
+        {
+          "san": "Ke1",
+          "at": "King"
+        },
+        {
+          "san": "Nc2+",
+          "at": "Check"
+        }
+      ]
+    },
+    {
+      "text": "King e2. Pawn f3. Checkmate.",
+      "moves": [
+        {
+          "san": "Ke2",
+          "at": "King"
+        },
+        {
+          "san": "f3#",
+          "at": "Checkmate",
+          "label": "32...f3# (MATE)",
+          "fx": "mate"
+        }
+      ]
+    },
+    {
+      "text": "Follow Vaani for more Indian chess.",
+      "moves": [],
+      "endCard": {
+        "title": "Hryzlova vs Divya",
+        "sub": "Women's Olympiad 2024"
+      }
+    }
+  ],
+  "caption": "Divya Deshmukh checks a king four times. The last check is a pawn. ♟️\n\nHryzlova vs Divya Deshmukh, 45th Women's Chess Olympiad, Budapest 2024: 29...Bh3+ 30.Ke2 Nd4+ 31.Ke1 Nc2+ 32.Ke2 f3#. Black's knights and bishop herd the king, then a pawn finishes it.\n\nAlways look for checks: they force the king where you want it.\n\nFollow @vaani.checkmate for more. By ChessInt.\n\n#chess #divyadeshmukh #chessolympiad #indianchess #chessindia #womeninchess",
+  "alt": "Reel with voice-over: Hryzlova vs Divya Deshmukh, Women's Chess Olympiad 2024. Black plays 29...Bh3+ 30.Ke2 Nd4+ 31.Ke1 Nc2+ 32.Ke2 and checkmates with the pawn move f3."
+}

@@ -1,0 +1,30 @@
+{
+  "kind": "guess",
+  "slug": "guess-harikrishna",
+  "outDir": "2026-12-23-guess-harikrishna",
+  "pgn": "../../../.checkpoint/insta-data/games/harikrishna-rodshtein-grand-swiss-2025.pgn",
+  "startPly": 55,
+  "showLastMove": true,
+  "orientation": "black",
+  "track": "t1-tension-countdown-leberch.mp3",
+  "question": "BLACK TO MOVE. ONLY 1 MOVE WINS",
+  "hint": "White just played f3. Comment your move.",
+  "answer": {
+    "san": "Bf5",
+    "label": "28...Bf5!!"
+  },
+  "followUp": [
+    "Red3",
+    "Bxd7",
+    "Rxd7",
+    "Rec8",
+    "Kf2",
+    "R8c2+"
+  ],
+  "outro": {
+    "title": "Harikrishna vs Rodshtein",
+    "sub": "FIDE Grand Swiss 2025 · Black won"
+  },
+  "caption": "Only 1 move wins here. Comment it. ⏱️\n\nBlack to move. White just played 28.f3. Freeze the reel before the answer and comment your move.\n\nPentala Harikrishna vs Maxim Rodshtein, FIDE Grand Swiss 2025: 28...Bf5!! attacks the rook and Black is winning (Stockfish: about -6). Other moves let White back in (about 0.5). Red3 Bxd7 Rxd7 Rec8 Kf2 R8c2+.\n\nSend this to the friend who always says 'I would have seen it'.\n\nFollow @vaani.checkmate for more. By ChessInt.\n\n#chess #chesspuzzle #findthemove #harikrishna #indianchess #chessindia",
+  "alt": "Guess-the-move reel: Rodshtein vs Pentala Harikrishna, FIDE Grand Swiss 2025. Black to move after 28.f3. The only winning move is 28...Bf5, attacking the rook on d7, followed by 29.Red3 Bxd7 30.Rxd7 Rec8 31.Kf2 R8c2+."
+}

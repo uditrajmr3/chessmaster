@@ -1,0 +1,70 @@
+{
+  "slug": "vaani-roast-3-hung-queen",
+  "outDir": "2026-12-25-vaani-roast-3-hung-queen",
+  "format": "roast",
+  "startFen": "4r1k1/pB3ppp/3p4/2r5/4P3/Q5qP/P1p3P1/2R1K3 w - - 1 28",
+  "orientation": "white",
+  "track": "t1-tension-countdown-leberch.mp3",
+  "lines": [
+    {
+      "text": "Black's queen gives check. And it's hanging.",
+      "moves": [],
+      "hl": [
+        {
+          "sq": "g3",
+          "tone": "accent"
+        }
+      ]
+    },
+    {
+      "text": "White can just take it. A free queen.",
+      "moves": [],
+      "hl": [
+        {
+          "sq": "a3",
+          "tone": "accent"
+        }
+      ]
+    },
+    {
+      "text": "So what does he do? He moves the king.",
+      "moves": [
+        {
+          "san": "Kf1",
+          "at": "king",
+          "label": "28.Kf1??",
+          "fx": "fail"
+        }
+      ]
+    },
+    {
+      "text": "Black's queen takes his queen. Thank you very much.",
+      "moves": [
+        {
+          "san": "Qxa3",
+          "at": "takes"
+        }
+      ]
+    },
+    {
+      "text": "In check? Look at the checking piece first. Can you just take it?",
+      "moves": [],
+      "hl": [
+        {
+          "sq": "a3",
+          "tone": "bad"
+        }
+      ]
+    },
+    {
+      "text": "Queen takes g3 was winning. Follow for roast number four.",
+      "moves": [],
+      "endCard": {
+        "title": "Vaani roasts #3",
+        "sub": "Real ChessInt game · 800 rapid"
+      }
+    }
+  ],
+  "caption": "His king was in check by a queen that was just sitting there. Free. He moved the king instead. 💀\n\n28.Kf1?? Qxa3. The move was 28.Qxg3, winning the queen.\n\nThis is a real rapid game from ChessInt's database (players kept anonymous). In check? Ask first: can I capture the checking piece?\n\nTag the friend who panics when they are in check.\n\nFollow @vaani.checkmate for more. By ChessInt.\n\n#chess #chessblunder #hangingqueen #chessmemes #chessindia #chesstok",
+  "alt": "Roast reel: White is in check from a Black queen on g3 that White's queen on a3 can simply capture. White plays 28.Kf1 instead and Black replies 28...Qxa3, winning White's queen."
+}

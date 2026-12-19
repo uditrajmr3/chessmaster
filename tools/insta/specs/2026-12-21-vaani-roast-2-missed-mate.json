@@ -1,0 +1,75 @@
+{
+  "slug": "vaani-roast-2-missed-mate",
+  "outDir": "2026-12-21-vaani-roast-2-missed-mate",
+  "format": "roast",
+  "startFen": "r7/ppR4p/5kp1/5b2/5K2/2N4r/PPP2P2/3R4 b - - 0 24",
+  "orientation": "black",
+  "track": "t1-tension-countdown-leberch.mp3",
+  "lines": [
+    {
+      "text": "Black has mate in one. And he misses it.",
+      "moves": [],
+      "hl": [
+        {
+          "sq": "f4",
+          "tone": "accent"
+        }
+      ]
+    },
+    {
+      "text": "Instead, he plays rook to f8. Why?",
+      "moves": [
+        {
+          "san": "Rf8",
+          "at": "f8",
+          "label": "24...Rf8??",
+          "fx": "fail"
+        }
+      ]
+    },
+    {
+      "text": "White says thank you. Rook to d6. Check.",
+      "moves": [
+        {
+          "san": "Rd6+",
+          "at": "Check"
+        }
+      ]
+    },
+    {
+      "text": "Bishop blocks. Knight to d5. Checkmate.",
+      "moves": [
+        {
+          "san": "Be6",
+          "at": "blocks"
+        },
+        {
+          "san": "Nd5#",
+          "at": "Checkmate",
+          "label": "MATE",
+          "fx": "mate"
+        }
+      ]
+    },
+    {
+      "text": "Pawn to g5 was checkmate. In one move.",
+      "moves": [],
+      "hl": [
+        {
+          "sq": "g6",
+          "tone": "bad"
+        }
+      ]
+    },
+    {
+      "text": "Did you see it? Follow for roast number three.",
+      "moves": [],
+      "endCard": {
+        "title": "Vaani roasts #2",
+        "sub": "Real ChessInt game · 1300 rapid"
+      }
+    }
+  ],
+  "caption": "He had MATE IN ONE. He played a rook move instead. Then he got mated. 💀\n\n24...Rf8?? Rd6+ 25.Be6 Nd5#. The move was 24...g5#, checkmate on the spot.\n\nThis is a real rapid game from ChessInt's database (players kept anonymous). Before every move, look at your checks. Always.\n\nTag the friend who never checks for checks.\n\nFollow @vaani.checkmate for more. By ChessInt.\n\n#chess #chessblunder #checkmate #chessmemes #chessindia #chesstok",
+  "alt": "Roast reel: Black to move has checkmate in one with 24...g5#, but plays 24...Rf8. White replies 25.Rd6+ Be6 26.Nd5 checkmate."
+}

@@ -1,0 +1,95 @@
+{
+  "slug": "gukesh-keymer-h6",
+  "outDir": "2026-12-27-gukesh-keymer-h6",
+  "audience": "Indian chess fans",
+  "emotion": "national pride + awe",
+  "pgn": "../../../.checkpoint/insta-data/games/gukesh-keymer-norway-2026.pgn",
+  "startPly": 28,
+  "orientation": "white",
+  "track": "t1-tension-countdown-leberch.mp3",
+  "lines": [
+    {
+      "text": "The youngest world champion ever. Watch what he does to Keymer.",
+      "moves": []
+    },
+    {
+      "text": "Bishop h6! Black takes.",
+      "moves": [
+        {
+          "san": "Bh6",
+          "at": "h6",
+          "label": "15.Bh6!",
+          "fx": "big"
+        },
+        {
+          "san": "gxh6",
+          "at": "takes"
+        }
+      ]
+    },
+    {
+      "text": "Queen d2. f6. Queen takes h6.",
+      "moves": [
+        {
+          "san": "Qd2",
+          "at": "Queen"
+        },
+        {
+          "san": "f6",
+          "at": "f6"
+        },
+        {
+          "san": "Qxh6",
+          "at": "takes"
+        }
+      ]
+    },
+    {
+      "text": "Rook f7. Rook takes f6!",
+      "moves": [
+        {
+          "san": "Rf7",
+          "at": "Rook"
+        },
+        {
+          "san": "Rxf6",
+          "at": "takes",
+          "label": "18.Rxf6!",
+          "fx": "big"
+        }
+      ]
+    },
+    {
+      "text": "Knight e5. Rooks trade. Queen g7, check.",
+      "moves": [
+        {
+          "san": "Ne5",
+          "at": "Knight"
+        },
+        {
+          "san": "Rxf7",
+          "at": "Rooks"
+        },
+        {
+          "san": "Kxf7",
+          "at": "trade"
+        },
+        {
+          "san": "Qg7+",
+          "at": "check",
+          "label": "20.Qg7+ (+12)"
+        }
+      ]
+    },
+    {
+      "text": "Send this to a Gukesh fan. Follow Vaani.",
+      "moves": [],
+      "endCard": {
+        "title": "Gukesh vs Keymer",
+        "sub": "Norway Chess 2026"
+      }
+    }
+  ],
+  "caption": "The youngest world champion ever. Watch what Gukesh does here. 🇮🇳\n\nCould you have found Bh6? Yes or no?\n\nGukesh vs Vincent Keymer, Norway Chess 2026 (Armageddon tiebreak): 15.Bh6! gxh6 16.Qd2 f6 17.Qxh6 Rf7 18.Rxf6! Ne5 19.Rxf7 Kxf7 20.Qg7+. Black resigned two moves later.\n\nWhen the king has few defenders, a sacrifice that opens the file can be worth more than the piece.\n\nSend this to a Gukesh fan. Follow @vaani.checkmate for more. By ChessInt.\n\n#chess #gukesh #indianchess #chessindia #norwaychess #chesstactics",
+  "alt": "Reel with voice-over: Gukesh vs Vincent Keymer, Norway Chess 2026. White sacrifices a bishop with 15.Bh6! gxh6 16.Qd2 f6 17.Qxh6 Rf7 18.Rxf6! Ne5 19.Rxf7 Kxf7 20.Qg7+, with a winning attack on the Black king."
+}

@@ -6,12 +6,32 @@
   "emotion": "Curiosity and FOMO (what would my Wrapped say?), plus the joke payoff of Magnus's persona being Magnus",
   "track": "t1-tension-countdown-leberch.mp3",
   "lines": [
-    { "text": "We ran Magnus Carlsen's 2026 chess Wrapped. 1,478 games.", "say": "We ran Magnus Carlsen's 2026 chess Wrapped. 1478 games.", "image": "/private/tmp/claude-501/s/533586555720/scratchpad/wrapped-magnus/slide-01.png", "overlay": "MAGNUS WRAPPED 2026" },
-    { "text": "Peak rating, 3,421.", "image": "/private/tmp/claude-501/s/533586555720/scratchpad/wrapped-magnus/slide-02.png" },
-    { "text": "He even beat Hikaru.", "image": "/private/tmp/claude-501/s/533586555720/scratchpad/wrapped-magnus/slide-05.png" },
-    { "text": "His nemesis? Not who you'd think.", "image": "/private/tmp/claude-501/s/533586555720/scratchpad/wrapped-magnus/slide-06.png" },
-    { "text": "And his persona says he plays like Magnus Carlsen.", "image": "/private/tmp/claude-501/s/533586555720/scratchpad/wrapped-magnus/slide-08.png", "overlay": "He plays like... Magnus Carlsen" },
-    { "text": "Yours is free. Link in bio. Comment your persona.", "image": "/private/tmp/claude-501/s/533586555720/scratchpad/wrapped-magnus/slide-09.png" }
+    {
+      "text": "We ran Magnus Carlsen's chess Wrapped.",
+      "image": "../../../.checkpoint/insta-data/wrapped-magnus/slide-01.png",
+      "overlay": "MAGNUS WRAPPED 2026"
+    },
+    {
+      "text": "1,478 games. Peak, 3,421.",
+      "image": "../../../.checkpoint/insta-data/wrapped-magnus/slide-02.png"
+    },
+    {
+      "text": "He even beat Hikaru.",
+      "image": "../../../.checkpoint/insta-data/wrapped-magnus/slide-05.png"
+    },
+    {
+      "text": "His nemesis? Not who you'd think.",
+      "image": "../../../.checkpoint/insta-data/wrapped-magnus/slide-06.png"
+    },
+    {
+      "text": "And his persona says he plays like Magnus Carlsen.",
+      "image": "../../../.checkpoint/insta-data/wrapped-magnus/slide-08.png",
+      "overlay": "He plays like... Magnus Carlsen"
+    },
+    {
+      "text": "Yours is free. Link in bio. Comment your persona.",
+      "image": "../../../.checkpoint/insta-data/wrapped-magnus/slide-09.png"
+    }
   ],
   "caption": "We ran Magnus Carlsen's 2026 Wrapped. The persona result 😂\n\nWhat would yours say?\n\n1,478 games, a 3,421 blitz peak, a win over Hikaru, and a persona that says he plays like Magnus Carlsen. Get yours free at chessmaster.cyou/wrapped, link in bio.\n\nComment your persona below.\n\nFollow @vaani.checkmate for more. By ChessInt.\n\n#chesswrapped #chessindia #magnuscarlsen #chess #chesstok #chessint",
   "alt": "Slideshow of Magnus Carlsen's ChessInt Wrapped 2026: 1,478 games played, a peak blitz rating of 3,421, a win over Hikaru, his nemesis, and the persona slide reading The Primetime Allrounder: you play like Magnus Carlsen. The last slide invites viewers to get their own Wrapped free."

@@ -1,6 +1,8 @@
+import logging
 import uuid
 from datetime import datetime
 
+import httpx
 from sqlalchemy.orm import Session
 
 from ..database import SessionLocal
@@ -8,6 +10,14 @@ from ..models import Game, SyncState
 from .chesscom_client import ChessComClient
 from .lichess_client import LichessClient
 from .notify import notify_error
+
+
+logger = logging.getLogger(__name__)
+
+
+def _is_not_found(exc: Exception) -> bool:
+    """A 404 from the platform means the saved username doesn't exist: user error."""
+    return isinstance(exc, httpx.HTTPStatusError) and exc.response.status_code == 404
 
 
 class SyncService:
@@ -36,11 +46,21 @@ class SyncService:
                     status["games_fetched"] = total
                     status["message"] = f"Chess.com: {inserted} new games"
                 except Exception as e:
-                    status["message"] = "Fetching Lichess games..."
-                    notify_error(
-                        f"sync-chesscom:{type(e).__name__}",
-                        f"Chess.com sync failed: user={user_id} username={chesscom_username} {repr(e)[:500]}",
+                    logger.warning(
+                        "Chess.com sync failed: user=%s username=%s %r",
+                        user_id, chesscom_username, e,
                     )
+                    status["message"] = "Fetching Lichess games..."
+                    if _is_not_found(e):
+                        status.setdefault("user_errors", []).append(
+                            f"Chess.com user '{chesscom_username}' not found. "
+                            "Check your username in Settings."
+                        )
+                    else:
+                        notify_error(
+                            f"sync-chesscom:{type(e).__name__}",
+                            f"Chess.com sync failed: user={user_id} username={chesscom_username} {repr(e)[:500]}",
+                        )
 
             # Sync Lichess (only if username is linked)
             if lichess_username:
@@ -51,10 +71,20 @@ class SyncService:
                     total += inserted
                     status["games_fetched"] = total
                 except Exception as e:
-                    notify_error(
-                        f"sync-lichess:{type(e).__name__}",
-                        f"Lichess sync failed: user={user_id} username={lichess_username} {repr(e)[:500]}",
+                    logger.warning(
+                        "Lichess sync failed: user=%s username=%s %r",
+                        user_id, lichess_username, e,
                     )
+                    if _is_not_found(e):
+                        status.setdefault("user_errors", []).append(
+                            f"Lichess user '{lichess_username}' not found. "
+                            "Check your username in Settings."
+                        )
+                    else:
+                        notify_error(
+                            f"sync-lichess:{type(e).__name__}",
+                            f"Lichess sync failed: user={user_id} username={lichess_username} {repr(e)[:500]}",
+                        )
 
             # Update sync state keyed by (user_id, platform)
             platforms = []

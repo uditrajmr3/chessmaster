@@ -1,4 +1,5 @@
 import asyncio
+import logging
 
 from fastapi import APIRouter, Depends, HTTPException
 
@@ -7,6 +8,8 @@ from ..auth.models import User
 from ..schemas import SyncStatus
 from ..services.notify import notify_error
 from ..services.sync_service import SyncService
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(tags=["sync"])
 
@@ -28,8 +31,14 @@ async def _run_sync(user_id: str, lichess_username: str | None, chesscom_usernam
             chesscom_username=chesscom_username,
             status=_sync_status[user_id],
         )
-        _sync_status[user_id] = {"status": "done", "games_fetched": count, "message": "Sync complete"}
+        user_errors = _sync_status[user_id].get("user_errors")
+        if user_errors:
+            # Bad saved username (404): user-fixable, so say exactly what to fix.
+            _sync_status[user_id] = {"status": "error", "games_fetched": count, "message": " ".join(user_errors)}
+        else:
+            _sync_status[user_id] = {"status": "done", "games_fetched": count, "message": "Sync complete"}
     except Exception as e:
+        logger.warning("Sync failed: user=%s %r", user_id, e)
         _sync_status[user_id] = {"status": "error", "games_fetched": 0, "message": "Sync failed. Please try again later."}
         notify_error(
             f"sync:{type(e).__name__}",

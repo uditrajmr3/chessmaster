@@ -10,6 +10,12 @@ class ChessComClient:
     BASE = "https://api.chess.com/pub"
     HEADERS = {"User-Agent": "ChessMaster/1.0 (chess analysis app)"}
 
+    def _client(self) -> httpx.AsyncClient:
+        # api.chess.com 301-redirects mixed-case usernames to the lowercase URL
+        # (since Dec 2026) and httpx does not follow redirects by default. We
+        # lowercase every username AND follow redirects as a second safety net.
+        return httpx.AsyncClient(headers=self.HEADERS, timeout=30, follow_redirects=True)
+
     # ── Awards scanner methods ────────────────────────────────────────────
     # Added for backend/app/services/awards/scanner.py. fetch_games() above
     # already walks archives → games internally for the existing sync flow,
@@ -20,36 +26,36 @@ class ChessComClient:
 
     async def get_archives(self, username: str) -> list[str]:
         """Monthly archive URLs for a player, oldest first (as Chess.com returns them)."""
-        async with httpx.AsyncClient(headers=self.HEADERS, timeout=30) as client:
-            resp = await client.get(f"{self.BASE}/player/{username}/games/archives")
+        async with self._client() as client:
+            resp = await client.get(f"{self.BASE}/player/{username.lower()}/games/archives")
             resp.raise_for_status()
             return resp.json().get("archives", [])
 
     async def get_archive_games(self, archive_url: str) -> list[dict]:
         """Raw game dicts for one monthly archive (unparsed — pgn, time_class, rules, ...)."""
-        async with httpx.AsyncClient(headers=self.HEADERS, timeout=30) as client:
+        async with self._client() as client:
             resp = await client.get(archive_url)
             resp.raise_for_status()
             return resp.json().get("games", [])
 
     async def get_stats(self, username: str) -> dict:
         """Raw `/pub/player/{u}/stats` body — ratings peaks, tactics, puzzle rush."""
-        async with httpx.AsyncClient(headers=self.HEADERS, timeout=30) as client:
-            resp = await client.get(f"{self.BASE}/player/{username}/stats")
+        async with self._client() as client:
+            resp = await client.get(f"{self.BASE}/player/{username.lower()}/stats")
             resp.raise_for_status()
             return resp.json()
 
     async def get_player(self, username: str) -> dict:
         """Raw `/pub/player/{u}` profile body — used by the scanner for the `country` URL."""
-        async with httpx.AsyncClient(headers=self.HEADERS, timeout=30) as client:
-            resp = await client.get(f"{self.BASE}/player/{username}")
+        async with self._client() as client:
+            resp = await client.get(f"{self.BASE}/player/{username.lower()}")
             resp.raise_for_status()
             return resp.json()
 
     async def fetch_recent_games(self, username: str, max_games: int = 100) -> list[dict]:
         """Fetch the most recent games for a user (limited for scouting)."""
-        async with httpx.AsyncClient(headers=self.HEADERS, timeout=30) as client:
-            resp = await client.get(f"{self.BASE}/player/{username}/games/archives")
+        async with self._client() as client:
+            resp = await client.get(f"{self.BASE}/player/{username.lower()}/games/archives")
             resp.raise_for_status()
             archives = resp.json().get("archives", [])
 
@@ -76,9 +82,9 @@ class ChessComClient:
 
     async def fetch_games(self, username: str) -> list[dict]:
         """Fetch all games for a user from Chess.com."""
-        async with httpx.AsyncClient(headers=self.HEADERS, timeout=30) as client:
+        async with self._client() as client:
             # Get archive list
-            resp = await client.get(f"{self.BASE}/player/{username}/games/archives")
+            resp = await client.get(f"{self.BASE}/player/{username.lower()}/games/archives")
             resp.raise_for_status()
             archives = resp.json().get("archives", [])
 

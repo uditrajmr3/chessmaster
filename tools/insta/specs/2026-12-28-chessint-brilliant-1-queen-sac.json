@@ -1,0 +1,21 @@
+{
+  "slug": "chessint-brilliant-1-queen-sac",
+  "outDir": "2026-12-28-chessint-brilliant-1-queen-sac",
+  "format": "brilliant",
+  "audience": "underdog / low-rated players",
+  "emotion": "hope, awe",
+  "source": "ChessInt DB moment c9a4edb6377c (game 695e1bb5f19a), 900 rapid, ply 88, anonymous",
+  "startFen": "8/3q4/5k2/2P1b3/8/7P/P3p1P1/2Q4K b - - 0 44",
+  "orientation": "black",
+  "track": "t1-tension-countdown-leberch.mp3",
+  "lines": [
+    { "text": "A 900 rated player found this.", "moves": [], "hl": [{ "sq": "e2", "tone": "accent" }] },
+    { "text": "His pawn is one step from queening. White's queen guards the square.", "moves": [] },
+    { "text": "So he gives up his queen. Queen to d1. Check.", "moves": [{ "san": "Qd1+", "at": "Check", "label": "44...Qd1+!!", "fx": "big" }] },
+    { "text": "White has to take.", "moves": [{ "san": "Qxd1", "at": "take" }] },
+    { "text": "Pawn takes. Queen. Checkmate.", "moves": [{ "san": "exd1=Q#", "at": "Checkmate", "label": "MATE", "fx": "mate" }] },
+    { "text": "A real player like you. Follow for more real games.", "moves": [], "endCard": { "title": "ChessInt brilliant #1", "sub": "Real game · 900 rapid" } }
+  ],
+  "caption": "A 900 rated player found THIS. Queen sacrifice, mate in two. ♟️\n\nCould you have seen it? Yes or no?\n\n44...Qd1+!! 45.Qxd1 exd1=Q#. Stockfish (depth 22): mate in 2, the best move. Real rapid game from ChessInt's database (players kept anonymous).\n\nWhen a pawn is one step from queening, ask what could clear its path. Even your queen.\n\nFollow @vaani.checkmate for more. By ChessInt.\n\n#chess #chesstactics #queensacrifice #checkmate #chessindia #chesspuzzle",
+  "alt": "Black to move with a pawn on e2. Black plays 44...Qd1+, sacrificing the queen. White must take 45.Qxd1, then 45...exd1=Q is checkmate."
+}

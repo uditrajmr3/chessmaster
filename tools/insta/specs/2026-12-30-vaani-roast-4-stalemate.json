@@ -1,0 +1,20 @@
+{
+  "slug": "vaani-roast-4-stalemate",
+  "outDir": "2026-12-30-vaani-roast-4-stalemate",
+  "format": "roast",
+  "audience": "beginners",
+  "emotion": "laughing at themselves (schadenfreude)",
+  "source": "ChessInt DB moment 9a7e35880372 (game 071e054e3f9d), 900 rapid, ply 133, result draw, anonymous",
+  "startFen": "7k/8/5KPP/8/8/8/8/8 w - - 1 67",
+  "orientation": "white",
+  "track": "t1-tension-countdown-leberch.mp3",
+  "lines": [
+    { "text": "White has two extra pawns. This is totally won.", "moves": [], "hl": [{ "sq": "h8", "tone": "accent" }] },
+    { "text": "He only has to avoid one thing. Then he plays king to f7.", "moves": [{ "san": "Kf7", "at": "f7", "label": "67.Kf7??", "fx": "fail" }] },
+    { "text": "Black has no legal move. Stalemate. It's a draw.", "moves": [], "hl": [{ "sq": "h8", "tone": "bad" }] },
+    { "text": "Pawn to g7 was check, and winning.", "moves": [], "hl": [{ "sq": "g7", "tone": "accent" }] },
+    { "text": "Tag the friend who stalemates won games.", "moves": [], "endCard": { "title": "Vaani roasts #4", "sub": "Real ChessInt game · 900 rapid" } }
+  ],
+  "caption": "He was totally winning. He played a move that made it a DRAW. 💀\n\nHave you ever stalemated a won game, yes or no?\n\n67.Kf7?? is stalemate: Black's king has no legal move, so the game is drawn. 67.g7+ wins (Stockfish: forced mate, g7+ Kg8 then the king walks in and the pawn queens).\n\nThis is a real rapid game from ChessInt's database (players kept anonymous). Before every move in a won endgame, ask: can the other side still move?\n\nTag the friend who stalemates won games.\n\nFollow @vaani.checkmate for more. By ChessInt.\n\n#chess #chessblunder #stalemate #chessmemes #chessindia #chessendgame",
+  "alt": "Roast reel: White has king and two pawns against a lone king on h8, with White's king on f6. White plays 67.Kf7, which is stalemate and a draw. 67.g7+ Kg8 would have won."
+}

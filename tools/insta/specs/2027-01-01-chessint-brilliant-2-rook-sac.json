@@ -1,0 +1,21 @@
+{
+  "slug": "chessint-brilliant-2-rook-sac",
+  "outDir": "2027-01-01-chessint-brilliant-2-rook-sac",
+  "format": "brilliant",
+  "audience": "improvers",
+  "emotion": "hope (new-year resolve)",
+  "source": "ChessInt DB moment cd10931168a1, 900 rapid, ply 41, anonymous",
+  "startFen": "r1br3k/p2p1Pp1/3Q3p/1p6/2B3n1/5N2/Pq1N1PPP/4RRK1 w - - 0 21",
+  "orientation": "white",
+  "track": "t1-tension-countdown-leberch.mp3",
+  "lines": [
+    { "text": "Start 2027 like this. A 900 player found it.", "moves": [], "hl": [{ "sq": "e8", "tone": "accent" }] },
+    { "text": "Black's rook guards the back rank. White has a pawn on f7.", "moves": [] },
+    { "text": "Rook to e8. Check.", "moves": [{ "san": "Re8+", "at": "Check", "label": "21.Re8+!!", "fx": "big" }] },
+    { "text": "Black takes. Pawn takes, and queens. Check.", "moves": [{ "san": "Rxe8", "at": "takes" }, { "san": "fxe8=Q+", "at": "queens" }] },
+    { "text": "King moves. Queen to g8. Checkmate.", "moves": [{ "san": "Kh7", "at": "King" }, { "san": "Qg8#", "at": "Checkmate", "label": "MATE", "fx": "mate" }] },
+    { "text": "Look for checks first. Follow for more real games.", "moves": [], "endCard": { "title": "ChessInt brilliant #2", "sub": "Real game · 900 rapid" } }
+  ],
+  "caption": "Start 2027 like this. A 900 rated player found it. 🎆\n\nCould you have found it, yes or no?\n\n21.Re8+!! Rxe8 22.fxe8=Q+ Kh7 23.Qg8#. Stockfish (depth 22): mate in 3, the best move. A rook sacrifice drags the defender away so the pawn can queen with check.\n\nReal rapid game from ChessInt's database (players kept anonymous). Look at every check, especially the ones that give material away.\n\nFollow @vaani.checkmate for more. By ChessInt.\n\n#chess #chesstactics #rooksacrifice #checkmate #chessindia #chesspuzzle",
+  "alt": "White to move with a pawn on f7. White plays 21.Re8+, a rook sacrifice. After 21...Rxe8 22.fxe8=Q+ Kh7 23.Qg8 is checkmate."
+}

@@ -1,0 +1,20 @@
+{
+  "slug": "thrown-away-free-queen",
+  "outDir": "2026-12-31-thrown-away-free-queen",
+  "format": "thrown-away",
+  "audience": "club players (1200-1800)",
+  "emotion": "frustration you recognise (a winning game thrown away)",
+  "source": "ChessInt DB moment 28f2b1a9f8f8 (game 3755c319481f, 1400 rapid, result loss for the player), ply 118, anonymous",
+  "startFen": "8/8/8/7Q/1P6/1KP2q2/8/7k b - - 10 59",
+  "orientation": "black",
+  "track": "t1-tension-countdown-leberch.mp3",
+  "lines": [
+    { "text": "Seven pawns up. And still lost. Sound familiar?", "moves": [], "hl": [{ "sq": "h5", "tone": "accent" }] },
+    { "text": "The queens face each other. His move. A free queen.", "moves": [] },
+    { "text": "He plays king to g2.", "moves": [{ "san": "Kg2", "at": "g2", "label": "59...Kg2??", "fx": "fail" }] },
+    { "text": "Queen takes queen. Check. King takes. And the pawn runs.", "moves": [{ "san": "Qxf3+", "at": "takes" }, { "san": "Kxf3", "at": "King" }] },
+    { "text": "Free queen? Take it first. Save this for your next winning position.", "moves": [], "endCard": { "title": "Thrown away", "sub": "Real ChessInt game · 1400 rapid" } }
+  ],
+  "caption": "+7 and still lost. Sound familiar? 😩\n\nHave you ever thrown away a winning game, yes or no?\n\n59...Kg2?? Qxf3+ Kxf3, and White's pawns win the race. 59...Qxh5 won the white queen for free (Stockfish depth 22: +7.4 for Black). After Kg2 it is +12 for White.\n\nReal rapid game from ChessInt's database (players kept anonymous), and Black lost. Before you move in a winning position, ask: is anything hanging for free?\n\nSave this for your next winning position.\n\nFollow @vaani.checkmate for more. By ChessInt.\n\n#chess #chessblunder #chesstilt #chessendgame #chessindia #chesstips",
+  "alt": "Black to move with a queen on f3 facing White's queen on h5, which is undefended. Black can win it with 59...Qxh5 (about +7), but plays 59...Kg2?? Qxf3+ Kxf3 and White's queenside pawns win the race."
+}

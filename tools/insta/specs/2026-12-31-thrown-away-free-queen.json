@@ -9,7 +9,7 @@
   "orientation": "black",
   "track": "t1-tension-countdown-leberch.mp3",
   "lines": [
-    { "text": "Seven pawns up. And still lost. Sound familiar?", "moves": [], "hl": [{ "sq": "h5", "tone": "accent" }] },
+    { "text": "A free queen on the board. And still lost. Sound familiar?", "moves": [], "hl": [{ "sq": "h5", "tone": "accent" }] },
     { "text": "The queens face each other. His move. A free queen.", "moves": [] },
     { "text": "He plays king to g2.", "moves": [{ "san": "Kg2", "at": "g2", "label": "59...Kg2??", "fx": "fail" }] },
     { "text": "Queen takes queen. Check. King takes. And the pawn runs.", "moves": [{ "san": "Qxf3+", "at": "takes" }, { "san": "Kxf3", "at": "King" }] },

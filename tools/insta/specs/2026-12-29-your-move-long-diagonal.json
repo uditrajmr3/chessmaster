@@ -10,7 +10,7 @@
   "track": "t1-tension-countdown-leberch.mp3",
   "lines": [
     {
-      "text": "Only one in ten finds this. Do you?",
+      "text": "A 1400 player missed this. Would you?",
       "moves": [],
       "hl": [
         {
@@ -56,6 +56,6 @@
       }
     }
   ],
-  "caption": "Only 1 in 10 finds this. Do you? 🧠\n\nFound it, yes or no? Comment your move before you watch the reveal.\n\n14.Qxg7! Rg8 15.Qxh7. Stockfish (depth 22): +5.3 for 14.Qxg7, the next best move is level (0.0). A 1400 rated player missed it and played 14.Bxe4 (-1.2).\n\nReal rapid game from ChessInt's database (players kept anonymous). Before every move, scan the long diagonals: is your queen aiming at the king's side?\n\nFollow @vaani.checkmate for more. By ChessInt.\n\n#chess #chesstactics #chesspuzzle #findthemove #chessindia #chessmiddlegame",
+  "caption": "A 1400 player missed this. Would you? 🧠\n\nFound it, yes or no? Comment your move before you watch the reveal.\n\n14.Qxg7! Rg8 15.Qxh7. Stockfish (depth 22): +5.3 for 14.Qxg7, the next best move is level (0.0). A 1400 rated player missed it and played 14.Bxe4 (-1.2).\n\nReal rapid game from ChessInt's database (players kept anonymous). Before every move, scan the long diagonals: is your queen aiming at the king's side?\n\nFollow @vaani.checkmate for more. By ChessInt.\n\n#chess #chesstactics #chesspuzzle #findthemove #chessindia #chessmiddlegame",
   "alt": "White to move on move 14. White's queen on a1 looks along the long diagonal. Best is 14.Qxg7, then 14...Rg8 15.Qxh7, winning two pawns and about five pawns' worth of advantage."
 }

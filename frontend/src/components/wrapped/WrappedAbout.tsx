@@ -16,7 +16,7 @@ export default async function WrappedAbout({ locale }: { locale: string }) {
     })),
   };
   return (
-    <section className="mx-auto w-full max-w-md px-4 pb-16 text-gray-300">
+    <section className="mx-auto w-full max-w-md px-4 pb-16 text-gray-300 [overflow-wrap:anywhere]">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
       <h2 className="text-xl font-semibold text-white">{t("h2")}</h2>
       <p className="mt-3 text-sm leading-relaxed">{t("p1")}</p>

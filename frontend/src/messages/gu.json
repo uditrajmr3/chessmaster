@@ -2571,7 +2571,9 @@
     "ratingLabel": "ચેસ રેટિંગ અનુમાનક",
     "ratingDesc": "તમારી રેટિંગ ક્યાં જઈ રહી છે.",
     "scoutLabel": "ચેસ હરીફ સ્કાઉટ",
-    "scoutDesc": "તમારો આગલો હરીફ સામાન્ય રીતે શું રમે છે."
+    "scoutDesc": "તમારો આગલો હરીફ સામાન્ય રીતે શું રમે છે.",
+    "compareLabel": "Chess.com ગેમ રિવ્યૂનો મફત વિકલ્પ",
+    "compareDesc": "ChessInt ની Chess.com, Lichess અને Chessigma સાથે સરખામણી."
   },
   "boardSetupPage": {
     "metaTitle": "ચેસબોર્ડ કેવી રીતે ગોઠવવું (ઇન્ટરેક્ટિવ)",

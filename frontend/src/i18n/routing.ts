@@ -27,6 +27,7 @@ export const PUBLIC_PATHS = [
   "/chess-opening-analyzer",
   "/chess-rating-predictor",
   "/chess-opponent-scout",
+  "/chess-com-game-review-alternative",
   "/learn",
   "/awards",
   "/wrapped",

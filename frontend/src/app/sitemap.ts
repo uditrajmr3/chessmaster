@@ -47,6 +47,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE}/chess-opening-analyzer`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
     { url: `${BASE}/chess-rating-predictor`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
     { url: `${BASE}/chess-opponent-scout`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${BASE}/chess-com-game-review-alternative`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
     { url: `${BASE}/learn`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
     { url: `${BASE}/learn/board-setup`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
     { url: `${BASE}/learn/piece-moves`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },

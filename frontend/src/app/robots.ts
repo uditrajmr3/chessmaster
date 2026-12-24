@@ -17,6 +17,7 @@ export default function robots(): MetadataRoute.Robots {
         "/chess-opening-analyzer",
         "/chess-rating-predictor",
         "/chess-opponent-scout",
+        "/chess-com-game-review-alternative",
         "/learn",
         "/about",
         "/privacy",

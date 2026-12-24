@@ -8,6 +8,7 @@ const TOOLS = [
   { href: "/chess-opening-analyzer", key: "opening" },
   { href: "/chess-rating-predictor", key: "rating" },
   { href: "/chess-opponent-scout", key: "scout" },
+  { href: "/chess-com-game-review-alternative", key: "compare" },
 ] as const;
 
 export default async function RelatedTools({ exclude }: { exclude?: string }) {

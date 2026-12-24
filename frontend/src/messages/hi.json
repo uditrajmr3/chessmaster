@@ -2571,7 +2571,9 @@
     "ratingLabel": "शतरंज रेटिंग अनुमानक",
     "ratingDesc": "आपकी रेटिंग किस ओर जा रही है।",
     "scoutLabel": "शतरंज विरोधी स्काउट",
-    "scoutDesc": "आपका अगला विरोधी आमतौर पर क्या खेलता है।"
+    "scoutDesc": "आपका अगला विरोधी आमतौर पर क्या खेलता है।",
+    "compareLabel": "Chess.com गेम रिव्यू का मुफ़्त विकल्प",
+    "compareDesc": "ChessInt की Chess.com, Lichess और Chessigma से तुलना।"
   },
   "boardSetupPage": {
     "metaTitle": "शतरंज बोर्ड कैसे सजाएँ (इंटरैक्टिव)",

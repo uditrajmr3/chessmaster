@@ -25,6 +25,7 @@ export const config = {
     "/chess-opening-analyzer/:path*",
     "/chess-rating-predictor/:path*",
     "/chess-opponent-scout/:path*",
+    "/chess-com-game-review-alternative/:path*",
     "/learn/:path*",
     "/awards/:path*",
     "/wrapped/:path*",

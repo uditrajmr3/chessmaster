@@ -34,6 +34,9 @@ describe("localeAlternates", () => {
     expect(localeAlternates("/chess-opponent-scout", "gu")).toEqual({
       canonical: "/chess-opponent-scout",
     });
+    expect(localeAlternates("/chess-com-game-review-alternative", "hi")).toEqual({
+      canonical: "/chess-com-game-review-alternative",
+    });
   });
 
   it("localizedPath builds prefixed urls", () => {
@@ -55,6 +58,9 @@ describe("sitemap hreflang", () => {
     expect(urls).toContain(`${BASE}/hi/about`);
     expect(urls).not.toContain(`${BASE}/hi/chess-weakness-analyzer`);
     expect(urls).not.toContain(`${BASE}/gu/chess-opponent-scout`);
+    expect(urls).toContain(`${BASE}/chess-com-game-review-alternative`);
+    expect(urls).not.toContain(`${BASE}/hi/chess-com-game-review-alternative`);
+    expect(urls).not.toContain(`${BASE}/gu/chess-com-game-review-alternative`);
   });
 
   it("attaches absolute alternates to every translated entry", () => {

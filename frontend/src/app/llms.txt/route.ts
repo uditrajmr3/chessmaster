@@ -33,6 +33,7 @@ const BODY = `# ChessInt
 - Chess opening analyzer (your results with each opening): https://chessmaster.cyou/chess-opening-analyzer
 - Chess rating predictor (where your rating is heading): https://chessmaster.cyou/chess-rating-predictor
 - Chess opponent scout (what an opponent usually plays): https://chessmaster.cyou/chess-opponent-scout
+- Free alternative to Chess.com Game Review (comparison with Chess.com, Lichess, Chessigma): https://chessmaster.cyou/chess-com-game-review-alternative
 - Learn hub (how to play chess, piece moves, board setup, special moves, notation,
   glossary, improving the middlegame and endgame, Capablanca lessons, and an
   interactive coach at /learn/coach): https://chessmaster.cyou/learn

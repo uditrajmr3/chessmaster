@@ -2553,7 +2553,9 @@
     "ratingLabel": "Chess rating predictor",
     "ratingDesc": "Where your rating is heading.",
     "scoutLabel": "Chess opponent scout",
-    "scoutDesc": "What your next opponent usually plays."
+    "scoutDesc": "What your next opponent usually plays.",
+    "compareLabel": "Free alternative to Chess.com Game Review",
+    "compareDesc": "How ChessInt compares with Chess.com, Lichess and Chessigma."
   },
   "boardSetupPage": {
     "metaTitle": "How to Set Up a Chessboard (Interactive)",

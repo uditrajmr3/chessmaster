@@ -2654,6 +2654,26 @@
       "invalid": "Usernames use letters, numbers, - and _ (2 to 50 characters).",
       "note": "We only read your public games. Nothing to sign up for."
     },
+    "about": {
+      "h2": "What is ChessInt Wrapped 2026?",
+      "p1": "ChessInt Wrapped 2026 is a free year in review for your chess. Type a Chess.com or Lichess username, with no account and no password, and your public games become a tap-through story: games played, peak rating, opening results, your best win, your boldest move and a chess persona, plus share cards you can save or post.",
+      "p2": "The year is calendar 2026 in Indian Standard Time, 1 January to 31 December. Your games are fetched in your browser from the public Chess.com and Lichess APIs, and your boldest move is found by Stockfish running in your browser. Slides that need more games are skipped when there is too little data: the persona needs at least 20 games, and an opening shows up once you have played it 5 times.",
+      "p3": "Every Wrapped gets a saved link at chessmaster.cyou/wrapped/chesscom/yourname, or /wrapped/lichess/yourname, that you can share. Once your saved stats are more than 24 hours old you can refresh them with your latest games.",
+      "faqTitle": "Wrapped questions",
+      "q1": "Is there a Chess.com Wrapped for 2026?",
+      "a1": "ChessInt Wrapped works with Chess.com usernames. Enter yours, pick Chess.com, and you get your 2026 story: games, peak rating, openings, best win, boldest move and persona. ChessInt is an independent site, separate from Chess.com.",
+      "q2": "Does it work with Lichess?",
+      "a2": "Yes. Pick Lichess on the entry form and type your Lichess username. Your 2026 games are read from the public Lichess API and turned into the same story and share cards.",
+      "q3": "Do I need an account or password?",
+      "a3": "No. You only type a username. There is nothing to sign up for, no login and no password, and only your public games are read.",
+      "q4": "Is ChessInt Wrapped free?",
+      "a4": "Yes. Wrapped is free to use, including the share cards.",
+      "q5": "How long does it take?",
+      "a5": "It depends on how many games you played in 2026, because they are fetched and then checked in your browser. Heavy Lichess accounts, with more than 1,500 games, show an estimate of the time left. Keep the tab open while it works.",
+      "q6": "Can I remove my Wrapped?",
+      "a6": "Yes. Send a removal request through the contact form and say which username and platform to remove.",
+      "removeLink": "Request removal"
+    },
     "header": {
       "title": "@{username} · ChessInt Wrapped 2026",
       "refresh": "Refresh with latest games",

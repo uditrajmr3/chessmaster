@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import WrappedEntry from "@/components/wrapped/WrappedEntry";
+import WrappedAbout from "@/components/wrapped/WrappedAbout";
 import { localeAlternates, localizedPath, ogLocale } from "@/i18n/seo";
 
 export async function generateMetadata({
@@ -27,5 +28,10 @@ export async function generateMetadata({
 export default async function WrappedPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return <WrappedEntry />;
+  return (
+    <>
+      <WrappedEntry />
+      <WrappedAbout locale={locale} />
+    </>
+  );
 }

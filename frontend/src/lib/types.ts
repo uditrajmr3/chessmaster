@@ -651,6 +651,26 @@ export interface AdminWeekRow {
   signups: number;
   paid: number;
 }
+export interface AdminFeedbackRow {
+  id: number;
+  created_at: string;
+  kind: import("./feedback").FeedbackKind;
+  area: import("./feedback").FeedbackArea | null;
+  message: string;
+  page: string | null;
+  locale: string;
+  status: import("./feedback").FeedbackStatus;
+  email: string | null;
+  can_contact: boolean;
+}
+export interface AdminFeedbackPage {
+  items: AdminFeedbackRow[];
+  total: number;
+  page: number;
+  page_size: number;
+  by_kind: Record<string, number>;
+  by_area: Record<string, number>;
+}
 export interface AdminAiRunRow {
   feature: "report" | "position";
   key_source: "own" | "premium" | "platform";

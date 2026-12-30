@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-export const LAST_UPDATED = "8 December 2026";
+export const LAST_UPDATED = "30 December 2026";
 
 export function LegalPage({ title, intro, children }: { title: string; intro?: ReactNode; children: ReactNode }) {
   return (

@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 
 from .config import settings
-from .routers import account, admin, analysis, awards, digest, email_verification, endgame, export, games, opening_book, openings, patterns, payments, peer_comparison, pgn_import, position, puzzles, rating_predictor, report, scouting, stats, sync, tilt, time_management, wrapped
+from .routers import account, admin, analysis, awards, digest, email_verification, endgame, export, feedback, games, opening_book, openings, patterns, payments, peer_comparison, pgn_import, position, puzzles, rating_predictor, report, scouting, stats, sync, tilt, time_management, wrapped
 from .services.notify import notify_error
 from .auth.users import fastapi_users, auth_backend
 from .auth.schemas import UserRead, UserCreate, UserUpdate
@@ -80,6 +80,7 @@ app.include_router(pgn_import.router, prefix="/api")
 app.include_router(export.router, prefix="/api")
 app.include_router(opening_book.router, prefix="/api")
 app.include_router(position.router, prefix="/api")
+app.include_router(feedback.router, prefix="/api")
 app.include_router(payments.router, prefix="/api")
 app.include_router(awards.router, prefix="/api")
 app.include_router(wrapped.router, prefix="/api")

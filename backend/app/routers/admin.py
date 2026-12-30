@@ -1,4 +1,4 @@
-"""Owner-only, read-only business dashboard endpoints (404 for non-superusers).
+"""Owner-only business dashboard endpoints (404 for non-superusers).
 
 Users live in the async session; payments/games/sync_state are read through the
 sync session (same DB in prod). Aggregates are grouped queries, merged in Python
@@ -6,7 +6,7 @@ by user id — no per-user queries.
 """
 
 import re
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from urllib.parse import urlparse
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -19,8 +19,9 @@ from sqlalchemy.orm import Session
 from ..auth.deps import require_admin
 from ..auth.models import User
 from ..database import get_async_db, get_db
-from ..models import AiUsage, Game, Payment, SyncState, WrappedBlock, WrappedResult
+from ..models import AiUsage, Feedback, Game, Payment, SyncState, WrappedBlock, WrappedResult
 from ..schemas_wrapped import USERNAME_RE, BlockIn
+from .feedback import FeedbackKind, FeedbackStatus
 
 router = APIRouter(prefix="/admin", tags=["admin"], dependencies=[Depends(require_admin)])
 
@@ -307,6 +308,102 @@ async def users(
             )
         )
     return AdminUserPage(items=items, total=total, page=page, page_size=page_size)
+
+
+class AdminFeedbackRow(BaseModel):
+    id: int
+    created_at: datetime
+    kind: str
+    area: str | None
+    message: str
+    page: str | None
+    locale: str
+    status: str
+    email: str | None
+    can_contact: bool
+
+
+class AdminFeedbackPage(BaseModel):
+    items: list[AdminFeedbackRow]
+    total: int
+    page: int
+    page_size: int
+    by_kind: dict[str, int]
+    by_area: dict[str, int]  # no area chosen is counted as "none"
+
+
+class FeedbackStatusIn(BaseModel):
+    status: FeedbackStatus
+
+
+@router.get("/feedback", response_model=AdminFeedbackPage)
+async def feedback_list(
+    kind: FeedbackKind | None = None,
+    status: FeedbackStatus | None = None,
+    page: int = Query(1, ge=1),
+    page_size: int = Query(50, ge=1, le=200),
+    adb: AsyncSession = Depends(get_async_db),
+    db: Session = Depends(get_db),
+) -> AdminFeedbackPage:
+    where = []
+    if kind:
+        where.append(Feedback.kind == kind)
+    if status:
+        where.append(Feedback.status == status)
+
+    total = db.execute(select(func.count(Feedback.id)).where(*where)).scalar_one()
+    rows = db.execute(
+        select(Feedback)
+        .where(*where)
+        .order_by(Feedback.created_at.desc(), Feedback.id.desc())
+        .offset((page - 1) * page_size)
+        .limit(page_size)
+    ).scalars().all()
+
+    emails: dict[str, str] = {}
+    if rows:
+        found = await adb.execute(
+            select(User.id, User.email).where(User.id.in_([r.user_id for r in rows]))
+        )
+        emails = {str(uid): email for uid, email in found.all()}
+
+    # Counts cover all feedback, whatever the filters.
+    def counts(column) -> dict[str, int]:
+        grouped = db.execute(select(column, func.count(Feedback.id)).group_by(column)).all()
+        return {key or "none": n for key, n in grouped}
+
+    return AdminFeedbackPage(
+        items=[
+            AdminFeedbackRow(
+                id=r.id,
+                created_at=r.created_at.replace(tzinfo=timezone.utc),
+                kind=r.kind,
+                area=r.area,
+                message=r.message,
+                page=r.page,
+                locale=r.locale,
+                status=r.status,
+                email=emails.get(str(r.user_id)),
+                can_contact=r.can_contact,
+            )
+            for r in rows
+        ],
+        total=total,
+        page=page,
+        page_size=page_size,
+        by_kind=counts(Feedback.kind),
+        by_area=counts(Feedback.area),
+    )
+
+
+@router.patch("/feedback/{feedback_id}")
+def feedback_set_status(feedback_id: int, body: FeedbackStatusIn, db: Session = Depends(get_db)):
+    row = db.get(Feedback, feedback_id)
+    if row is None:
+        raise HTTPException(404, "Not Found")
+    row.status = body.status
+    db.commit()
+    return {"id": row.id, "status": row.status}
 
 
 def _as_uuids(ids: list[str]) -> list:

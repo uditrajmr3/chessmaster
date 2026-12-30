@@ -110,6 +110,7 @@ export default async function PrivacyPage({ params }: { params: Promise<{ locale
           removed, because they may be needed for tax and refund purposes. Data already sent to third parties is governed
           by their own policies.
         </p>
+        <p>We store feedback you send with your account, and it is deleted with the account.</p>
       </Section>
 
       <Section title="Your rights">

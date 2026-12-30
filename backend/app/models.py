@@ -126,6 +126,23 @@ class AiUsage(Base):
     created_at = Column(DateTime, nullable=False, default=datetime.utcnow, index=True)
 
 
+class Feedback(Base):
+    """In-app feedback a user sent about the product."""
+
+    __tablename__ = "feedback"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    user_id = Column(GUID, ForeignKey("users.id"), nullable=False, index=True)
+    kind = Column(String, nullable=False)
+    area = Column(String, nullable=True)
+    message = Column(Text, nullable=False)
+    page = Column(String(200), nullable=True)  # path only, no query string
+    locale = Column(String, nullable=False)
+    can_contact = Column(Boolean, nullable=False, default=False)
+    status = Column(String, nullable=False, default="new")  # new | planned | done | dismissed
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow, index=True)
+
+
 class PuzzleProgress(Base):
     __tablename__ = "puzzle_progress"
 

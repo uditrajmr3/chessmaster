@@ -37,7 +37,7 @@ const ROWS: { who: string; gets: string; why: string; policy: string }[] = [
   },
   {
     who: "Telegram",
-    gets: "Owner-only alerts: new sign-up email, linked usernames and sign-up source; purchase email and amount; error traces with a user id.",
+    gets: "Owner-only alerts: new sign-up email, linked usernames and sign-up source; purchase email and amount; feedback you send, with your email only if you allow a reply; error traces with a user id.",
     why: "So the owner can run and fix the service. Not visible to other users.",
     policy: "https://telegram.org/privacy",
   },

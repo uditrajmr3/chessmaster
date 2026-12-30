@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { notFound } from "next/navigation";
 import { api } from "@/lib/api";
+import FeedbackSection from "@/components/admin/FeedbackSection";
 import WrappedBlockForm from "@/components/admin/WrappedBlockForm";
 import type { AdminSummary, AdminUserPage, AdminUserRow } from "@/lib/types";
 
@@ -238,6 +239,8 @@ export default function AdminPage() {
           </div>
         </div>
       </section>
+
+      {allowed && <FeedbackSection />}
 
       <WrappedBlockForm />
     </div>

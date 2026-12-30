@@ -4,7 +4,11 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom";
 
 jest.mock("@/lib/api", () => ({
-  api: { getMe: jest.fn(), adminSummary: jest.fn(), adminUsers: jest.fn() },
+  api: {
+    getMe: jest.fn(), adminSummary: jest.fn(), adminUsers: jest.fn(),
+    adminFeedback: jest.fn(() =>
+      Promise.resolve({ items: [], total: 0, page: 1, page_size: 50, by_kind: {}, by_area: {} })),
+  },
 }));
 jest.mock("next/navigation", () => ({ notFound: jest.fn() }));
 

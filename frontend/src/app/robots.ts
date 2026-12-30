@@ -41,6 +41,7 @@ export default function robots(): MetadataRoute.Robots {
         "/digest",
         "/endgame",
         "/export",
+        "/feedback",
         "/import",
         "/peer-comparison",
         "/rating-predictor",

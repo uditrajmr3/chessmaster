@@ -11,7 +11,7 @@ from ..auth.deps import current_active_user
 from ..auth.models import User
 from ..auth.users import UserManager, auth_backend, get_user_manager
 from ..database import get_db
-from ..models import AiUsage, AnalysisJob, Game, MoveAnalysis, Payment, PuzzleProgress, Report, SyncState
+from ..models import AiUsage, AnalysisJob, Feedback, Game, MoveAnalysis, Payment, PuzzleProgress, Report, SyncState
 from ..services.notify import notify
 
 logger = logging.getLogger(__name__)
@@ -47,7 +47,7 @@ async def delete_account(
             synchronize_session=False
         )
         db.query(Game).filter(Game.user_id == uid).delete(synchronize_session=False)
-        for model in (AnalysisJob, SyncState, Report, PuzzleProgress, AiUsage):
+        for model in (AnalysisJob, SyncState, Report, PuzzleProgress, AiUsage, Feedback):
             db.query(model).filter(model.user_id == uid).delete(synchronize_session=False)
         db.query(Payment).filter(Payment.user_id == uid).update(
             {"user_id": None}, synchronize_session=False

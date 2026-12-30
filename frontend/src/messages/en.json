@@ -1,5 +1,6 @@
 {
   "common": {
+    "feedback": "Feedback",
     "appTagline": "Personal Chess Analyzer",
     "getStartedFree": "Get started free",
     "signIn": "Sign in",
@@ -2816,5 +2817,42 @@
       "retry": "Try again",
       "home": "Make your own Wrapped"
     }
+  },
+  "feedback": {
+    "title": "Feedback",
+    "subtitle": "Ask for a feature, or tell us what you like and what you don't.",
+    "kindLabel": "What is this about?",
+    "kinds": {
+      "feature": "Feature request",
+      "like": "I like something",
+      "dislike": "I don't like something",
+      "improvement": "Improvement",
+      "broken": "Something is broken"
+    },
+    "kindRequired": "Choose a type.",
+    "areaLabel": "Which part of the app? (optional)",
+    "areaNone": "Not sure",
+    "areas": {
+      "app": "Whole app",
+      "wrapped": "Wrapped",
+      "other": "Other"
+    },
+    "messageLabel": "Your message",
+    "placeholders": {
+      "none": "Tell us what you think",
+      "feature": "What should ChessInt do that it doesn't yet?",
+      "like": "What do you like, and why?",
+      "dislike": "What bothers you, and why?",
+      "improvement": "What could work better, and how?",
+      "broken": "What did you do, what did you expect, and what happened?"
+    },
+    "messageLength": "Write between 5 and 2000 characters.",
+    "canContact": "You can email me about this",
+    "submit": "Send feedback",
+    "sending": "Sending…",
+    "error": "Could not send. Your text is still here, so try again.",
+    "rateLimited": "You have sent a lot of feedback this hour. Please try again later.",
+    "thanks": "Thank you. We got your feedback.",
+    "sendAnother": "Send another"
   }
 }

@@ -283,6 +283,28 @@ export const api = {
   getLatestReport: () =>
     fetchAPI<import("./types").ReportData | null>("/report/latest"),
 
+  // Feedback
+  sendFeedback: (body: {
+    kind: import("./feedback").FeedbackKind;
+    area: import("./feedback").FeedbackArea | null;
+    message: string;
+    page: string | null;
+    locale: string;
+    can_contact: boolean;
+  }) =>
+    fetchAPI<{ ok: boolean }>("/feedback", { method: "POST", body: JSON.stringify(body) }),
+  adminFeedback: ({ kind, status, page }: { kind?: string; status?: string; page: number }) => {
+    const query = new URLSearchParams({ page: String(page) });
+    if (kind) query.set("kind", kind);
+    if (status) query.set("status", status);
+    return fetchAPI<import("./types").AdminFeedbackPage>(`/admin/feedback?${query}`);
+  },
+  adminSetFeedbackStatus: (id: number, status: import("./feedback").FeedbackStatus) =>
+    fetchAPI<{ id: number; status: string }>(`/admin/feedback/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify({ status }),
+    }),
+
   // Puzzles
   getNextPuzzle: (params?: { phase?: string; motif?: string; platform?: string; time_class?: string }) => {
     const query = params ? "?" + new URLSearchParams(

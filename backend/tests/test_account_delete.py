@@ -3,7 +3,7 @@
 from datetime import datetime
 
 from app.auth.models import User
-from app.models import AiUsage, AnalysisJob, Game, MoveAnalysis, Payment, PuzzleProgress, Report, SyncState
+from app.models import AiUsage, AnalysisJob, Feedback, Game, MoveAnalysis, Payment, PuzzleProgress, Report, SyncState
 
 from .conftest import make_game, make_move_analysis
 
@@ -31,6 +31,9 @@ def _seed(verified_user_client, db):
     db.add(PuzzleProgress(user_id=uid, move_analysis_id=1))
     db.add(AiUsage(user_id=uid, feature="report", key_source="own", ok=True))
     db.add(AiUsage(user_id=other, feature="report", key_source="own", ok=True))
+    for owner in (uid, other):
+        db.add(Feedback(user_id=owner, kind="like", message="hello", locale="en",
+                        can_contact=False))
     db.add(Payment(user_id=uid, razorpay_order_id="order_x", amount_paise=14900,
                    currency="INR", status="paid", created_at=datetime.utcnow()))
     db.commit()
@@ -55,7 +58,7 @@ def test_deletes_everything_and_anonymises_payments(verified_user_client, db):
     assert r.status_code == 204, r.text
     assert db.query(Game).filter(Game.user_id == uid).count() == 0
     assert db.query(MoveAnalysis).filter(MoveAnalysis.game_id == "mine").count() == 0
-    for m in (AnalysisJob, SyncState, Report, PuzzleProgress, AiUsage):
+    for m in (AnalysisJob, SyncState, Report, PuzzleProgress, AiUsage, Feedback):
         assert db.query(m).filter(m.user_id == uid).count() == 0
     assert db.query(User).filter(User.id == uid).count() == 0
     pay = db.query(Payment).filter(Payment.razorpay_order_id == "order_x").one()
@@ -63,6 +66,7 @@ def test_deletes_everything_and_anonymises_payments(verified_user_client, db):
     assert pay.amount_paise == 14900
     # Other user's data untouched
     assert db.query(AiUsage).count() == 1
+    assert db.query(Feedback).count() == 1
     assert db.query(Game).filter(Game.id == "theirs").count() == 1
     assert db.query(MoveAnalysis).filter(MoveAnalysis.game_id == "theirs").count() == 1
     # Auth cookie cleared

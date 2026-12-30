@@ -42,6 +42,7 @@ import {
   Lightbulb,
   Camera,
   ShieldCheck,
+  MessageSquare,
 } from "lucide-react";
 
 type NavItem = { href: string; labelKey: string; icon: ElementType };
@@ -456,6 +457,7 @@ function SyncButton() {
 function UserFooter({ onNavigate }: { onNavigate: () => void }) {
   const { user, logout } = useAuth();
   const t = useTranslations("common");
+  const pathname = usePathname();
   const router = useRouter();
 
   const handleLogout = async () => {
@@ -498,6 +500,15 @@ function UserFooter({ onNavigate }: { onNavigate: () => void }) {
           </Link>
         </div>
       </div>
+
+      <Link
+        href={`/feedback?from=${encodeURIComponent(pathname)}`}
+        onClick={onNavigate}
+        className="w-full h-9 px-3 rounded-xl border border-white/[0.08] bg-white/[0.02] text-gray-300 hover:text-white hover:bg-white/[0.06] text-xs font-semibold flex items-center justify-center gap-2 transition-colors"
+      >
+        <MessageSquare className="w-3.5 h-3.5" aria-hidden="true" />
+        <span>{t("feedback")}</span>
+      </Link>
 
       {/* Full width logout button */}
       <button

@@ -20,6 +20,8 @@ import ShowNumbers from "@/components/insight/ShowNumbers";
 import MistakeCard, { safeVerdict, useVerdictText } from "@/components/insight/MistakeCard";
 import { MOTIF_ID } from "@/lib/verdict";
 import { ERROR_LABELS, labelMoves, moverCpl, type Label } from "@/lib/moveLabel";
+import type { ReviewLabel } from "@/lib/greatMoves";
+import { useGreatMoves } from "@/lib/useGreatMoves";
 import {
   CHIP_GROUPS,
   fullMoveNumber,
@@ -43,8 +45,9 @@ import {
 import { darkSquareStyle, lightSquareStyle } from "@/lib/boardTheme";
 
 // chess.com-style move classifications; labels come from lib/moveLabel.
-// "great" and "book" are not produced yet, so their rows stay hidden.
-const HIDDEN_CLASSES = new Set(["great", "book"]);
+// "great" is filled in later by lib/useGreatMoves. "book" is not produced yet,
+// so its row stays hidden.
+const HIDDEN_CLASSES = new Set(["book"]);
 
 const CLASS_META: Record<
   string,
@@ -92,7 +95,7 @@ interface SideSummary {
   phaseCpl: Record<string, number | null>;
 }
 
-function summarize(rows: { move: MoveAnalysis; label: Label }[]): SideSummary {
+function summarize(rows: { move: MoveAnalysis; label: ReviewLabel }[]): SideSummary {
   const moves = rows.map((r) => r.move);
   const counts: Record<string, number> = {};
   const phases: Record<string, { sum: number; n: number }> = {};
@@ -184,7 +187,9 @@ function GameReviewPage() {
   const isAnalyzed = !!game && game.moves.length > 0;
 
   // Labelled once for the whole game: several rules look at neighbouring moves.
-  const labels = useMemo(() => (game ? labelMoves(game.moves) : []), [game]);
+  const baseLabels = useMemo(() => (game ? labelMoves(game.moves) : []), [game]);
+  // Some "best" moves turn into "great" once the in-browser search finishes.
+  const labels = useGreatMoves(game, baseLabels);
 
   const summary = useMemo(() => {
     if (!game || !isAnalyzed) return null;
@@ -414,7 +419,7 @@ function PlyCell({
 }: {
   plyIdx: number | null;
   plies: { san: string }[];
-  labels: Label[];
+  labels: ReviewLabel[];
   selected: number;
   onSelect: (p: number) => void;
 }) {
@@ -628,8 +633,8 @@ function MoveDetail({
   move, label, prevLabel, input,
 }: {
   move: MoveAnalysis;
-  label: Label;
-  prevLabel: Label;
+  label: ReviewLabel;
+  prevLabel: ReviewLabel;
   input: ReturnType<typeof toMistakeInput> | null;
 }) {
   const t = useTranslations("gameDetail");
@@ -643,7 +648,8 @@ function MoveDetail({
   const mate = involvesMate(move);
   const v = useMemo(() => (input ? safeVerdict(input) : null), [input]);
   // Lead with the plain sentence; opponent moves have no player-POV verdict.
-  const punished = !!move.is_player_move && label === "best" && ERROR_LABELS.includes(prevLabel);
+  const great = label === "great";
+  const punished = !!move.is_player_move && label === "best" && ERROR_LABELS.includes(prevLabel as Label);
   const brilliant = !!move.is_player_move && label === "brilliant";
   const opponentKey =
     move.is_player_move ? "opponentMove"
@@ -651,7 +657,9 @@ function MoveDetail({
     : label === "mistake" ? "opponentMistake"
     : label === "blunder" ? "opponentBlunder"
     : "opponentMove";
-  const headline = punished
+  const headline = great
+    ? t(move.is_player_move ? "moveDetail.great" : "moveDetail.opponentGreat")
+    : punished
     ? t("moveDetail.punished")
     : brilliant ? td("bestMoment.brilliant", { move: move.move_san })
     : v ? vText(v.primaryKey, v.primaryParams) : t(`moveDetail.${opponentKey}`);
@@ -671,7 +679,7 @@ function MoveDetail({
         )}
       </div>
       <p className="text-base font-semibold leading-snug text-white">{headline}</p>
-      {!punished && !brilliant && v?.secondaryKey && <p className="mt-1 text-sm text-white/70">{vText(v.secondaryKey, v.secondaryParams)}</p>}
+      {!great && !punished && !brilliant && v?.secondaryKey && <p className="mt-1 text-sm text-white/70">{vText(v.secondaryKey, v.secondaryParams)}</p>}
       {missed.length > 0 && (
         <div className="mt-3 flex items-center gap-2 flex-wrap">
           <span className="text-white/45 text-xs uppercase tracking-wider font-medium">{t("moveDetail.missedTactics")}</span>

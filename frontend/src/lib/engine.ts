@@ -15,6 +15,8 @@
  *   from consecutive white-POV evals, and mate is capped at ±10000).
  */
 
+import { Chess } from "chess.js";
+
 export interface EvalResult {
   scoreCp: number | null;
   bestMoveUci: string | null;
@@ -176,6 +178,20 @@ export class Engine {
    */
   analyse(fen: string, depth: number): Promise<EvalResult> {
     return this.search(fen, `go depth ${depth}`);
+  }
+
+  /**
+   * Evaluate a position as if `excludeUci` were not allowed: the score is that
+   * of the best OTHER move (white-POV cp). Null score when there is no other
+   * move (an empty `searchmoves` would search everything).
+   */
+  analyseExcluding(fen: string, depth: number, excludeUci: string): Promise<EvalResult> {
+    const others = new Chess(fen)
+      .moves({ verbose: true })
+      .map((m) => m.lan)
+      .filter((uci) => uci !== excludeUci);
+    if (!others.length) return Promise.resolve({ scoreCp: null, bestMoveUci: null });
+    return this.search(fen, `go depth ${depth} searchmoves ${others.join(" ")}`);
   }
 
   /**

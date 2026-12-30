@@ -268,3 +268,36 @@ describe("Engine.quit()", () => {
     expect(terminated).toBe(true);
   });
 });
+
+describe("Engine.analyseExcluding()", () => {
+  async function ready() {
+    const { engine, worker } = makeEngine();
+    const init = engine.init();
+    worker.replyWith("uciok");
+    worker.replyWith("readyok");
+    await init;
+    return { engine, worker };
+  }
+
+  it("searches every legal move but the excluded one, white-POV", async () => {
+    const { engine, worker } = await ready();
+    const fen = "4k3/8/8/8/8/8/8/K7 b - - 0 1";
+    const result = engine.analyseExcluding(fen, 14, "e8d8");
+    const go = worker.sent[worker.sent.length - 1].split(" ");
+    expect(go.slice(0, 4)).toEqual(["go", "depth", "14", "searchmoves"]);
+    expect(go.slice(4).sort()).toEqual(["e8d7", "e8e7", "e8f7", "e8f8"]);
+    worker.replyWith("info depth 14 score cp 40 pv e8e7");
+    worker.replyWith("bestmove e8e7");
+    await expect(result).resolves.toEqual({ scoreCp: -40, bestMoveUci: "e8e7" });
+  });
+
+  it("does not search when there is no other move", async () => {
+    const { engine, worker } = await ready();
+    const sent = worker.sent.length;
+    await expect(engine.analyseExcluding("7k/8/8/8/8/8/2r5/K7 w - - 0 1", 14, "a1b1")).resolves.toEqual({
+      scoreCp: null,
+      bestMoveUci: null,
+    });
+    expect(worker.sent).toHaveLength(sent);
+  });
+});

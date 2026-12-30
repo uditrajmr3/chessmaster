@@ -1,0 +1,21 @@
+{
+  "slug": "too-clean",
+  "outDir": "2027-01-11-too-clean",
+  "format": "loop",
+  "audience": "club players",
+  "emotion": "awe, then watch it again",
+  "source": "ChessInt DB moment 138ece6e61dd (game 42b5f760adba), 900 rapid, ply 54, anonymous",
+  "startFen": "5r1k/6pp/8/p3Q3/P7/6P1/1PP2qPP/4R2K b - - 2 27",
+  "orientation": "black",
+  "title": "Give away the queen?",
+  "moves": [
+    { "san": "Qf1+", "atS": 1.2247, "brilliant": true },
+    { "san": "Rxf1", "atS": 2.7193 },
+    { "san": "Rxf1#", "atS": 3.4667 }
+  ],
+  "durationS": 5.9667,
+  "track": "p2-drift-phonk-subclair.mp3",
+  "trackOffsetS": 10.527,
+  "caption": "Would you give away the queen here?\n\n27...Qf1+!! 28.Rxf1 Rxf1#\n\nFollow @vaani.checkmate for more. By ChessInt.\n\n#chess #chessindia #chesstactics #backrankmate #chessint",
+  "alt": "Black to move plays queen to f1 with check, a queen sacrifice. White's rook has to capture it, and Black's other rook takes on f1 with checkmate on the back rank."
+}

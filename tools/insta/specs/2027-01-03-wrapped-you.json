@@ -1,0 +1,20 @@
+{
+  "slug": "wrapped-you",
+  "outDir": "2027-01-03-wrapped-you",
+  "format": "slides",
+  "audience": "Everyone who plays chess online",
+  "emotion": "'That's me', then curiosity; send it to a friend",
+  "source": "Real 2026 Wrapped of one of our own Chess.com accounts, computed locally; username and opponent names removed",
+  "track": "t1-tension-countdown-leberch.mp3",
+  "lines": [
+    { "text": "Do you know your best move of 2026?", "image": "../../../.checkpoint/insta-data/wrapped-you/slide-01.png" },
+    { "text": "Or how many games you played after midnight?", "image": "../../../.checkpoint/insta-data/wrapped-you/slide-02.png" },
+    { "text": "ChessInt Wrapped works that out for you.", "image": "../../../.checkpoint/insta-data/wrapped-you/slide-03.png" },
+    { "text": "It finds the player who keeps beating you.", "image": "../../../.checkpoint/insta-data/wrapped-you/slide-04.png" },
+    { "text": "And it hunts for your one brilliant move.", "image": "../../../.checkpoint/insta-data/wrapped-you/slide-05.png" },
+    { "text": "It's free, no login. Link in bio.", "image": "../../../.checkpoint/insta-data/wrapped-you/slide-06.png" },
+    { "text": "Send this to the friend who plays at 2 AM.", "image": "../../../.checkpoint/insta-data/wrapped-you/slide-07.png" }
+  ],
+  "caption": "Do you know your best move of 2026?\n\nChessInt Wrapped shows your year: games, your clock, your nemesis and your boldest move. If you played a brilliant one, it finds it.\n\nFree, no login: link in bio (chessmaster.cyou/wrapped)\n\nSend this to the friend who plays at 2 AM.\n\nFollow @vaani.checkmate for more. By ChessInt.\n\n#chesswrapped #chessindia #chess #onlinechess #chessint",
+  "alt": "A hook card asking for your best move of 2026, a phone clock reading 2:07 AM, then real ChessInt Wrapped screens with names hidden: after-midnight share of games, nemesis, an example brilliant move, queen sacrifice on d1 and share cards, ending with: send this to the friend who plays at 2 AM."
+}

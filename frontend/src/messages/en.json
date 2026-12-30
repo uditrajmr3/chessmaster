@@ -464,7 +464,7 @@
     },
     "brilliant": {
       "term": "Brilliant move",
-      "short": "A great, often surprising move — usually a smart sacrifice the engine confirms is best. The hardest classification to earn."
+      "short": "A move that gives up a piece, or a rook for a smaller piece, on purpose and still leaves you at least equal. A piece left hanging by mistake does not count."
     },
     "centipawn": {
       "term": "Centipawn",
@@ -510,7 +510,7 @@
     },
     "miss": {
       "term": "Miss",
-      "short": "You had a strong tactic or winning chance available and didn't play it."
+      "short": "Your opponent made an error, and your move let the chance to use it slip away."
     },
     "mistake": {
       "term": "Mistake",
@@ -1583,7 +1583,7 @@
       "good": "Good moves",
       "slips": "Slips",
       "big": "Big mistakes",
-      "showAll": "Show all ten types",
+      "showAll": "Show all types",
       "hideAll": "Show fewer"
     },
     "classes": {
@@ -1600,6 +1600,10 @@
     },
     "moveDetail": {
       "opponentMove": "This was your opponent's move.",
+      "opponentMiss": "Your opponent let a chance slip here.",
+      "opponentMistake": "Your opponent made a mistake here.",
+      "opponentBlunder": "Your opponent made a big mistake here.",
+      "punished": "Best move. You punished your opponent's mistake.",
       "mateSwing": "mate swing",
       "phase": "Phase",
       "missedTactics": "Missed tactics"

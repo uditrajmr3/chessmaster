@@ -19,6 +19,7 @@ import PageAnswer from "@/components/insight/PageAnswer";
 import ShowNumbers from "@/components/insight/ShowNumbers";
 import MistakeCard, { safeVerdict, useVerdictText } from "@/components/insight/MistakeCard";
 import { MOTIF_ID } from "@/lib/verdict";
+import { ERROR_LABELS, labelMoves, moverCpl, type Label } from "@/lib/moveLabel";
 import {
   CHIP_GROUPS,
   fullMoveNumber,
@@ -41,7 +42,10 @@ import {
 } from "lucide-react";
 import { darkSquareStyle, lightSquareStyle } from "@/lib/boardTheme";
 
-// chess.com-style move classifications. "best" is derived (move == engine best).
+// chess.com-style move classifications; labels come from lib/moveLabel.
+// "great" and "book" are not produced yet, so their rows stay hidden.
+const HIDDEN_CLASSES = new Set(["great", "book"]);
+
 const CLASS_META: Record<
   string,
   { symbol: string; color: string; chip: string }
@@ -57,49 +61,6 @@ const CLASS_META: Record<
   mistake: { symbol: "?", color: "text-orange-400", chip: "bg-orange-400/15 text-orange-400" },
   blunder: { symbol: "??", color: "text-red-400", chip: "bg-red-400/15 text-red-400" },
 };
-
-const CPL_CAP = 1000; // mate-score swings (±10000) are clamped so they don't skew metrics
-
-const PIECE_VALUE: Record<string, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
-
-// A "brilliant" is a sound sacrifice: the best move that leaves the mover still
-// winning even though it lets the opponent win material (a piece >= a minor
-// captured by a strictly cheaper piece). Evals are player-POV, so "winning for
-// the mover" flips on the opponent's moves.
-function isBrilliantSac(m: MoveAnalysis): boolean {
-  const winningForMover =
-    m.eval_after !== null && (m.is_player_move ? m.eval_after >= 100 : m.eval_after <= -100);
-  if (!winningForMover) return false;
-  try {
-    const c = new Chess(m.fen_before);
-    if (!c.move(m.move_san)) return false;
-    for (const om of c.moves({ verbose: true })) {
-      if (om.captured && PIECE_VALUE[om.captured] >= 3 && PIECE_VALUE[om.piece] < PIECE_VALUE[om.captured]) {
-        return true;
-      }
-    }
-    return false;
-  } catch {
-    return false;
-  }
-}
-
-function effectiveClass(m: MoveAnalysis): string {
-  const isBest = !!(m.best_move_san && m.move_san === m.best_move_san);
-  if (isBest && isBrilliantSac(m)) return "brilliant";
-  if (m.classification === "brilliant") return "brilliant";
-  if (m.classification === "book") return "book";
-  if (isBest) return "best";
-  const cpl = Math.max(0, m.centipawn_loss);
-  const missedTactic = !!(m.tactical_motifs && m.tactical_motifs.length > 0);
-  if (cpl <= 25) return "excellent";
-  if (cpl <= 50) return "good";
-  // A "miss" is a significant error that let a tactic / winning chance slip.
-  if (missedTactic && cpl >= 100) return "miss";
-  if (cpl <= 100) return "inaccuracy";
-  if (cpl <= 300) return "mistake";
-  return "blunder";
-}
 
 function involvesMate(m: MoveAnalysis): boolean {
   return (
@@ -131,12 +92,15 @@ interface SideSummary {
   phaseCpl: Record<string, number | null>;
 }
 
-function summarize(moves: MoveAnalysis[]): SideSummary {
+function summarize(rows: { move: MoveAnalysis; label: Label }[]): SideSummary {
+  const moves = rows.map((r) => r.move);
   const counts: Record<string, number> = {};
   const phases: Record<string, { sum: number; n: number }> = {};
-  for (const m of moves) {
-    counts[effectiveClass(m)] = (counts[effectiveClass(m)] || 0) + 1;
-    const cpl = Math.min(Math.max(m.centipawn_loss, 0), CPL_CAP);
+  for (const { move: m, label } of rows) {
+    if (label) counts[label] = (counts[label] || 0) + 1;
+    // From the evals: opponent rows always store a centipawn_loss of 0.
+    const cpl = moverCpl(m);
+    if (cpl === null) continue;
     const p = m.game_phase || "middlegame";
     phases[p] = phases[p] || { sum: 0, n: 0 };
     phases[p].sum += cpl;
@@ -219,13 +183,17 @@ function GameReviewPage() {
   const totalPlies = plies.length - 1;
   const isAnalyzed = !!game && game.moves.length > 0;
 
+  // Labelled once for the whole game: several rules look at neighbouring moves.
+  const labels = useMemo(() => (game ? labelMoves(game.moves) : []), [game]);
+
   const summary = useMemo(() => {
     if (!game || !isAnalyzed) return null;
-    const you: MoveAnalysis[] = [];
-    const opp: MoveAnalysis[] = [];
-    for (const m of game.moves) (m.is_player_move ? you : opp).push(m);
-    return { you: summarize(you), opp: summarize(opp) };
-  }, [game, isAnalyzed]);
+    const rows = game.moves.map((move, i) => ({ move, label: labels[i] }));
+    return {
+      you: summarize(rows.filter((r) => r.move.is_player_move)),
+      opp: summarize(rows.filter((r) => !r.move.is_player_move)),
+    };
+  }, [game, isAnalyzed, labels]);
 
   const go = useCallback(
     (p: number) => setPly(Math.max(0, Math.min(totalPlies, p))),
@@ -389,6 +357,8 @@ function GameReviewPage() {
           {currentMove && (
             <MoveDetail
               move={currentMove}
+              label={labels[ply - 1] ?? null}
+              prevLabel={labels[ply - 2] ?? null}
               input={currentMove.is_player_move ? toMistakeInput(game.moves, ply - 1, game.player_color, game.id) : null}
             />
           )}
@@ -417,8 +387,8 @@ function GameReviewPage() {
               {rows.map((row) => (
                 <div key={row.n} className="grid grid-cols-[2.5rem_1fr_1fr] items-stretch">
                   <div className="flex items-center justify-center text-xs text-white/40 font-mono">{row.n}.</div>
-                  <PlyCell plyIdx={row.white} plies={plies} game={game} isAnalyzed={isAnalyzed} selected={ply} onSelect={go} />
-                  <PlyCell plyIdx={row.black} plies={plies} game={game} isAnalyzed={isAnalyzed} selected={ply} onSelect={go} />
+                  <PlyCell plyIdx={row.white} plies={plies} labels={labels} selected={ply} onSelect={go} />
+                  <PlyCell plyIdx={row.black} plies={plies} labels={labels} selected={ply} onSelect={go} />
                 </div>
               ))}
             </div>
@@ -440,19 +410,17 @@ function GameReviewPage() {
 }
 
 function PlyCell({
-  plyIdx, plies, game, isAnalyzed, selected, onSelect,
+  plyIdx, plies, labels, selected, onSelect,
 }: {
   plyIdx: number | null;
   plies: { san: string }[];
-  game: GameDetail;
-  isAnalyzed: boolean;
+  labels: Label[];
   selected: number;
   onSelect: (p: number) => void;
 }) {
   if (plyIdx === null) return <div className="py-0.5 pr-1" />;
   const san = plies[plyIdx]?.san ?? "";
-  const move = isAnalyzed ? game.moves[plyIdx - 1] : null;
-  const cls = move ? effectiveClass(move) : null;
+  const cls = labels[plyIdx - 1] ?? null;
   const meta = cls ? CLASS_META[cls] : null;
   const isSel = selected === plyIdx;
   return (
@@ -461,7 +429,7 @@ function PlyCell({
         onClick={() => onSelect(plyIdx)}
         className={`px-2 py-1 rounded-md text-left w-full font-mono text-sm transition-colors btn-press flex items-center gap-1 ${
           isSel ? "bg-accent-500/15 ring-1 ring-accent-500/30" : "hover:bg-white/5"
-        } ${meta && move?.is_player_move ? meta.color : "text-white/70"}`}
+        } ${meta ? meta.color : "text-white/70"}`}
       >
         <span>{san}</span>
         {meta?.symbol && <span className="text-xs">{meta.symbol}</span>}
@@ -515,7 +483,7 @@ function ReviewSummary({ you, opp, opponent }: { you: SideSummary; opp: SideSumm
       {showAll && (
         <div className="space-y-1.5 mb-5">
           {(Object.keys(CHIP_GROUPS) as ChipGroup[]).flatMap((g) =>
-            CHIP_GROUPS[g].map((c) =>
+            CHIP_GROUPS[g].filter((c) => !HIDDEN_CLASSES.has(c)).map((c) =>
               row(t(`classes.${c}`), CLASS_META[c].color, you.counts[c] || 0, opp.counts[c] || 0, c, true),
             ),
           )}
@@ -656,18 +624,37 @@ function EvalGraph({
   );
 }
 
-function MoveDetail({ move, input }: { move: MoveAnalysis; input: ReturnType<typeof toMistakeInput> | null }) {
+function MoveDetail({
+  move, label, prevLabel, input,
+}: {
+  move: MoveAnalysis;
+  label: Label;
+  prevLabel: Label;
+  input: ReturnType<typeof toMistakeInput> | null;
+}) {
   const t = useTranslations("gameDetail");
   const tm = useTranslations("mistakeCard");
   const tc = useTranslations("plain");
   const tmo = useTranslations("motif");
+  const td = useTranslations("digest");
   const vText = useVerdictText();
-  const cls = effectiveClass(move);
-  const meta = CLASS_META[cls];
+  const meta = label ? CLASS_META[label] : null;
+  const loss = move.is_player_move ? move.centipawn_loss : moverCpl(move);
   const mate = involvesMate(move);
   const v = useMemo(() => (input ? safeVerdict(input) : null), [input]);
   // Lead with the plain sentence; opponent moves have no player-POV verdict.
-  const headline = v ? vText(v.primaryKey, v.primaryParams) : t("moveDetail.opponentMove");
+  const punished = !!move.is_player_move && label === "best" && ERROR_LABELS.includes(prevLabel);
+  const brilliant = !!move.is_player_move && label === "brilliant";
+  const opponentKey =
+    move.is_player_move ? "opponentMove"
+    : label === "miss" ? "opponentMiss"
+    : label === "mistake" ? "opponentMistake"
+    : label === "blunder" ? "opponentBlunder"
+    : "opponentMove";
+  const headline = punished
+    ? t("moveDetail.punished")
+    : brilliant ? td("bestMoment.brilliant", { move: move.move_san })
+    : v ? vText(v.primaryKey, v.primaryParams) : t(`moveDetail.${opponentKey}`);
   const missed = (move.tactical_motifs ?? []).map((x) => {
     const id = MOTIF_ID[x];
     return { raw: x, name: id && tmo.has(`${id}.name`) ? tmo(`${id}.name`) : x.replace("_", " ") };
@@ -675,8 +662,8 @@ function MoveDetail({ move, input }: { move: MoveAnalysis; input: ReturnType<typ
   return (
     <div className="surface-card p-5 animate-fade-in">
       <div className="flex flex-wrap items-center gap-2 mb-2">
-        <span className={`text-xl font-bold font-mono ${meta.color}`}>{move.move_san}{meta.symbol}</span>
-        <span className={`text-xs px-2 py-0.5 rounded-md ${meta.chip}`}>{t(`classes.${cls}`)}</span>
+        <span className={`text-xl font-bold font-mono ${meta?.color ?? "text-white"}`}>{move.move_san}{meta?.symbol}</span>
+        {meta && <span className={`text-xs px-2 py-0.5 rounded-md ${meta.chip}`}>{t(`classes.${label}`)}</span>}
         {v && v.isSlip && (
           <span className="inline-flex items-center rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-xs text-white/80">
             {tc(`cost.${v.cost}`)}
@@ -684,7 +671,7 @@ function MoveDetail({ move, input }: { move: MoveAnalysis; input: ReturnType<typ
         )}
       </div>
       <p className="text-base font-semibold leading-snug text-white">{headline}</p>
-      {v?.secondaryKey && <p className="mt-1 text-sm text-white/70">{vText(v.secondaryKey, v.secondaryParams)}</p>}
+      {!punished && !brilliant && v?.secondaryKey && <p className="mt-1 text-sm text-white/70">{vText(v.secondaryKey, v.secondaryParams)}</p>}
       {missed.length > 0 && (
         <div className="mt-3 flex items-center gap-2 flex-wrap">
           <span className="text-white/45 text-xs uppercase tracking-wider font-medium">{t("moveDetail.missedTactics")}</span>
@@ -699,7 +686,7 @@ function MoveDetail({ move, input }: { move: MoveAnalysis; input: ReturnType<typ
             <span className="font-mono text-white/75">{evalToStr(move.eval_before)} → {evalToStr(move.eval_after)}</span>
           </Field>
           <Field label={<Term id="cpl">{tm("lossLabel")}</Term>}>
-            <span className="font-mono">{mate ? t("moveDetail.mateSwing") : move.centipawn_loss.toFixed(0)}</span>
+            <span className="font-mono">{mate ? t("moveDetail.mateSwing") : loss === null ? "—" : loss.toFixed(0)}</span>
           </Field>
           {move.best_move_san && move.best_move_san !== move.move_san && (
             <Field label={tm("best")}><span className="text-green-400 font-mono font-semibold">{move.best_move_san}</span></Field>

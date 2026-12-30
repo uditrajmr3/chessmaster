@@ -651,6 +651,11 @@ export interface AdminWeekRow {
   signups: number;
   paid: number;
 }
+export interface AdminAiRunRow {
+  feature: "report" | "position";
+  key_source: "own" | "premium" | "platform";
+  runs: number;
+}
 export interface AdminSummary {
   total_users: number;
   verified_users: number;
@@ -663,6 +668,8 @@ export interface AdminSummary {
   conversion_pct: number;
   abandoned_checkouts: number;
   byok_users: number;
+  own_key_users_30d: number;
+  ai_runs_30d: AdminAiRunRow[];
   signups_by_source: AdminSourceRow[];
   weekly: AdminWeekRow[];
 }

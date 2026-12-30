@@ -413,7 +413,7 @@
     "save": "Save settings",
     "saveFailed": "Failed to save settings",
     "apiKeyTitle": "Your Anthropic API key (optional)",
-    "apiKeyHint": "Add your own Anthropic API key to use the Position Analyzer and any future AI features for free — usage is billed to your own key, not ours. We store it encrypted and never display it again.",
+    "apiKeyHint": "Add your own Anthropic API key to use the Position Analyzer and unlimited AI Coach reports. Usage is billed to your own key, not ours. We store it encrypted and never display it again.",
     "apiKeyActive": "Using your own API key",
     "apiKeyRemove": "Remove",
     "apiKeyPlaceholder": "sk-ant-...",
@@ -2233,7 +2233,8 @@
     "otherLanguage": "This report was written in {language}. Generate a new one to get it in {current}.",
     "errors": {
       "failed": "We couldn't write your report. Make sure your games have been analyzed, then try again.",
-      "quota": "You've used {used} of {limit} reports in the last 30 days. You can make another once your oldest report is 30 days old."
+      "quota": "You've used {used} of {limit} reports in the last 30 days. You can make another once your oldest report is 30 days old.",
+      "ownKey": "Your saved API key didn't work. Check the key and its credit in <link>Settings</link>, or remove it to use the free reports."
     },
     "position": {
       "caption": "Move {n}: you played {played}, a better move was {best}",

@@ -192,3 +192,33 @@ def test_users_no_secret_fields(admin_client, seeded):
     text = admin_client.get("/api/admin/users").text
     for bad in ("hashed_password", "verification_code_hash", "encrypted"):
         assert bad not in text
+
+
+def test_summary_ai_usage_last_30d(admin_client, client, db):
+    import uuid
+
+    from app.models import AiUsage
+
+    a, b, c = (uuid.UUID(add_user(client, f"ai{i}@test.com")) for i in range(3))
+    old = datetime.utcnow() - timedelta(days=31)
+    rows = [
+        (a, "report", "own", True, None),
+        (a, "position", "own", True, None),
+        (b, "report", "own", False, None),  # never succeeded: not a user of the key
+        (c, "report", "own", True, old),  # outside the window
+        (b, "report", "platform", True, None),
+        (c, "position", "premium", True, None),
+    ]
+    for uid, feature, source, ok, created in rows:
+        db.add(AiUsage(user_id=uid, feature=feature, key_source=source, ok=ok,
+                       created_at=created or datetime.utcnow()))
+    db.commit()
+
+    d = admin_client.get("/api/admin/summary").json()
+    assert d["own_key_users_30d"] == 1
+    assert {(r["feature"], r["key_source"]): r["runs"] for r in d["ai_runs_30d"]} == {
+        ("report", "own"): 1,
+        ("position", "own"): 1,
+        ("report", "platform"): 1,
+        ("position", "premium"): 1,
+    }

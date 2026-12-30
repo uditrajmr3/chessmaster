@@ -15,7 +15,8 @@ const BODY = `# ChessInt
 - A software web application for chess game analysis and improvement.
 - Core analysis (game review, weakness detection, opening stats) is free and needs no
   membership; Stockfish runs client-side in the browser.
-- Limits: AI coach reports are capped at 5 per rolling 30 days for every account. The
+- Limits: AI coach reports are capped at 5 per rolling 30 days on ChessInt's key. With
+  your own Anthropic API key saved, reports are unlimited and billed to that key. The
   image-to-position analyzer (photo or screenshot to FEN) needs the user's own Anthropic
   API key or premium; it is the only paid feature.
 - Works with both Chess.com and Lichess accounts.

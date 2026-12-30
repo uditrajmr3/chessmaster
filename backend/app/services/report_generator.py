@@ -235,16 +235,35 @@ def _fmt_eval(cp) -> str:
     return f"{cp / 100:+.1f}"
 
 
+def is_own_key_failure(exc: BaseException) -> bool:
+    """An API error that is down to the key's owner (bad key, no credit, rate
+    limit). Only meaningful for runs on a user's own key."""
+    if not isinstance(exc, anthropic.APIStatusError):
+        return False
+    if exc.status_code in (401, 402, 403, 429):
+        return True
+    return exc.status_code == 400 and "credit balance" in str(exc.message).lower()
+
+
+def redact_key(text: str, api_key: str | None) -> str:
+    """Strip a user's key from text bound for logs or alerts."""
+    return text.replace(api_key, "[redacted]") if api_key else text
+
+
 class ReportGenerator:
-    def __init__(self, db: Session, user_id=None, locale: str = "en"):
+    def __init__(
+        self, db: Session, user_id=None, locale: str = "en", api_key: str | None = None
+    ):
+        """api_key is the user's own Anthropic key; None means use ours."""
         if user_id is None:
             raise ValueError("user_id is required for tenant scoping")
         self.db = db
         self._user_id = user_id
         self._locale = normalize_locale(locale)
+        self._own_key = api_key
 
     async def generate(self) -> Report:
-        if not settings.anthropic_api_key:
+        if self._own_key is None and not settings.anthropic_api_key:
             raise RuntimeError("ANTHROPIC_API_KEY not set in .env")
 
         # PatternEngine already requires user_id and is scoped — pass through.
@@ -277,7 +296,9 @@ class ReportGenerator:
             time_controls=self._time_controls(games),
         )
 
-        client = anthropic.AsyncAnthropic(api_key=settings.anthropic_api_key)
+        client = anthropic.AsyncAnthropic(
+            api_key=self._own_key or settings.anthropic_api_key
+        )
         response = await client.messages.create(
             model=settings.report_model,
             max_tokens=16000,
@@ -319,6 +340,7 @@ class ReportGenerator:
             games_count=total_games,
             report_json=json.dumps(stored),
             report_text=report_text,
+            key_source="own" if self._own_key else "platform",
         )
         self.db.add(report)
         self.db.commit()
@@ -334,6 +356,7 @@ class ReportGenerator:
             f"Write the title and why fields in plain {language}."
         )
         last_error = "unknown"
+        users_fault = False
         for _attempt in range(2):
             try:
                 response = await client.messages.create(
@@ -351,8 +374,12 @@ class ReportGenerator:
                 parsed = _RawPriorities.model_validate_json(_response_text(response))
                 return clean_priorities(parsed.priorities, sent_ids)
             except Exception as e:  # noqa: BLE001
-                last_error = repr(e)[:300]
+                # Redact before truncating, so a cut can't leave part of the key.
+                last_error = redact_key(repr(e), self._own_key)[:300]
+                users_fault = bool(self._own_key) and is_own_key_failure(e)
         logger.warning("priorities generation failed: %s", last_error)
+        if users_fault:
+            return []
         notify_error(
             "report:priorities",
             f"AI report priorities failed after retry: user={self._user_id} {last_error}",

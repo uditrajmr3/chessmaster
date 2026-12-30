@@ -126,10 +126,26 @@ export default function AdminPage() {
             <Tile label="Revenue" value={rupees(summary.revenue_paise)} />
             <Tile label="Conversion" value={`${summary.conversion_pct}%`} />
             <Tile label="Abandoned checkouts" value={summary.abandoned_checkouts} />
-            <Tile label="Own-key users" value={summary.byok_users} />
+            <Tile label="Own keys saved" value={summary.byok_users} />
+            <Tile label="Own keys used (30d)" value={summary.own_key_users_30d} />
           </div>
 
           <div className="grid gap-6 md:grid-cols-2">
+            <section className="min-w-0 md:col-span-2">
+              <h2 className="mb-2 text-sm font-medium text-white">AI runs (30d)</h2>
+              <div className="overflow-x-auto rounded-xl border border-white/6">
+                <table className="w-full">
+                  <thead><tr><th className={th}>Feature</th><th className={th}>Key</th><th className={th}>Runs</th></tr></thead>
+                  <tbody>
+                    {summary.ai_runs_30d.map((r) => (
+                      <tr key={`${r.feature}:${r.key_source}`} className="border-t border-white/6">
+                        <td className={td}>{r.feature}</td><td className={td}>{r.key_source}</td><td className={td}>{r.runs}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
             <section>
               <h2 className="mb-2 text-sm font-medium text-white">Signups by source</h2>
               <div className="overflow-x-auto rounded-xl border border-white/6">

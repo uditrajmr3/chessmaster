@@ -3,8 +3,13 @@ from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
 from ..auth.deps import current_verified_user
 from ..auth.models import User
 from ..config import settings
+from ..services.ai_usage import record_ai_usage
 from ..services.notify import notify_error
-from ..services.position_vision import PositionReadError, read_position_from_image
+from ..services.position_vision import (
+    ALLOWED_MEDIA_TYPES,
+    PositionReadError,
+    read_position_from_image,
+)
 
 router = APIRouter(tags=["position"])
 
@@ -46,8 +51,10 @@ async def analyze_position(
         raise HTTPException(413, "Image too large (max 10MB).")
 
     media_type = image.content_type or "application/octet-stream"
+    ok = False
     try:
         result = await read_position_from_image(image_bytes, media_type, api_key)
+        ok = True
     except PositionReadError as e:
         raise HTTPException(422, str(e))
     except Exception as e:
@@ -56,5 +63,9 @@ async def analyze_position(
             f"Position analysis failed: user={user.id} {repr(e)[:500]}",
         )
         raise HTTPException(502, "Position analysis failed. Please try again later.")
+    finally:
+        # An unsupported image type is rejected before the model is called.
+        if media_type in ALLOWED_MEDIA_TYPES:
+            record_ai_usage(user.id, "position", "own" if own_key else "premium", ok)
 
     return result

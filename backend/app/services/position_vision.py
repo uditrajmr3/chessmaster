@@ -70,7 +70,7 @@ FEN_SCHEMA = {
     "additionalProperties": False,
 }
 
-_ALLOWED_MEDIA_TYPES = {"image/png", "image/jpeg", "image/webp", "image/gif"}
+ALLOWED_MEDIA_TYPES = {"image/png", "image/jpeg", "image/webp", "image/gif"}
 
 
 class PositionReadError(ValueError):
@@ -175,7 +175,7 @@ async def read_position_from_image(
     malformed ranks, etc.) — the caller should surface this to the user
     rather than silently trusting a bad read.
     """
-    if media_type not in _ALLOWED_MEDIA_TYPES:
+    if media_type not in ALLOWED_MEDIA_TYPES:
         raise PositionReadError(
             f"Unsupported image type '{media_type}'. Use PNG, JPEG, WEBP, or GIF."
         )

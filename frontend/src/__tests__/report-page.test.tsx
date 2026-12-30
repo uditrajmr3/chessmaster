@@ -260,6 +260,16 @@ describe("ReportPage generate", () => {
     alertSpy.mockRestore();
   });
 
+  it("own key error: says the saved key failed and links to Settings", async () => {
+    status.mockResolvedValue({ status: "error", error: "raw backend text", code: "own_key" });
+    await renderPage(null);
+    fireEvent.click(screen.getAllByRole("button", { name: "Generate report" })[0]);
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("Your saved API key didn't work.");
+    expect(alert).not.toHaveTextContent("raw backend text");
+    expect(within(alert).getByRole("link", { name: "Settings" })).toHaveAttribute("href", "/settings");
+  });
+
   it("request failure: friendly alert", async () => {
     generate.mockRejectedValue(new Error("network"));
     await renderPage(null);

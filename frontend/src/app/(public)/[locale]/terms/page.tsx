@@ -54,7 +54,8 @@ export default async function TermsPage({ params }: { params: Promise<{ locale: 
         <p>
           Engine analysis, the AI coach and the position analyzer are tools to help you study. They are not professional
           coaching or advice, and they <strong className="text-white">can be wrong</strong>. Check anything important
-          yourself. The AI coach is limited to 5 reports per rolling 30 days.
+          yourself. The AI coach is limited to 5 reports per rolling 30 days. With your own Anthropic API key
+          saved, reports are unlimited and billed to that key.
         </p>
       </Section>
 

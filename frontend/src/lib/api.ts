@@ -279,7 +279,7 @@ export const api = {
       unlimited: boolean;
     }>("/report/quota"),
   getReportStatus: () =>
-    fetchAPI<{ status: string; error: string | null }>("/report/status"),
+    fetchAPI<{ status: string; error: string | null; code?: "own_key" }>("/report/status"),
   getLatestReport: () =>
     fetchAPI<import("./types").ReportData | null>("/report/latest"),
 

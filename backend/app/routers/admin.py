@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 from ..auth.deps import require_admin
 from ..auth.models import User
 from ..database import get_async_db, get_db
-from ..models import Game, Payment, SyncState, WrappedBlock, WrappedResult
+from ..models import AiUsage, Game, Payment, SyncState, WrappedBlock, WrappedResult
 from ..schemas_wrapped import USERNAME_RE, BlockIn
 
 router = APIRouter(prefix="/admin", tags=["admin"], dependencies=[Depends(require_admin)])
@@ -37,6 +37,12 @@ class WeekRow(BaseModel):
     paid: int
 
 
+class AiRunRow(BaseModel):
+    feature: str
+    key_source: str
+    runs: int
+
+
 class AdminSummary(BaseModel):
     total_users: int
     verified_users: int
@@ -49,6 +55,8 @@ class AdminSummary(BaseModel):
     conversion_pct: float
     abandoned_checkouts: int
     byok_users: int
+    own_key_users_30d: int
+    ai_runs_30d: list[AiRunRow]
     signups_by_source: list[SourceRow]
     weekly: list[WeekRow]
 
@@ -178,6 +186,19 @@ async def summary(
                 weekly[w][0] += 1
                 weekly[w][1] += int(paid_flag)
 
+    recent_ok = (AiUsage.ok.is_(True), AiUsage.created_at >= now - timedelta(days=30))
+    ai_runs = db.execute(
+        select(AiUsage.feature, AiUsage.key_source, func.count(AiUsage.id))
+        .where(*recent_ok)
+        .group_by(AiUsage.feature, AiUsage.key_source)
+        .order_by(AiUsage.feature, AiUsage.key_source)
+    ).all()
+    own_key_users = db.execute(
+        select(func.count(func.distinct(AiUsage.user_id))).where(
+            *recent_ok, AiUsage.key_source == "own"
+        )
+    ).scalar_one()
+
     return AdminSummary(
         total_users=total,
         verified_users=verified,
@@ -190,6 +211,8 @@ async def summary(
         conversion_pct=round(ever / total * 100, 1) if total else 0.0,
         abandoned_checkouts=abandoned,
         byok_users=byok,
+        own_key_users_30d=own_key_users,
+        ai_runs_30d=[AiRunRow(feature=f, key_source=k, runs=n) for f, k, n in ai_runs],
         signups_by_source=[
             SourceRow(source=s, signups=v[0], paid=v[1])
             for s, v in sorted(sources.items(), key=lambda kv: (-kv[1][0], kv[0]))

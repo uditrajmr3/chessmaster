@@ -4,6 +4,7 @@ import uuid
 
 from fastapi_users_db_sqlalchemy.generics import GUID
 from sqlalchemy import (
+    Boolean,
     Column,
     DateTime,
     Float,
@@ -108,6 +109,21 @@ class Report(Base):
     games_count = Column(Integer, nullable=False)
     report_json = Column(Text, nullable=False)
     report_text = Column(Text, nullable=False)
+    # 'own' (the user's Anthropic key) or 'platform'; NULL = legacy, i.e. platform.
+    key_source = Column(String, nullable=True)
+
+
+class AiUsage(Base):
+    """One finished AI run (report or position analyzer), successful or not."""
+
+    __tablename__ = "ai_usage"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    user_id = Column(GUID, ForeignKey("users.id"), nullable=False, index=True)
+    feature = Column(String, nullable=False)  # 'report' | 'position'
+    key_source = Column(String, nullable=False)  # 'own' | 'premium' | 'platform'
+    ok = Column(Boolean, nullable=False)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow, index=True)
 
 
 class PuzzleProgress(Base):

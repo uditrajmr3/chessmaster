@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { Chess } from "chess.js";
 import { FileText, Download, Share2, Check, ChevronDown } from "lucide-react";
@@ -34,7 +35,7 @@ const ACTION_ROUTES: Record<string, string> = {
 const FALLBACK_ACTION = "weaknesses";
 
 type QuotaInfo = { used: number; limit: number; remaining: number | null; unlimited: boolean };
-type GenError = { kind: "failed" } | { kind: "quota"; used: number; limit: number };
+type GenError = { kind: "failed" } | { kind: "own_key" } | { kind: "quota"; used: number; limit: number };
 
 function toCardMistake(m: MistakeOut, locale: string): MistakeCardMistake {
   const d = m.played_at ? new Date(m.played_at) : null;
@@ -146,8 +147,9 @@ export default function ReportPage() {
       for (;;) {
         if (!alive.current) return;
         let state: string | null = null;
+        let code: string | undefined;
         try {
-          state = (await api.getReportStatus()).status;
+          ({ status: state, code } = await api.getReportStatus());
           failures = 0;
         } catch {
           failures += 1;
@@ -159,7 +161,7 @@ export default function ReportPage() {
         if (!alive.current) return;
         if (state === "done") break;
         if (state === "error") {
-          setError({ kind: "failed" });
+          setError({ kind: code === "own_key" ? "own_key" : "failed" });
           return;
         }
         polls += 1;
@@ -244,7 +246,15 @@ export default function ReportPage() {
         >
           {error.kind === "quota"
             ? t("errors.quota", { used: error.used, limit: error.limit })
-            : t("errors.failed")}
+            : error.kind === "own_key"
+              ? t.rich("errors.ownKey", {
+                  link: (chunks) => (
+                    <Link href="/settings" className="underline hover:text-white">
+                      {chunks}
+                    </Link>
+                  ),
+                })
+              : t("errors.failed")}
         </div>
       )}
 

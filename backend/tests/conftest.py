@@ -64,6 +64,12 @@ AsyncTestSession = async_sessionmaker(
 )
 
 
+@pytest.fixture(autouse=True)
+def _ai_usage_uses_test_db(monkeypatch):
+    """The usage logger opens its own session: keep it off the real database."""
+    monkeypatch.setattr("app.services.ai_usage.SessionLocal", TestSession)
+
+
 @pytest.fixture()
 def db():
     """Yield a fresh DB session with all tables created, torn down after each test."""

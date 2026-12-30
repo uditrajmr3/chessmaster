@@ -20,6 +20,8 @@ const summary = {
   total_users: 10, verified_users: 8, signups_7d: 3, signups_30d: 7,
   paying_users_active: 1, paying_users_ever: 1, revenue_paise: 99800,
   currency: "INR", conversion_pct: 50, abandoned_checkouts: 2, byok_users: 1,
+  own_key_users_30d: 6,
+  ai_runs_30d: [{ feature: "position", key_source: "premium", runs: 17 }],
   signups_by_source: [{ source: "reddit", signups: 4, paid: 1 }],
   weekly: [{ week_start: "2026-12-01", signups: 3, paid: 1 }],
 };
@@ -44,6 +46,13 @@ describe("AdminPage", () => {
     render(<AdminPage />);
     expect(await screen.findByText("₹998")).toBeInTheDocument();
     expect(screen.getByText("50%")).toBeInTheDocument();
+  });
+
+  it("shows own-key counts and AI runs by feature and key", async () => {
+    render(<AdminPage />);
+    expect(await screen.findByText("Own keys saved")).toBeInTheDocument();
+    expect(screen.getByText("Own keys used (30d)")).toBeInTheDocument();
+    expect(screen.getByRole("row", { name: "position premium 17" })).toBeInTheDocument();
   });
 
   it("renders user rows and filters", async () => {

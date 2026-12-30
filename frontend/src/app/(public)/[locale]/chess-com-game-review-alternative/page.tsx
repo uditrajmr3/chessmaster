@@ -57,7 +57,7 @@ const ROWS: [string, string, string, string, string][] = [
   ["Opening win-rates from your games", "Yes", DASH, DASH, DASH],
   [
     "AI coach write-up",
-    "Yes, 5 reports per rolling 30 days",
+    "Yes, 5 reports per rolling 30 days, unlimited with your own API key",
     DASH,
     DASH,
     "Optional paid Supercoach plan",
@@ -102,7 +102,7 @@ const FAQ = [
   },
   {
     q: "Is ChessInt really free?",
-    a: "Game review and whole-history analysis are free. The AI coach write-up is free for 5 reports per rolling 30 days, and the photo-to-position analyzer needs your own API key or a premium plan. The source code is open under the MIT license.",
+    a: "Game review and whole-history analysis are free. The AI coach write-up is free for 5 reports per rolling 30 days, or unlimited with your own Anthropic API key, billed to that key. The photo-to-position analyzer needs your own API key or a premium plan. The source code is open under the MIT license.",
   },
   {
     q: "How is this different from one-game review?",
@@ -224,7 +224,7 @@ export default async function ChessComGameReviewAlternativePage({
         </li>
         <li>
           <strong className="text-white">An AI coach write-up</strong> with targeted drills, for
-          up to 5 reports per rolling 30 days.
+          up to 5 reports per rolling 30 days, or unlimited with your own API key.
         </li>
       </ul>
       <p className="mt-4 leading-relaxed text-gray-400">

@@ -1,0 +1,91 @@
+{
+  "slug": "your-move-2-vidit",
+  "outDir": "2027-01-05-your-move-2-vidit",
+  "format": "your-move",
+  "audience": "Indian fans and club players",
+  "emotion": "national pride, challenge",
+  "source": "Heimisson - Vidit, 45th Chess Olympiad Budapest 2024, round 2.11, lichess broadcast GameURL fPBHN337",
+  "pgn": "../../../.checkpoint/insta-data/games/vidit-heimisson-olympiad-2024.pgn",
+  "startPly": 69,
+  "orientation": "black",
+  "track": "t1-tension-countdown-leberch.mp3",
+  "lines": [
+    {
+      "text": "Vidit found three checks in a row. Can you?",
+      "moves": [],
+      "hl": [
+        {
+          "sq": "g1",
+          "tone": "accent"
+        }
+      ]
+    },
+    {
+      "text": "Comment your move. Three. Two. One.",
+      "moves": []
+    },
+    {
+      "text": "Rook c1. Check.",
+      "moves": [
+        {
+          "san": "Rc1+",
+          "at": "Check",
+          "label": "35...Rc1+!",
+          "fx": "big"
+        }
+      ]
+    },
+    {
+      "text": "King up. Queen h2. Check.",
+      "moves": [
+        {
+          "san": "Kf2",
+          "at": "King"
+        },
+        {
+          "san": "Qh2+",
+          "at": "Check",
+          "label": "36...Qh2+!"
+        }
+      ]
+    },
+    {
+      "text": "Again. Bishop f4. Check.",
+      "moves": [
+        {
+          "san": "Ke3",
+          "at": "Again"
+        },
+        {
+          "san": "Bf4+",
+          "at": "Check",
+          "label": "37...Bf4+!",
+          "fx": "big"
+        }
+      ]
+    },
+    {
+      "text": "Then he takes the rook.",
+      "moves": [
+        {
+          "san": "Kd3",
+          "at": "Then"
+        },
+        {
+          "san": "Bxd2",
+          "at": "takes"
+        }
+      ]
+    },
+    {
+      "text": "Did you see all?",
+      "moves": [],
+      "endCard": {
+        "title": "Your move #2",
+        "sub": "Vidit · Olympiad 2024"
+      }
+    }
+  ],
+  "caption": "Vidit found three checks in a row. Can you? 🇮🇳\n\nDid you find the first one, yes or no? Comment your move before the reveal.\n\n35...Rc1+! 36.Kf2 Qh2+ 37.Ke3 Bf4+ 38.Kd3 Bxd2, winning White's rook for a bishop. Heimisson - Vidit Gujrathi, Chess Olympiad, Budapest 2024 (0-1). Stockfish (depth 22): each of those four Black moves is the only winning one.\n\nWhen the king is exposed, keep checking until something falls. Follow for #3.\n\nFollow @vaani.checkmate for more. By ChessInt.\n\n#chess #chessindia #viditgujrathi #chessolympiad #findthemove #chesstactics",
+  "alt": "Black (Vidit Gujrathi) to move on move 35. 35...Rc1+ 36.Kf2 Qh2+ 37.Ke3 Bf4+ 38.Kd3 Bxd2, winning White's rook."
+}

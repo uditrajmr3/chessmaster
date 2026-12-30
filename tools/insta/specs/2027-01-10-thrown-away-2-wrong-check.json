@@ -1,0 +1,75 @@
+{
+  "slug": "thrown-away-2-wrong-check",
+  "outDir": "2027-01-10-thrown-away-2-wrong-check",
+  "format": "thrown-away",
+  "audience": "club players (1200-1800)",
+  "emotion": "frustration you recognise",
+  "source": "ChessInt DB moment e3b1f67898ac (game 83cf052a5c4d), 1200 rapid, ply 65, anonymous; result loss",
+  "startFen": "1r5k/1P5p/q5p1/b2Q1p2/4p3/8/5PPP/2R3K1 w - - 0 33",
+  "orientation": "white",
+  "track": "t1-tension-countdown-leberch.mp3",
+  "lines": [
+    {
+      "text": "Plus nine. And still lost. Sound familiar?",
+      "moves": [],
+      "hl": [
+        {
+          "sq": "b7",
+          "tone": "accent"
+        }
+      ]
+    },
+    {
+      "text": "His pawn is about to queen. One check wins.",
+      "moves": []
+    },
+    {
+      "text": "He picks the other one. Rook c8.",
+      "moves": [
+        {
+          "san": "Rc8+",
+          "at": "Rook",
+          "label": "33.Rc8+??",
+          "fx": "fail"
+        }
+      ]
+    },
+    {
+      "text": "Takes. Pawn queens. Queen takes that too.",
+      "moves": [
+        {
+          "san": "Rxc8",
+          "at": "takes"
+        },
+        {
+          "san": "bxc8=Q+",
+          "at": "queens"
+        },
+        {
+          "san": "Qxc8",
+          "at": "too"
+        }
+      ]
+    },
+    {
+      "text": "Now Black is winning.",
+      "moves": [],
+      "hl": [
+        {
+          "sq": "c8",
+          "tone": "bad"
+        }
+      ]
+    },
+    {
+      "text": "Save this. Check every check.",
+      "moves": [],
+      "endCard": {
+        "title": "Thrown away #2",
+        "sub": "Real ChessInt game · 1200 rapid"
+      }
+    }
+  ],
+  "caption": "+9 and still lost. Sound familiar? 😩\n\nHave you ever thrown away a winning game with one check, yes or no?\n\n33.Rc8+?? Rxc8 34.bxc8=Q+ Qxc8, and the passed pawn is gone. 33.Qe5+ was winning (Stockfish: better than +9). After 33.Rc8+ Black is winning, about +6.\n\nReal rapid game from ChessInt's database (players kept anonymous), and White lost. With a pawn about to queen, look at every check before you choose one.\n\nSave this for your next winning position.\n\nFollow @vaani.checkmate for more. By ChessInt.\n\n#chess #chessblunder #chesstilt #passedpawn #chessindia #chesstips",
+  "alt": "White, winning with a passed pawn on b7, plays 33.Rc8+ Rxc8 34.bxc8=Q+ Qxc8 and the pawn is lost, leaving Black winning. 33.Qe5+ was winning for White."
+}

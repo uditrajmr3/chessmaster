@@ -1,0 +1,75 @@
+{
+  "slug": "vaani-roast-6-king-into-mate",
+  "outDir": "2027-01-06-vaani-roast-6-king-into-mate",
+  "format": "roast",
+  "audience": "beginners",
+  "emotion": "laughing at themselves",
+  "source": "ChessInt DB moment 04bfc322298f (game 398a9546d5da), 1000 rapid, ply 114, anonymous; 57...Kf6 58.Qe5# played",
+  "startFen": "4Q3/5p2/2p1k1p1/p2p4/3P4/2P1bP2/4K3/6q1 b - - 11 57",
+  "orientation": "black",
+  "track": "t1-tension-countdown-leberch.mp3",
+  "lines": [
+    {
+      "text": "One king move draws. He picks another.",
+      "moves": [],
+      "hl": [
+        {
+          "sq": "e6",
+          "tone": "accent"
+        }
+      ]
+    },
+    {
+      "text": "King to d6 holds. It's a draw.",
+      "moves": [],
+      "hl": [
+        {
+          "sq": "d6",
+          "tone": "accent"
+        }
+      ]
+    },
+    {
+      "text": "He plays king to f6.",
+      "moves": [
+        {
+          "san": "Kf6",
+          "at": "f6",
+          "label": "57...Kf6??",
+          "fx": "fail"
+        }
+      ]
+    },
+    {
+      "text": "Queen e5. Checkmate. The game is over.",
+      "moves": [
+        {
+          "san": "Qe5#",
+          "at": "Checkmate",
+          "label": "MATE",
+          "fx": "mate"
+        }
+      ]
+    },
+    {
+      "text": "A sure draw, gone in one move.",
+      "moves": [],
+      "hl": [
+        {
+          "sq": "f6",
+          "tone": "bad"
+        }
+      ]
+    },
+    {
+      "text": "Tag the friend who never checks king moves.",
+      "moves": [],
+      "endCard": {
+        "title": "Vaani roasts #6",
+        "sub": "Follow for roast #7"
+      }
+    }
+  ],
+  "caption": "One king move drew the game. He picked the one that gets mated. 💀\n\nHave you ever walked your king into mate, yes or no?\n\n57...Kf6?? 58.Qe5#. 57...Kd6 was the only move to hold (Stockfish depth 22: 0.0).\n\nReal rapid game, 1000 rated, from ChessInt's database (players kept anonymous). Before every king move, ask: what can check me on that square?\n\nTag the friend who never checks king moves.\n\nFollow @vaani.checkmate for more. By ChessInt.\n\n#chess #chessblunder #chessendgame #chessmemes #chessindia #checkmate",
+  "alt": "Roast reel: in a queen ending, Black to move on move 57 can draw with Kd6 but plays 57...Kf6, and White mates with 58.Qe5."
+}

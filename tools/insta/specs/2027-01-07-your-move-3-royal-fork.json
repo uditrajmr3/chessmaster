@@ -1,0 +1,61 @@
+{
+  "slug": "your-move-3-royal-fork",
+  "outDir": "2027-01-07-your-move-3-royal-fork",
+  "format": "your-move",
+  "audience": "club players (1200-1800)",
+  "emotion": "ego challenge",
+  "source": "ChessInt DB moment c238bb3d4ad5 (game 2c2cfaddbeae), 1400 rapid, ply 57, anonymous; player missed Nf4+ and played Qxb5",
+  "startFen": "6r1/6p1/Q3ppkp/1p1p1n1q/8/P1rN4/6PP/R4R1K w - - 0 29",
+  "orientation": "white",
+  "track": "t1-tension-countdown-leberch.mp3",
+  "lines": [
+    {
+      "text": "One move wins. Another loses. Find it.",
+      "moves": [],
+      "hl": [
+        {
+          "sq": "g6",
+          "tone": "accent"
+        }
+      ]
+    },
+    {
+      "text": "Comment your move before the reveal. Three. Two. One.",
+      "moves": []
+    },
+    {
+      "text": "Knight f4. Check.",
+      "moves": [
+        {
+          "san": "Nf4+",
+          "at": "Check",
+          "label": "29.Nf4+!!",
+          "fx": "big"
+        }
+      ]
+    },
+    {
+      "text": "King steps back. Knight takes the queen.",
+      "moves": [
+        {
+          "san": "Kh7",
+          "at": "King"
+        },
+        {
+          "san": "Nxh5",
+          "at": "takes"
+        }
+      ]
+    },
+    {
+      "text": "A 1400 player missed it. Did you?",
+      "moves": [],
+      "endCard": {
+        "title": "Your move #3",
+        "sub": "Real ChessInt game · 1400 rapid"
+      }
+    }
+  ],
+  "caption": "One move wins. Every other one loses. Find it. 🧠\n\nDid you see it, yes or no? Comment your move before the reveal.\n\n29.Nf4+!! Kh7 30.Nxh5. The knight checks the king and hits the queen at once. Stockfish (depth 22): +9.4 for 29.Nf4+, the next best move is losing (-2.6). The 1400 rated player missed it and played 29.Qxb5.\n\nReal rapid game from ChessInt's database (players kept anonymous). Before you grab a pawn, look for a knight check that forks.\n\nFollow @vaani.checkmate for more. By ChessInt.\n\n#chess #chesstactics #knightfork #findthemove #chessindia #chesspuzzle",
+  "alt": "White to move on move 29. White plays 29.Nf4+, a knight check that also attacks Black's queen on h5. After 29...Kh7 30.Nxh5 White wins the queen."
+}

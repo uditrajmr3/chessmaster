@@ -1,0 +1,81 @@
+{
+  "slug": "chessint-brilliant-3-bishop-sac",
+  "outDir": "2027-01-08-chessint-brilliant-3-bishop-sac",
+  "format": "brilliant",
+  "audience": "low-rated players",
+  "emotion": "hope",
+  "source": "ChessInt DB moment 71524238362a (game ee25c6f2b5eb), opponent 700 rapid, position after 21.O-O, Black played 21...Bxh2+; anonymous",
+  "startFen": "r5k1/p2nqpp1/7p/3pb2b/1P6/2P2P2/P3Q1PP/RNB2RK1 b - - 1 21",
+  "orientation": "black",
+  "track": "t1-tension-countdown-leberch.mp3",
+  "lines": [
+    {
+      "text": "A 700 player found this. Would you?",
+      "moves": [],
+      "hl": [
+        {
+          "sq": "e5",
+          "tone": "accent"
+        }
+      ]
+    },
+    {
+      "text": "His bishop takes on h2. Check.",
+      "moves": [
+        {
+          "san": "Bxh2+",
+          "at": "Check",
+          "label": "21...Bxh2+!!",
+          "fx": "big"
+        }
+      ]
+    },
+    {
+      "text": "It opens his queen onto White's queen.",
+      "moves": [],
+      "hl": [
+        {
+          "sq": "e7",
+          "tone": "accent"
+        },
+        {
+          "sq": "e2",
+          "tone": "bad"
+        }
+      ]
+    },
+    {
+      "text": "Take the bishop, and the queen falls.",
+      "moves": [],
+      "hl": [
+        {
+          "sq": "h2",
+          "tone": "accent"
+        },
+        {
+          "sq": "e2",
+          "tone": "bad"
+        }
+      ]
+    },
+    {
+      "text": "White stepped away. Black still won.",
+      "moves": [
+        {
+          "san": "Kf2",
+          "at": "stepped"
+        }
+      ]
+    },
+    {
+      "text": "Rated seven hundred. Follow for number four.",
+      "moves": [],
+      "endCard": {
+        "title": "ChessInt brilliant #3",
+        "sub": "Real game · 700 rapid"
+      }
+    }
+  ],
+  "caption": "A 700 rated player found this. ✨\n\nWould you have seen it, yes or no?\n\n21...Bxh2+!! is a discovered attack: if 22.Kxh2, then 22...Qxe2 wins the queen. In the game White played 22.Kf2 and went on to lose; Stockfish likes 22...Qh4+ next. Stockfish (depth 22): 21...Bxh2+ is the best move, about +9 for Black.\n\nReal rapid game from ChessInt's database (players kept anonymous). A check can unmask another attack: look behind the piece you move.\n\nFollow for #4.\n\nFollow @vaani.checkmate for more. By ChessInt.\n\n#chess #chesstactics #bishopsacrifice #discoveredattack #chessindia #chesspuzzle",
+  "alt": "Black to move plays 21...Bxh2+, moving the bishop off the e-file so the queen on e7 attacks the queen on e2. 22.Kxh2 would lose the queen to 22...Qxe2. The game went 22.Kf2 and Black won."
+}

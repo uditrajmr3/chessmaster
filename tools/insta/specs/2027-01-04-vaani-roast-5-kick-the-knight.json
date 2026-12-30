@@ -1,0 +1,65 @@
+{
+  "slug": "vaani-roast-5-kick-the-knight",
+  "outDir": "2027-01-04-vaani-roast-5-kick-the-knight",
+  "format": "roast",
+  "audience": "beginners",
+  "emotion": "laughing at themselves",
+  "source": "ChessInt DB moment d719f1fdea1b (game 762ef9fb7cf1), 800 rapid, ply 29, anonymous; 15.h3 Qh2# (ply 29) played",
+  "startFen": "2kr1b2/p1p1p3/p3bpQ1/4q3/6n1/1PN1P3/PBP2PPP/R4RK1 w - - 3 15",
+  "orientation": "white",
+  "track": "t1-tension-countdown-leberch.mp3",
+  "lines": [
+    {
+      "text": "A safe little pawn move. What could happen?",
+      "moves": [],
+      "hl": [
+        {
+          "sq": "g4",
+          "tone": "accent"
+        }
+      ]
+    },
+    {
+      "text": "He wants that knight gone. So, pawn h3.",
+      "moves": [
+        {
+          "san": "h3",
+          "at": "h3",
+          "label": "15.h3??",
+          "fx": "fail"
+        }
+      ]
+    },
+    {
+      "text": "Queen h2. Checkmate. The knight was guarding it.",
+      "moves": [
+        {
+          "san": "Qh2#",
+          "at": "Checkmate",
+          "label": "MATE",
+          "fx": "mate"
+        }
+      ]
+    },
+    {
+      "text": "Pawn to g3 was winning.",
+      "moves": [],
+      "hl": [
+        {
+          "sq": "g3",
+          "tone": "accent"
+        }
+      ]
+    },
+    {
+      "text": "Tag your friend who plays h3 on autopilot.",
+      "moves": [],
+      "endCard": {
+        "title": "Vaani roasts #5",
+        "sub": "#6 on Wednesday · 800 rapid"
+      }
+    }
+  ],
+  "caption": "He made one safe little pawn move. It was mate. 💀\n\nHave you ever been mated right after a \"safe\" move, yes or no?\n\n15.h3?? Qh2#. The knight on g4 guards h2. 15.g3 was winning (Stockfish depth 22: +6.6).\n\nReal rapid game from ChessInt's database (players kept anonymous). Before you attack a piece, check what your opponent can do first.\n\nTag your friend who plays h3 on autopilot. Roast #6 on Wednesday.\n\nFollow @vaani.checkmate for more. By ChessInt.\n\n#chess #chessblunder #checkmate #chessmemes #chessindia #chessbeginner",
+  "alt": "Roast reel: White, to move on move 15, plays h3 to attack a knight on g4. Black replies 15...Qh2, checkmate, with the queen protected by that knight. 15.g3 was winning."
+}

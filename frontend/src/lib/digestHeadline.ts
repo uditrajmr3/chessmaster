@@ -7,7 +7,7 @@ export type DigestPart = "wins" | "accuracy" | "bigMistakes";
 export type Direction = "up" | "down" | "flat" | "none";
 
 /** Accuracy moves of at least this many points count as better / worse. */
-export const ACCURACY_STEP = 1.0;
+export const ACCURACY_STEP = 2.0;
 /** Big mistakes per game moving by at least this much counts as fewer / more. */
 export const BIG_MISTAKE_STEP = 0.2;
 

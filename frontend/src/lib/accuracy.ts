@@ -24,7 +24,11 @@ export interface AccuracyMove {
   is_player_move: number | boolean;
 }
 
-// Simple mean over the player's own moves with both evals present; null if none.
+// Fitted to 653 chess.com games: a plain mean lets many easy moves hide the bad
+// ones, so the shortfall from 100 is stretched by this factor.
+const GAME_SHORTFALL_FACTOR = 2.1;
+
+// Stretched mean over the player's own moves with both evals present; null if none.
 export function gameAccuracy(moves: AccuracyMove[]): number | null {
   let sum = 0;
   let n = 0;
@@ -34,7 +38,8 @@ export function gameAccuracy(moves: AccuracyMove[]): number | null {
     sum += moveAccuracy(m.eval_before, m.eval_after, true);
     n += 1;
   }
-  return n ? sum / n : null;
+  if (!n) return null;
+  return Math.max(0, Math.min(100, 100 - GAME_SHORTFALL_FACTOR * (100 - sum / n)));
 }
 
 export type AccuracyGrade = "excellent" | "good" | "ok" | "shaky" | "costly";

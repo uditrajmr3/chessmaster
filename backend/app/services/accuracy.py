@@ -10,6 +10,10 @@ already negates white-POV evals for black players before storing them.
 import math
 from typing import Iterable, Optional
 
+# Fitted to 653 chess.com games: a plain mean lets many easy moves hide the bad
+# ones, so the shortfall from 100 is stretched by this factor.
+GAME_SHORTFALL_FACTOR = 2.1
+
 
 def win_pct(cp: float) -> float:
     return 50 + 50 * (2 / (1 + math.exp(-0.00368208 * cp)) - 1)
@@ -23,7 +27,7 @@ def move_accuracy(eval_before: float, eval_after: float, is_player_move: bool) -
 
 
 def game_accuracy(moves: Iterable) -> Optional[float]:
-    """Mean accuracy over the player's own moves; None if no move qualifies.
+    """Stretched mean accuracy over the player's own moves; None if no move qualifies.
 
     ``moves`` items need ``eval_before``, ``eval_after``, ``is_player_move``
     (attributes or dict keys). Moves with a null eval are skipped.
@@ -39,4 +43,6 @@ def game_accuracy(moves: Iterable) -> Optional[float]:
             continue
         total += move_accuracy(eb, ea, True)
         n += 1
-    return total / n if n else None
+    if not n:
+        return None
+    return max(0.0, min(100.0, 100 - GAME_SHORTFALL_FACTOR * (100 - total / n)))

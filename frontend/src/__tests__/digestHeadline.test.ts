@@ -34,8 +34,8 @@ describe("digestHeadline", () => {
   });
 
   it("applies the thresholds at the boundary", () => {
-    expect(digestHeadline(imp(0, 1.0, 0)).tiles.accuracy).toMatchObject({ direction: "up", good: true });
-    expect(digestHeadline(imp(0, -1.0, 0)).tiles.accuracy).toMatchObject({ direction: "down", good: false });
+    expect(digestHeadline(imp(0, 2.0, 0)).tiles.accuracy).toMatchObject({ direction: "up", good: true });
+    expect(digestHeadline(imp(0, -2.0, 0)).tiles.accuracy).toMatchObject({ direction: "down", good: false });
     expect(digestHeadline(imp(0, 0, -0.2)).tiles.bigMistakes).toMatchObject({ direction: "down", good: true });
     expect(digestHeadline(imp(0, 0, 0.2)).tiles.bigMistakes).toMatchObject({ direction: "up", good: false });
   });

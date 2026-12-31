@@ -21,6 +21,27 @@ def test_fixture_parity(case):
         assert got == pytest.approx(case["expected"], abs=1e-9)
 
 
+def _move(before, after):
+    return {"eval_before": before, "eval_after": after, "is_player_move": 1}
+
+
+def test_game_accuracy_clamps_at_zero():
+    assert game_accuracy([_move(9000, -9000)]) == 0.0
+
+
+def test_game_accuracy_all_null_evals_is_none():
+    assert game_accuracy([_move(None, 10), _move(10, None)]) is None
+
+
+def test_game_accuracy_perfect_game_is_100():
+    assert game_accuracy([_move(0, 0), _move(50, 80)]) == pytest.approx(100, abs=1e-3)
+
+
+def test_game_accuracy_stretches_mid_value():
+    # raw mean 81.313 -> 100 - 2.1 * 18.687
+    assert game_accuracy([_move(0, -50)]) == pytest.approx(60.757366, abs=1e-5)
+
+
 def _eval(n, is_player, b, a):
     from app.schemas import MoveEval
 

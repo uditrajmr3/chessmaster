@@ -13,6 +13,9 @@ import ShowNumbers from "@/components/insight/ShowNumbers";
 import NextStep from "@/components/insight/NextStep";
 import Term from "@/components/Term";
 import { ARROW_TONES } from "@/lib/boardTheme";
+import { winPct } from "@/lib/accuracy";
+import type { EvalResult } from "@/lib/engine";
+import type { ReviewEngine } from "@/lib/reviewEngine";
 import { MATE_EVAL, verdict, type MistakeInput, type Verdict } from "@/lib/verdict";
 
 const TeachingBoard = dynamic(() => import("@/components/TeachingBoard"), {
@@ -41,6 +44,40 @@ export interface MistakeCardProps {
   hideGameLink?: boolean;
   /** Replaces the move-quality verdict (and its extras) with a caller line, e.g. for time-spent cards. */
   headline?: string;
+  /**
+   * Accept moves as good as the best one and show the engine's continuation.
+   * Without it only the stored best move solves the card.
+   */
+  engine?: ReviewEngine;
+}
+
+export const CHECK_TIMEOUT_MS = 4_000;
+const SAME_AS_BEST = 0.03; // winning chance; measured search noise
+const LINE_PLIES = 5;
+
+type LineStep = { text: string; fen: string; from: string; to: string };
+
+/** The mover's winning chance (0..1) from a white-POV engine score. */
+function moverChance(fen: string, cp: number | null | undefined): number | null {
+  if (cp == null) return null;
+  return winPct(fen.split(" ")[1] === "w" ? cp : -cp) / 100;
+}
+
+/** The first plies of a UCI line in SAN with move numbers; stops at anything illegal. */
+function toLine(fen: string, pv: string[]): LineStep[] {
+  const steps: LineStep[] = [];
+  try {
+    const g = new Chess(fen);
+    for (const uci of pv.slice(0, LINE_PLIES)) {
+      const n = g.moveNumber();
+      const mv = g.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
+      const number = mv.color === "w" ? `${n}. ` : steps.length === 0 ? `${n}... ` : "";
+      steps.push({ text: number + mv.san, fen: g.fen(), from: mv.from, to: mv.to });
+    }
+  } catch {
+    // keep what was legal
+  }
+  return steps;
 }
 
 // Verdict keys whose message is an ICU select on the raw piece id (grammar
@@ -117,6 +154,7 @@ export default function MistakeCard({
   compact = false,
   hideGameLink = false,
   headline,
+  engine,
 }: MistakeCardProps) {
   const t = useTranslations("mistakeCard");
   const tc = useTranslations("plain");
@@ -147,6 +185,60 @@ export default function MistakeCard({
   const [selected, setSelected] = useState<string | null>(null);
   const [typed, setTyped] = useState("");
   const [illegal, setIllegal] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const [timedOut, setTimedOut] = useState(false);
+  const [solvedSquare, setSolvedSquare] = useState<string | null>(null);
+  const [alsoWorks, setAlsoWorks] = useState(false);
+  const [lineAt, setLineAt] = useState<number | null>(null);
+  const [found, setFound] = useState<{ key: string; pv: string[] } | null>(null);
+
+  // Bumped whenever a pending answer stops being wanted.
+  const attemptId = useRef(0);
+  const checkTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const alive = useRef(true);
+  const referenceRef = useRef<{ key: string; promise: Promise<EvalResult | null> } | null>(null);
+  const referenceKey = `${mistake.fen_before}|${best}`;
+
+  function cancelCheck() {
+    attemptId.current++;
+    clearTimeout(checkTimer.current);
+    setChecking(false);
+  }
+
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+      attemptId.current++;
+      clearTimeout(checkTimer.current);
+    };
+  }, []);
+
+  /** Score and line of the engine's best move, searched once per position. */
+  function reference(): Promise<EvalResult | null> {
+    const cached = referenceRef.current;
+    if (cached?.key === referenceKey) return cached.promise;
+    const promise = engine!.search(mistake.fen_before, best!, () => alive.current);
+    referenceRef.current = { key: referenceKey, promise };
+    promise.then((result) => {
+      if (!result) {
+        if (referenceRef.current?.promise === promise) referenceRef.current = null;
+      } else if (alive.current) setFound({ key: referenceKey, pv: result.pv ?? [] });
+    });
+    return promise;
+  }
+
+  // Searched as soon as try mode opens, so the user's move needs only one search.
+  useEffect(() => {
+    if (mode === "try" && engine && bestOk) reference();
+    // reference() is keyed on referenceKey.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode, engine, bestOk, referenceKey]);
+
+  const line = useMemo(
+    () => (found?.key === referenceKey && found.pv[0] === best ? toLine(mistake.fen_before, found.pv) : []),
+    [found, referenceKey, best, mistake.fen_before],
+  );
 
   const primary = headline ?? (v ? vText(v.primaryKey, v.primaryParams) : "");
   const secondary = !headline && v?.secondaryKey ? vText(v.secondaryKey, v.secondaryParams) : "";
@@ -207,42 +299,96 @@ export default function MistakeCard({
   const bestFrom = bestOk ? best!.slice(0, 2) : null;
   const bestTo = bestOk ? best!.slice(2, 4) : null;
 
-  function finish(ok: boolean, nextPos?: string) {
+  function finish(ok: boolean, nextPos?: string, square?: string, other = false) {
     if (nextPos) setPos(nextPos);
     setPhase(ok ? "solved" : "revealed");
     setSelected(null);
+    setTimedOut(false);
+    setSolvedSquare(square ?? null);
+    setAlsoWorks(other);
     onSolved?.(ok);
   }
 
-  /** Returns true when the move is the engine's best move. */
+  function miss() {
+    setWrong(true);
+    setSelected(null);
+    setTimedOut(false);
+    setLevel((l) => Math.min(3, l + 1));
+  }
+
+  /** Ask the engine whether a different move is as good as the best one. */
+  function check(uci: string, after: string, to: string, draw: boolean) {
+    const id = ++attemptId.current;
+    const isCurrent = () => id === attemptId.current;
+    setChecking(true);
+    setTimedOut(false);
+    setWrong(false);
+    setSelected(null);
+    setPos(after);
+    checkTimer.current = setTimeout(() => {
+      cancelCheck();
+      setPos(mistake.fen_before);
+      setTimedOut(true);
+    }, CHECK_TIMEOUT_MS);
+
+    const top = reference();
+    // A drawn position needs no search: it is worth half a point.
+    const mine = draw ? Promise.resolve(null) : engine!.search(mistake.fen_before, uci, isCurrent);
+    Promise.all([top, mine]).then(([ref, own]) => {
+      if (!isCurrent()) return;
+      cancelCheck();
+      const wanted = moverChance(mistake.fen_before, ref?.scoreCp);
+      const got = draw ? 0.5 : moverChance(mistake.fen_before, own?.scoreCp);
+      if (wanted !== null && got !== null && wanted - got <= SAME_AS_BEST) {
+        finish(true, after, to, true);
+      } else {
+        // Also the path when the engine could not answer.
+        setPos(mistake.fen_before);
+        miss();
+      }
+    });
+  }
+
+  /**
+   * Returns true when the piece should stay where it was put: the best move,
+   * or one the engine is being asked about.
+   */
   function attempt(from: string, to: string, promotion?: string): boolean {
-    if (phase !== "playing" || !bestOk) return false;
+    if (phase !== "playing" || checking || !bestOk) return false;
     let mv;
-    let after = "";
+    let g: Chess;
     try {
-      const g = new Chess(mistake.fen_before);
+      g = new Chess(mistake.fen_before);
       const promo =
         promotion ?? (g.get(from as never)?.type === "p" && /[18]$/.test(to) ? "q" : undefined);
       mv = g.move({ from, to, promotion: promo });
-      after = g.fen();
     } catch {
       return false; // illegal: snap back, no penalty
     }
+    const after = g.fen();
     const uci = `${mv.from}${mv.to}${mv.promotion ?? ""}`;
     if (uci === best) {
-      finish(true, after);
+      finish(true, after, mv.to);
       return true;
     }
-    setWrong(true);
-    setSelected(null);
-    setLevel((l) => Math.min(3, l + 1));
+    if (engine) {
+      if (g.isCheckmate()) {
+        finish(true, after, mv.to, true);
+        return true;
+      }
+      if (uci !== mistake.move_uci?.toLowerCase()) {
+        check(uci, after, mv.to, g.isDraw());
+        return true;
+      }
+    }
+    miss();
     return false;
   }
 
   /** Typed entry: SAN (Nf3) or UCI (g1f3), checked against fen_before. */
   function submitTyped() {
     const text = typed.trim();
-    if (!text || phase !== "playing") return;
+    if (!text || phase !== "playing" || checking) return;
     let from = "";
     let to = "";
     let promotion: string | undefined;
@@ -265,7 +411,7 @@ export default function MistakeCard({
   }
 
   function onSquareClick(square: string) {
-    if (phase !== "playing") return;
+    if (phase !== "playing" || checking) return;
     if (selected && selected !== square && attempt(selected, square)) return;
     try {
       const own = new Chess(pos).get(square as never)?.color === ownColor;
@@ -276,6 +422,11 @@ export default function MistakeCard({
   }
 
   function enterTry() {
+    cancelCheck();
+    setTimedOut(false);
+    setSolvedSquare(null);
+    setAlsoWorks(false);
+    setLineAt(null);
     setPos(mistake.fen_before);
     setPhase("playing");
     setLevel(0);
@@ -286,23 +437,36 @@ export default function MistakeCard({
     setMode("try");
   }
 
+  function showStep(i: number) {
+    setLineAt(i);
+    setPos(line[i].fen);
+  }
+
+  const step = lineAt === null ? null : (line[lineAt] ?? null);
   const rings: string[] = [];
   if (selected) rings.push(selected);
   if (level >= 1 && bestFrom && phase === "playing") rings.push(bestFrom);
   const dots = level >= 2 && bestTo && phase === "playing" ? [bestTo] : [];
-  const squareStyles =
-    phase === "solved" && bestTo
-      ? { [bestTo]: { backgroundColor: "rgba(34,197,94,0.55)" } }
+  const lastStepStyle = { backgroundColor: "rgba(250,204,21,0.45)" };
+  const squareStyles: Record<string, { backgroundColor: string }> = step
+    ? { [step.from]: lastStepStyle, [step.to]: lastStepStyle }
+    : phase === "solved" && solvedSquare
+      ? { [solvedSquare]: { backgroundColor: "rgba(34,197,94,0.55)" } }
       : {};
   const answerArrows =
-    phase === "revealed" && bestFrom && bestTo
+    !step && phase === "revealed" && bestFrom && bestTo
       ? [{ startSquare: bestFrom, endSquare: bestTo, color: ARROW_TONES.good }]
       : [];
 
   let feedback = t("yourTurn");
-  if (phase === "solved") feedback = `${t("correct")} ${primary}`.trim();
+  if (checking) feedback = t("checking");
+  else if (phase === "solved")
+    feedback = alsoWorks
+      ? t("alsoWorks", { san: mistake.best_move_san ?? mistake.best_move_uci ?? "" })
+      : `${t("correct")} ${primary}`.trim();
   else if (phase === "revealed")
     feedback = t("answerIs", { san: mistake.best_move_san ?? mistake.best_move_uci ?? "" });
+  else if (timedOut) feedback = t("checkTimeout");
   else if (wrong || level > 0) {
     const hint = level >= 2 ? t("hintSquare") : level === 1 ? t("hintPiece") : "";
     feedback = `${wrong ? t("notQuite") : ""} ${hint}`.trim();
@@ -324,7 +488,7 @@ export default function MistakeCard({
         <TeachingBoard
           position={pos}
           initialOrientation={orientation}
-          allowDragging={phase === "playing"}
+          allowDragging={phase === "playing" && !checking}
           onPieceDrop={(from, to) => attempt(from, to)}
           onSquareClick={onSquareClick}
           dots={dots}
@@ -387,6 +551,8 @@ export default function MistakeCard({
                   id={`${inputId}-typed`}
                   type="text"
                   value={typed}
+                  readOnly={checking}
+                  aria-disabled={checking || undefined}
                   onChange={(e) => {
                     setTyped(e.target.value);
                     setIllegal(false);
@@ -413,14 +579,47 @@ export default function MistakeCard({
                 )}
               </div>
             )}
+            {phase !== "playing" && line.length > 0 && (
+              <div className="flex flex-col gap-1" data-testid="engine-line">
+                <p className="text-xs text-white/60">{t("whatNext")}</p>
+                <div className="flex flex-wrap gap-2">
+                  {line.map((s, i) => (
+                    <button
+                      key={i}
+                      type="button"
+                      aria-current={lineAt === i ? "true" : undefined}
+                      onClick={() => showStep(i)}
+                      className={`${BTN} min-w-11 border !px-3 ${
+                        lineAt === i ? "border-accent-300 bg-accent-500 text-white" : "border-white/20 text-white/85 hover:bg-white/10"
+                      }`}
+                    >
+                      {s.text}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
             <div className="flex flex-wrap items-center gap-2 pt-1">
               {phase === "playing" && level < 3 && (
-                <button type="button" className={BTN_GHOST} onClick={() => setLevel((l) => Math.min(3, l + 1))}>
+                <button
+                  type="button"
+                  className={`${BTN_GHOST} disabled:opacity-40`}
+                  disabled={checking}
+                  onClick={() => {
+                    setTimedOut(false);
+                    setLevel((l) => Math.min(3, l + 1));
+                  }}
+                >
                   {t("hint")}
                 </button>
               )}
-              {phase === "playing" && level >= 3 && (
-                <button type="button" className={BTN_PRIMARY} onClick={() => finish(false)}>
+              {phase === "playing" && (level >= 3 || timedOut) && (
+                <button
+                  type="button"
+                  className={`${BTN_PRIMARY} disabled:opacity-40`}
+                  disabled={checking}
+                  onClick={() => finish(false)}
+                >
                   {t("showAnswer")}
                 </button>
               )}
@@ -429,7 +628,14 @@ export default function MistakeCard({
                   {t("next")}
                 </button>
               )}
-              <button type="button" className={BTN_GHOST} onClick={() => setMode("view")}>
+              <button
+                type="button"
+                className={BTN_GHOST}
+                onClick={() => {
+                  cancelCheck();
+                  setMode("view");
+                }}
+              >
                 {t("backToView")}
               </button>
             </div>

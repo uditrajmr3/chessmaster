@@ -5,9 +5,12 @@ import { useEffect, useMemo, useState } from "react";
 import { isAnalysisRunning } from "./analyze";
 import { Engine } from "./engine";
 import { findGreatMoves, greatCandidates, GREAT_TIMEOUT_MS, type ReviewLabel } from "./greatMoves";
+import { withEngineTurn } from "./reviewEngine";
 import type { GameDetail, MoveAnalysis } from "./types";
 
-export const GREAT_CACHE_KEY = "chessint.great.v1";
+export const GREAT_CACHE_KEY = "chessint.great.v2";
+// v1 verdicts depended on what the engine had searched before.
+const OLD_CACHE_KEY = "chessint.great.v1";
 const CACHE_LIMIT = 100;
 
 /** [game id, fingerprint of the analysis, great row indexes]; oldest first. */
@@ -25,6 +28,7 @@ export function analysisFingerprint(moves: MoveAnalysis[]): string {
 
 function readCache(): CacheEntry[] {
   try {
+    window.localStorage.removeItem(OLD_CACHE_KEY);
     const data = JSON.parse(window.localStorage.getItem(GREAT_CACHE_KEY) ?? "[]");
     return Array.isArray(data) ? data.filter((e) => Array.isArray(e) && Array.isArray(e[2])) : [];
   } catch {
@@ -52,6 +56,7 @@ async function search(
   labels: ReviewLabel[],
   signal: AbortSignal,
 ): Promise<{ found: Set<number>; complete: boolean } | null> {
+  if (signal.aborted) return null;
   const engine = new Engine();
   const quit = () => engine.quit();
   signal.addEventListener("abort", quit);
@@ -96,7 +101,7 @@ export function useGreatMoves(game: GameDetail | null, labels: ReviewLabel[], re
     if (saveData || isAnalysisRunning() || greatCandidates(game.moves, labels).length === 0) return;
 
     const controller = new AbortController();
-    search(game.moves, labels, controller.signal).then((done) => {
+    withEngineTurn(() => search(game.moves, labels, controller.signal)).then((done) => {
       if (!done || controller.signal.aborted) return;
       setResult({ key, indexes: done.found });
       // Partial results are shown but not kept, so a later visit can finish.

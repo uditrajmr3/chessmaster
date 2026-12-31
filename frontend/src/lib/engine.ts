@@ -20,12 +20,15 @@ import { Chess } from "chess.js";
 export interface EvalResult {
   scoreCp: number | null;
   bestMoveUci: string | null;
+  /** The engine's expected continuation (UCI), when it reported one. */
+  pv?: string[];
 }
 
 /** Minimal subset of the Worker API we depend on, for easy mocking in tests. */
 export interface WorkerLike {
   postMessage(msg: string): void;
   onmessage: ((ev: { data: string }) => void) | null;
+  onerror?: ((ev: unknown) => void) | null;
   terminate(): void;
 }
 
@@ -117,15 +120,25 @@ export class Engine {
         }
       };
 
+      // A worker script that cannot load never answers: fail at once.
+      worker.onerror = () => {
+        if (!settled) {
+          settled = true;
+          clearTimeout(timeout);
+          reject(new Error("Engine failed to load"));
+        }
+      };
+
       worker.postMessage("uci");
     });
   }
 
   /**
    * Core search: send a position + a `go ...` command, collect the last score
-   * (white-POV cp) and the final bestmove.
+   * (white-POV cp) and the final bestmove. `fresh` clears the hash first, so
+   * the answer does not depend on what was searched before.
    */
-  private search(fen: string, goCmd: string): Promise<EvalResult> {
+  private search(fen: string, goCmd: string, fresh = false): Promise<EvalResult> {
     if (!this.worker) {
       return Promise.reject(new Error("Engine not initialised — call init() first"));
     }
@@ -134,6 +147,12 @@ export class Engine {
       const worker = this.worker!;
       const stm = sideToMove(fen);
       let lastScore: number | null = null;
+      let pv: string[] | null = null;
+      let clearing = fresh;
+      const go = () => {
+        worker.postMessage(`position fen ${fen}`);
+        worker.postMessage(goCmd);
+      };
       let settled = false;
 
       const timeout = setTimeout(() => {
@@ -147,7 +166,17 @@ export class Engine {
       worker.onmessage = (ev: { data: string }) => {
         const line = ev.data.trim();
 
+        if (clearing) {
+          if (line === "readyok" && !settled) {
+            clearing = false;
+            go();
+          }
+          return;
+        }
+
         if (line.startsWith("info ")) {
+          const pvMatch = line.match(/\bpv (.+)$/);
+          if (pvMatch && !/\b(lower|upper)bound\b/.test(line)) pv = pvMatch[1].split(/\s+/);
           const cpMatch = line.match(/\bscore cp (-?\d+)/);
           const mateMatch = line.match(/\bscore mate (-?\d+)/);
           if (cpMatch) {
@@ -163,12 +192,16 @@ export class Engine {
           worker.onmessage = null;
           const parts = line.split(/\s+/);
           const bestMoveUci = parts[1] === "(none)" || !parts[1] ? null : parts[1];
-          resolve({ scoreCp: lastScore, bestMoveUci });
+          resolve({ scoreCp: lastScore, bestMoveUci, ...(pv ? { pv } : {}) });
         }
       };
 
-      worker.postMessage(`position fen ${fen}`);
-      worker.postMessage(goCmd);
+      if (fresh) {
+        worker.postMessage("ucinewgame");
+        worker.postMessage("isready");
+      } else {
+        go();
+      }
     });
   }
 
@@ -191,7 +224,12 @@ export class Engine {
       .map((m) => m.lan)
       .filter((uci) => uci !== excludeUci);
     if (!others.length) return Promise.resolve({ scoreCp: null, bestMoveUci: null });
-    return this.search(fen, `go depth ${depth} searchmoves ${others.join(" ")}`);
+    return this.analyseOnly(fen, depth, others);
+  }
+
+  /** Evaluate only the given moves (UCI), from a cleared hash. */
+  analyseOnly(fen: string, depth: number, moves: string[]): Promise<EvalResult> {
+    return this.search(fen, `go depth ${depth} searchmoves ${moves.join(" ")}`, true);
   }
 
   /**

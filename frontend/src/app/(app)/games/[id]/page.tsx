@@ -23,6 +23,7 @@ import { ERROR_LABELS, labelMoves, moverCpl, type Label } from "@/lib/moveLabel"
 import type { ReviewLabel } from "@/lib/greatMoves";
 import { useGreatMoves } from "@/lib/useGreatMoves";
 import { useOpeningBook, withBook } from "@/lib/openingBook";
+import { useReviewEngine, type ReviewEngine } from "@/lib/reviewEngine";
 import MoveBadge from "@/components/insight/MoveBadge";
 import {
   CHIP_GROUPS,
@@ -193,6 +194,8 @@ function GameReviewPage() {
   const engineLabels = useMemo(() => (game ? labelMoves(game.moves) : []), [game]);
   // Known opening moves are "book", so they are never great candidates.
   const book = useOpeningBook();
+  // One engine for every "try it" card on the page.
+  const reviewEngine = useReviewEngine();
   const baseLabels = useMemo(
     () => withBook(engineLabels, game?.moves ?? [], book),
     [game, book, engineLabels],
@@ -390,7 +393,7 @@ function GameReviewPage() {
 
         {/* Right column: review summary + move list */}
         <div className="lg:col-span-2 space-y-6">
-          {moments.length > 0 && <KeyMoments moments={moments} onSee={seeOnBoard} />}
+          {moments.length > 0 && <KeyMoments moments={moments} onSee={seeOnBoard} engine={reviewEngine} />}
 
           {isAnalyzed && summary ? (
             <ReviewSummary you={summary.you} opp={summary.opp} opponent={game.opponent_name} />
@@ -545,7 +548,15 @@ function ReviewSummary({ you, opp, opponent }: { you: SideSummary; opp: SideSumm
   );
 }
 
-function KeyMoments({ moments, onSee }: { moments: KeyMoment[]; onSee: (ply: number) => void }) {
+function KeyMoments({
+  moments,
+  onSee,
+  engine,
+}: {
+  moments: KeyMoment[];
+  onSee: (ply: number) => void;
+  engine: ReviewEngine;
+}) {
   const t = useTranslations("gameDetail");
   return (
     <section aria-label={t("keyMoments")} className="space-y-3">
@@ -555,6 +566,7 @@ function KeyMoments({ moments, onSee }: { moments: KeyMoment[]; onSee: (ply: num
           key={m.ply}
           compact
           hideGameLink
+          engine={engine}
           mistake={m.mistake}
           context={
             <button

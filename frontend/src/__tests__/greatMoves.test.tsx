@@ -257,6 +257,8 @@ describe("useGreatMoves", () => {
     await waitFor(() => expect(engine.analyseExcluding).toHaveBeenCalled());
     hook.rerender({ g: { ...game, id: "g2" } });
     expect(engine.quit).toHaveBeenCalled();
+    // The second game's search takes its turn after the first one has let go.
+    await waitFor(() => expect(engine.analyseExcluding).toHaveBeenCalledTimes(2));
     engine.quit.mockClear();
     hook.unmount();
     expect(engine.quit).toHaveBeenCalled();

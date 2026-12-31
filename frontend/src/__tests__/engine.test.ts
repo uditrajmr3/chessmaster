@@ -283,12 +283,14 @@ describe("Engine.analyseExcluding()", () => {
     const { engine, worker } = await ready();
     const fen = "4k3/8/8/8/8/8/8/K7 b - - 0 1";
     const result = engine.analyseExcluding(fen, 14, "e8d8");
+    expect(worker.sent.slice(-2)).toEqual(["ucinewgame", "isready"]);
+    worker.replyWith("readyok");
     const go = worker.sent[worker.sent.length - 1].split(" ");
     expect(go.slice(0, 4)).toEqual(["go", "depth", "14", "searchmoves"]);
     expect(go.slice(4).sort()).toEqual(["e8d7", "e8e7", "e8f7", "e8f8"]);
     worker.replyWith("info depth 14 score cp 40 pv e8e7");
     worker.replyWith("bestmove e8e7");
-    await expect(result).resolves.toEqual({ scoreCp: -40, bestMoveUci: "e8e7" });
+    await expect(result).resolves.toEqual({ scoreCp: -40, bestMoveUci: "e8e7", pv: ["e8e7"] });
   });
 
   it("does not search when there is no other move", async () => {

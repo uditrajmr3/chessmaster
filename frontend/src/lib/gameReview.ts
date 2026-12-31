@@ -147,3 +147,18 @@ export function keyMoments(
   out.sort((a, b) => b.drop - a.drop || a.ply - b.ply);
   return out.slice(0, limit);
 }
+
+/** Which step a key press asks for on the review page. Null leaves the key to the browser:
+ *  while the user is typing, and for ctrl/meta/alt shortcuts. */
+export function keyStep(
+  e: Pick<KeyboardEvent, "key" | "ctrlKey" | "metaKey" | "altKey" | "target">,
+): "prev" | "next" | "start" | "end" | null {
+  if (e.ctrlKey || e.metaKey || e.altKey) return null;
+  const typing = 'input, textarea, select, [contenteditable]:not([contenteditable="false"])';
+  if (e.target instanceof Element && e.target.closest(typing)) return null;
+  if (e.key === "ArrowLeft") return "prev";
+  if (e.key === "ArrowRight") return "next";
+  if (e.key === "Home") return "start";
+  if (e.key === "End") return "end";
+  return null;
+}

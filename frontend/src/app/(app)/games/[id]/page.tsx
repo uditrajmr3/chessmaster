@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { fmtDate } from "@/lib/format-date";
@@ -27,7 +27,7 @@ import {
   fullMoveNumber,
   groupChipCounts,
   keyMoments,
-  parseMoveParam,
+  keyStep, parseMoveParam,
   toMistakeInput,
   turningPoint,
   type ChipGroup,
@@ -147,6 +147,9 @@ function GameReviewPage() {
   const boardRef = useRef<HTMLDivElement>(null);
   const [game, setGame] = useState<GameDetail | null>(null);
   const [ply, setPly] = useState(0);
+  // The board takes a deferred ply. Fed the live one, fast stepping chains its per-piece
+  // effects into one synchronous cascade and React gives up (error 185).
+  const boardPly = useDeferredValue(ply);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -230,10 +233,11 @@ function GameReviewPage() {
   // Keyboard navigation through the game.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "ArrowLeft") { e.preventDefault(); setPly((p) => Math.max(0, p - 1)); }
-      else if (e.key === "ArrowRight") { e.preventDefault(); setPly((p) => Math.min(totalPlies, p + 1)); }
-      else if (e.key === "Home") setPly(0);
-      else if (e.key === "End") setPly(totalPlies);
+      const step = keyStep(e);
+      if (step === "prev") { e.preventDefault(); setPly((p) => Math.max(0, p - 1)); }
+      else if (step === "next") { e.preventDefault(); setPly((p) => Math.min(totalPlies, p + 1)); }
+      else if (step === "start") setPly(0);
+      else if (step === "end") setPly(totalPlies);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -257,7 +261,7 @@ function GameReviewPage() {
       </div>
     );
 
-  const current = plies[ply];
+  const boardPosition = plies[boardPly];
   const currentMove: MoveAnalysis | null = isAnalyzed && ply > 0 ? game.moves[ply - 1] ?? null : null;
   const orientation = game.player_color === "black" ? "black" : "white";
 
@@ -275,15 +279,15 @@ function GameReviewPage() {
   const answerTone = !isAnalyzed ? "neutral" : resultKey === "win" ? "good" : resultKey === "loss" ? "bad" : "warn";
 
   const lastMoveStyles: Record<string, React.CSSProperties> = {};
-  if (current.uci && current.uci.length >= 4) {
-    lastMoveStyles[current.uci.slice(0, 2)] = { background: "rgba(223, 168, 104, 0.35)" };
-    lastMoveStyles[current.uci.slice(2, 4)] = { background: "rgba(223, 168, 104, 0.48)" };
+  if (boardPosition.uci && boardPosition.uci.length >= 4) {
+    lastMoveStyles[boardPosition.uci.slice(0, 2)] = { background: "rgba(223, 168, 104, 0.35)" };
+    lastMoveStyles[boardPosition.uci.slice(2, 4)] = { background: "rgba(223, 168, 104, 0.48)" };
   }
 
   // Best move FROM the current position (the move analyzed at this ply). Shown
   // as a green arrow when the move actually played here wasn't the best.
   const nextMove: MoveAnalysis | null =
-    isAnalyzed && ply < game.moves.length ? game.moves[ply] ?? null : null;
+    isAnalyzed && boardPly < game.moves.length ? game.moves[boardPly] ?? null : null;
   const bestArrows =
     nextMove &&
     nextMove.best_move_uci &&
@@ -331,7 +335,7 @@ function GameReviewPage() {
             <div className="mx-auto w-full max-w-[560px]">
               <Chessboard
                 options={{
-                  position: current.fen,
+                  position: boardPosition.fen,
                   allowDragging: false,
                   boardOrientation: orientation,
                   squareStyles: lastMoveStyles,

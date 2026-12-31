@@ -22,6 +22,8 @@ import { MOTIF_ID } from "@/lib/verdict";
 import { ERROR_LABELS, labelMoves, moverCpl, type Label } from "@/lib/moveLabel";
 import type { ReviewLabel } from "@/lib/greatMoves";
 import { useGreatMoves } from "@/lib/useGreatMoves";
+import { useOpeningBook, withBook } from "@/lib/openingBook";
+import MoveBadge from "@/components/insight/MoveBadge";
 import {
   CHIP_GROUPS,
   fullMoveNumber,
@@ -45,9 +47,7 @@ import {
 import { darkSquareStyle, lightSquareStyle } from "@/lib/boardTheme";
 
 // chess.com-style move classifications; labels come from lib/moveLabel.
-// "great" is filled in later by lib/useGreatMoves. "book" is not produced yet,
-// so its row stays hidden.
-const HIDDEN_CLASSES = new Set(["book"]);
+// "book" comes from lib/openingBook, "great" is filled in later by lib/useGreatMoves.
 
 const CLASS_META: Record<
   string,
@@ -190,9 +190,16 @@ function GameReviewPage() {
   const isAnalyzed = !!game && game.moves.length > 0;
 
   // Labelled once for the whole game: several rules look at neighbouring moves.
-  const baseLabels = useMemo(() => (game ? labelMoves(game.moves) : []), [game]);
-  // Some "best" moves turn into "great" once the in-browser search finishes.
-  const labels = useGreatMoves(game, baseLabels);
+  const engineLabels = useMemo(() => (game ? labelMoves(game.moves) : []), [game]);
+  // Known opening moves are "book", so they are never great candidates.
+  const book = useOpeningBook();
+  const baseLabels = useMemo(
+    () => withBook(engineLabels, game?.moves ?? [], book),
+    [game, book, engineLabels],
+  );
+  // Some "best" moves turn into "great" once the in-browser search finishes. It waits
+  // for the book to load or fail, so it does not start twice.
+  const labels = useGreatMoves(game, baseLabels, book !== undefined);
 
   const summary = useMemo(() => {
     if (!game || !isAnalyzed) return null;
@@ -332,7 +339,7 @@ function GameReviewPage() {
         {/* Board + controls */}
         <div className="lg:col-span-3 space-y-3">
           <div ref={boardRef} className="surface-card p-3 sm:p-4 scroll-mt-4">
-            <div className="mx-auto w-full max-w-[560px]">
+            <div className="relative isolate mx-auto w-full max-w-[560px]">
               <Chessboard
                 options={{
                   position: boardPosition.fen,
@@ -347,6 +354,14 @@ function GameReviewPage() {
                   lightSquareStyle,
                 }}
               />
+              {isAnalyzed && boardPly > 0 && (
+                <MoveBadge
+                  label={labels[boardPly - 1] ?? null}
+                  symbol={CLASS_META[labels[boardPly - 1] ?? ""]?.symbol ?? ""}
+                  square={boardPosition.uci.slice(2, 4)}
+                  orientation={orientation}
+                />
+              )}
             </div>
             {/* Nav controls */}
             <div className="mt-3 flex items-center justify-center gap-2">
@@ -492,7 +507,7 @@ function ReviewSummary({ you, opp, opponent }: { you: SideSummary; opp: SideSumm
       {showAll && (
         <div className="space-y-1.5 mb-5">
           {(Object.keys(CHIP_GROUPS) as ChipGroup[]).flatMap((g) =>
-            CHIP_GROUPS[g].filter((c) => !HIDDEN_CLASSES.has(c)).map((c) =>
+            CHIP_GROUPS[g].map((c) =>
               row(t(`classes.${c}`), CLASS_META[c].color, you.counts[c] || 0, opp.counts[c] || 0, c, true),
             ),
           )}
@@ -653,6 +668,7 @@ function MoveDetail({
   const v = useMemo(() => (input ? safeVerdict(input) : null), [input]);
   // Lead with the plain sentence; opponent moves have no player-POV verdict.
   const great = label === "great";
+  const book = label === "book";
   const punished = !!move.is_player_move && label === "best" && ERROR_LABELS.includes(prevLabel as Label);
   const brilliant = !!move.is_player_move && label === "brilliant";
   const opponentKey =
@@ -661,7 +677,9 @@ function MoveDetail({
     : label === "mistake" ? "opponentMistake"
     : label === "blunder" ? "opponentBlunder"
     : "opponentMove";
-  const headline = great
+  const headline = book
+    ? t(move.is_player_move ? "moveDetail.book" : "moveDetail.opponentBook")
+    : great
     ? t(move.is_player_move ? "moveDetail.great" : "moveDetail.opponentGreat")
     : punished
     ? t("moveDetail.punished")
@@ -676,14 +694,14 @@ function MoveDetail({
       <div className="flex flex-wrap items-center gap-2 mb-2">
         <span className={`text-xl font-bold font-mono ${meta?.color ?? "text-white"}`}>{move.move_san}{meta?.symbol}</span>
         {meta && <span className={`text-xs px-2 py-0.5 rounded-md ${meta.chip}`}>{t(`classes.${label}`)}</span>}
-        {v && v.isSlip && (
+        {v && v.isSlip && !book && (
           <span className="inline-flex items-center rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-xs text-white/80">
             {tc(`cost.${v.cost}`)}
           </span>
         )}
       </div>
       <p className="text-base font-semibold leading-snug text-white">{headline}</p>
-      {!great && !punished && !brilliant && v?.secondaryKey && <p className="mt-1 text-sm text-white/70">{vText(v.secondaryKey, v.secondaryParams)}</p>}
+      {!book && !great && !punished && !brilliant && v?.secondaryKey && <p className="mt-1 text-sm text-white/70">{vText(v.secondaryKey, v.secondaryParams)}</p>}
       {missed.length > 0 && (
         <div className="mt-3 flex items-center gap-2 flex-wrap">
           <span className="text-white/45 text-xs uppercase tracking-wider font-medium">{t("moveDetail.missedTactics")}</span>

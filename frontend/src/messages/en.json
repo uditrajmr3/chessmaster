@@ -460,7 +460,7 @@
     },
     "book": {
       "term": "Book move",
-      "short": "A known opening move from established theory — solid, but it's memorised theory rather than your own calculation."
+      "short": "A move from a known, named opening."
     },
     "brilliant": {
       "term": "Brilliant move",
@@ -1601,6 +1601,8 @@
     "moveDetail": {
       "great": "The only good move here. You found it.",
       "opponentGreat": "Your opponent found the only good move here.",
+      "book": "A known opening move.",
+      "opponentBook": "Your opponent played a known opening move.",
       "opponentMove": "This was your opponent's move.",
       "opponentMiss": "Your opponent let a chance slip here.",
       "opponentMistake": "Your opponent made a mistake here.",

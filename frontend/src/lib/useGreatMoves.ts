@@ -76,8 +76,11 @@ async function search(
   }
 }
 
-/** `labels` with great moves filled in, all at once, when they are known. */
-export function useGreatMoves(game: GameDetail | null, labels: ReviewLabel[]): ReviewLabel[] {
+/**
+ * `labels` with great moves filled in, all at once, when they are known.
+ * No search starts until `ready`: until then `labels` may still change.
+ */
+export function useGreatMoves(game: GameDetail | null, labels: ReviewLabel[], ready = true): ReviewLabel[] {
   const [result, setResult] = useState<{ key: string; indexes: Set<number> } | null>(null);
   const fingerprint = useMemo(() => (game ? analysisFingerprint(game.moves) : ""), [game]);
   const key = game ? `${game.id}:${fingerprint}` : "";
@@ -88,7 +91,7 @@ export function useGreatMoves(game: GameDetail | null, labels: ReviewLabel[]): R
   }, [game, fingerprint]);
 
   useEffect(() => {
-    if (!game || cached) return;
+    if (!game || !ready || cached) return;
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
     if (saveData || isAnalysisRunning() || greatCandidates(game.moves, labels).length === 0) return;
 
@@ -100,7 +103,7 @@ export function useGreatMoves(game: GameDetail | null, labels: ReviewLabel[]): R
       if (done.complete) writeGreatCache(game.id, fingerprint, [...done.found]);
     });
     return () => controller.abort();
-  }, [game, labels, key, fingerprint, cached]);
+  }, [game, labels, ready, key, fingerprint, cached]);
 
   const found = cached ?? (result && result.key === key ? result.indexes : null);
   return useMemo(

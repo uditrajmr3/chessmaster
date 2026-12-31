@@ -11,7 +11,7 @@ import type { Engine } from "./engine";
 import type { Label } from "./moveLabel";
 import type { MoveAnalysis } from "./types";
 
-export type ReviewLabel = Label | "great";
+export type ReviewLabel = Label | "great" | "book";
 
 export type GreatEngine = Pick<Engine, "analyseExcluding">;
 
